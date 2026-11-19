@@ -1,0 +1,47 @@
+# Git hooks, same setup as SmartFlow with the Python tools replaced by their JavaScript
+# equivalents (ESLint and Prettier instead of Ruff).
+# See https://pre-commit.com for more information.
+# Install once after cloning: npm run setup
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-json
+      - id: check-yaml
+      - id: no-commit-to-branch
+        args: [--branch, main]
+
+  # Python helper scripts (scripts/), same Ruff version as SmartFlow.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.5
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: local
+    hooks:
+      # Run the linter (the role of ruff).
+      - id: eslint
+        name: eslint
+        entry: npx eslint --fix
+        language: system
+        files: \.(html|js)$
+      # Run the formatter (the role of ruff-format).
+      - id: prettier
+        name: prettier
+        entry: npx prettier --write --ignore-unknown
+        language: system
+        types: [text]
+      # Prefix the commit message with the ticket id of the branch, e.g. [PURGE-12]: (giticket).
+      - id: giticket
+        name: giticket
+        entry: python scripts/giticket.py
+        language: python
+        stages: [commit-msg]
+        always_run: true

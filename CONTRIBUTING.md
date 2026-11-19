@@ -1,0 +1,78 @@
+# Contributing to Purge Lab
+
+## Getting started
+
+Requires [Node.js](https://nodejs.org) 20 or later and [pre-commit](https://pre-commit.com)
+(`pip install pre-commit`).
+
+```sh
+npm install      # install ESLint and Prettier
+npm run setup    # install git hooks (once, after cloning)
+```
+
+See the [README](README.md#development) for how the code is organized.
+
+## Issues and tickets
+
+- Every piece of work starts with an issue on GitHub (**Issues → New issue**, template **Task** or
+  **Bug**).
+- The ticket id is `PURGE-` plus the issue number: issue #12 is `PURGE-12`. This plays the role
+  of `SMART-XXX` in SmartFlow.
+
+## Branching and commits
+
+- No direct commits to `main`; a pre-commit hook rejects them. Work on a feature branch and open a
+  pull request into `main`.
+- Name your branch with the ticket id it addresses (e.g. `fb-purge-12-add-gas-lift`). The
+  commit-msg hook installed by `npm run setup` reads it from the branch name and prefixes your
+  commit message with `[PURGE-12]:` automatically; no need to type it yourself.
+- Write commit messages in English, in the imperative (e.g. `Add Gilbert choke calibration`).
+- In the pull request, write `Closes #12` so merging it closes the issue.
+- To release, bump `version` in `package.json` in the same pull request.
+
+## Before opening a PR
+
+```sh
+npm run ci
+```
+
+This runs every check that blocks a PR in CI: ESLint (lint) and Prettier (formatting) on the whole
+repository. The git hooks also run Ruff on the Python helper scripts in `scripts/`.
+
+Individually:
+
+```sh
+npm run fix      # auto-fix lint issues and format code
+npm run check    # lint and formatting checks
+```
+
+To test a change, open `Purge_Lab.html` in a browser and run the examples at the top of the page
+(Base line 5.5 km, Low-rate well, Hilly terrain, Gas-rich well, High water cut). Check that the
+results did not change where they should not, and that the browser console (F12) shows no errors.
+
+## Dependencies
+
+- Add development tools with `npm install --save-dev <pkg>`. Commit both `package.json` and
+  `package-lock.json`.
+- **`package-lock.json` merge conflicts:** don't edit the lock by hand. Resolve `package.json`
+  first, take either side of the lock (`git checkout --theirs package-lock.json`), then run
+  `npm install` and commit the result.
+- The page itself has no dependencies to install: Chart.js and KaTeX are embedded in
+  `Purge_Lab.html` so it works offline. Do not edit those two blocks.
+
+## Code style
+
+- Formatting and linting are handled by [ESLint](https://eslint.org) and
+  [Prettier](https://prettier.io) (`npm run fix`), the JavaScript equivalents of Ruff. Don't
+  hand-format.
+- Line length 100, as in SmartFlow. Indentation is 2 spaces, the JavaScript standard (Google
+  JavaScript style), where Python uses 4.
+- Everything in English: code, comments, interface text and commit messages.
+- Every function has a JSDoc comment (Google style): what it does, each parameter with its unit,
+  and what it returns. ESLint fails if one is missing.
+- Keep the calculation engine free of page code (no `document` or `window`).
+
+## CI checks
+
+Pull requests run [`checks-and-linters.yml`](.github/workflows/checks-and-linters.yml): lint and
+formatting checks on the whole repository. They are reproducible locally with `npm run ci`.

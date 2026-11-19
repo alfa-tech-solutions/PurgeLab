@@ -1,0 +1,25 @@
+name: Bug
+description: Wrong result, error or broken behaviour in Purge Lab.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The ticket id is PURGE-<issue number>. Name the branch `fb-purge-<number>-<short-name>`.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got.
+    validations:
+      required: true
+  - type: textarea
+    id: case
+    attributes:
+      label: Case
+      description: Attach the case file (Save case (.json)) or list the inputs.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: e.g. Chrome 131 on Windows 11
