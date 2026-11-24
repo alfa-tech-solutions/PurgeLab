@@ -153,6 +153,22 @@ In both modes the producing gas-oil ratio, which fixes the bubble point of the o
 
 All the gas of the stream is assumed to come with the oil: the water carries no dissolved gas.
 
+**Gas mode** (gas well; gas rate $`q_g`$ in Sm³/d, condensate-gas ratio $`R_{CG}`$ and water-gas
+ratio $`R_{WG}`$, both in Sm³ per 10⁶ Sm³):
+
+```math
+Q_g = \frac{q_g}{86400}, \qquad Q_o = 10^{-6}\,R_{CG}\,Q_g, \qquad Q_w = 10^{-6}\,R_{WG}\,Q_g,
+\qquad \mathrm{LGR} = R_{CG} + R_{WG}
+\qquad\text{(2.7)}
+```
+
+The stock-tank condensate is treated as a light black oil, with the API gravity of the Fluid tab,
+and Eq. (2.6) gives its GOR, $`10^{6}/R_{CG}`$. With $`R_{CG} = R_{WG} = 0`$ the well is 100 %
+gas: there is no liquid, every segment is single-phase gas (Eq. 6.7) and the purge is set by
+the gas alone (Section 8.1). Two choices are fixed in gas mode: the choke uses Sachdeva et al.
+(Gilbert's correlation is a liquid-rate fit), and the purge criterion is the share of new fluid
+(Section 8.3), because the meters criterion reads BSW and GOR.
+
 ## 3. Black-oil PVT
 
 The black-oil model describes the in-situ fluid by three pseudo-components with fixed surface
@@ -436,6 +452,46 @@ X = 3.5 + \frac{986}{T_R} + 0.01\,M, \qquad Y = 2.4 - 0.2\,X
 
 The gas-liquid surface tension $`\sigma`$ is not computed: it is an input, in mN/m, converted
 to N/m.
+
+### 3.8 Liquid viscosity and emulsion
+
+Oil and water flow as one liquid (Section 6.3). With $`w`$ the in-situ water fraction of the
+liquid, $`w = q_w/(q_o + q_w)`$, its viscosity is set by the emulsion option.
+
+**No emulsion** (default): the volume-weighted average of the two phases,
+
+```math
+\mu_L = (1 - w)\,\mu_o + w\,\mu_w
+\qquad\text{(3.31)}
+```
+
+**Brinkman emulsion.** The drops of the dispersed phase raise the viscosity of the continuous
+phase (Brinkman, 1952):
+
+```math
+\mu_L = \mu_c\left(1 - \phi_d\right)^{-2.5}
+\qquad\text{(3.32)}
+```
+
+with $`\mu_c`$ the viscosity of the continuous phase and $`\phi_d`$ the volume fraction of the
+dispersed one. Below the inversion water fraction $`w_I`$ the oil is continuous (water-in-oil,
+$`\mu_c = \mu_o`$, $`\phi_d = w`$); at and above it the water is continuous (oil-in-water,
+$`\mu_c = \mu_w`$, $`\phi_d = 1 - w`$). The inversion is either an input or, by default, the
+water fraction at which the two branches of Eq. (3.32) give the same viscosity:
+
+```math
+\mu_o\left(1 - w_I\right)^{-2.5} = \mu_w\,w_I^{-2.5}
+\quad\Longrightarrow\quad
+w_I = \frac{\tilde\mu^{0.4}}{1 + \tilde\mu^{0.4}}, \qquad \tilde\mu = \frac{\mu_o}{\mu_w}
+\qquad\text{(3.33)}
+```
+
+This is the equal-density form of the inversion criterion of Brauner & Ullmann (2002). A more
+viscous oil inverts at a higher water cut: $`\tilde\mu = 10`$ gives $`w_I = 0.72`$. Since
+$`\mu_o`$ falls with temperature, $`w_I`$ is evaluated in each segment. Eq. (3.32) grows
+quickly near the inversion (at $`\phi_d = 0.6`$ the viscosity is 9.9 times that of the
+continuous phase), which is the observed peak of emulsion viscosity, but its height depends on
+drop size and stabilisers that the model does not know.
 
 ## 4. Single-phase wall friction
 
@@ -999,16 +1055,18 @@ At a pressure $`p`$ in segment $`j`$, the PVT of Section 3 at $`(p, T_j)`$ gives
 rates:
 
 ```math
-q_o = Q_o B_o, \qquad q_w = Q_w B_w, \qquad q_g = \max\left[Q_o\left(\mathrm{GOR} - R_s\right),\,0\right]B_g,
+q_o = Q_o B_o, \qquad q_w = Q_w B_w, \qquad q_g = \max\left(Q_g - Q_o R_s,\,0\right)B_g,
 \qquad q_L = q_o + q_w
 \qquad\text{(6.5)}
 ```
 
-Only the free gas, $`\mathrm{GOR} - R_s`$, flows as gas. Oil and water are treated as one
-liquid without slip between them, with properties weighted by the in-situ flow fractions:
+Only the free gas, the surface gas less what is dissolved in the oil, flows as gas; with oil
+present this is $`Q_o(\mathrm{GOR} - R_s)`$, and the form above also holds with no oil. Oil and water are treated as one
+liquid without slip between them; the density is weighted by the in-situ flow fractions and
+the viscosity follows Section 3.8:
 
 ```math
-f_o = \frac{q_o}{q_L}, \qquad \rho_L = f_o\rho_o + (1 - f_o)\rho_w, \qquad \mu_L = f_o\mu_o + (1 - f_o)\mu_w
+f_o = \frac{q_o}{q_L}, \qquad \rho_L = f_o\rho_o + (1 - f_o)\rho_w, \qquad \mu_L = \mu_L(w = 1 - f_o)\ \text{(Eqs. 3.31 to 3.33)}
 \qquad\text{(6.6)}
 ```
 
@@ -1135,12 +1193,12 @@ The choke links the wellhead pressure $`p_1`$ (upstream) to the line inlet press
 (downstream). Its role in Purge Lab is twofold: with the rate as input, it gives the bean that
 passes that rate; with the bean as input, it sets the rate (Section 7.6). The stream composition
 (BSW, GOR) is fixed, so only the magnitude of the rate changes. Rates are expressed as the
-controlled surface rate: Sm³/d of oil in oil mode, of liquid in liquid mode.
+controlled surface rate: Sm³/d of oil in oil mode, of liquid in liquid mode, of gas in gas mode.
 
 ### 7.1 Upstream state
 
 The stream is evaluated upstream of the choke, at $`p_1`$ and the wellhead temperature, for
-1 Sm³/d of the controlled rate (surface rates from Eq. 2.4 or 2.5). With
+1 Sm³/d of the controlled rate (surface rates from Eq. 2.4, 2.5 or 2.7). With
 $`\rho_{g,sc} = 1.2232\,\gamma_g`$:
 
 ```math
@@ -1319,7 +1377,9 @@ c_{L,out}(t) = \Phi\!\left(\frac{t - t_L}{\sigma_t}\right), \qquad
 \qquad\text{(8.1)}
 ```
 
-and a step at $`t_L`$ when $`\sigma_t = 0`$.
+and a step at $`t_L`$ when $`\sigma_t = 0`$. A dry gas well (Eq. 2.7 with no liquid) has no
+liquid front: the engine sets $`t_L = \sigma_t = 0`$, so the liquid stream counts as purged from
+the start and the gas sets the purge time.
 
 **Gas.** The gas front is sharp (no dispersion):
 
@@ -1719,7 +1779,7 @@ $`f_a f_b < 0`$:
    than the wellhead pressure (typically the hydrostatic head of a liquid-filled line): no
    maximum rate.
 2. Start the upper end at 1 Sm³/d and multiply it by 4 until $`f \ge 0`$ or $`q \ge 10^6`$
-   Sm³/d. If $`f`$ is still negative, no maximum is reported.
+   Sm³/d ($`10^9`$ Sm³/d for a gas rate). If $`f`$ is still negative, no maximum is reported.
 3. Apply the Illinois method on the last bracket.
 
 Base case: 11 marches in all (5 to build the bracket, 6 Illinois iterations), about 0.1 s,
@@ -1841,6 +1901,11 @@ only screened for (Eq. 9.4). The gas front is sharp.
 **Separator.** Each phase is well-mixed stages in series with fixed volumes; level control,
 separator efficiency and carry-over are not modelled.
 
+**Gas wells.** The condensate is a light black oil: the oil correlations are used outside the
+black-oil range they were fitted to, and retrograde condensation in the line is not modelled
+(the liquid comes from the surface CGR and the solution gas of Section 3). With a low liquid
+rate the separator liquid washout (Eq. 8.3) is slow and usually sets the purge time.
+
 **Fluid.** Black-oil correlations; no gas dissolved in the water; constant surface tension
 (input); oil and water without slip; undersaturated oil at its bubble-point properties.
 
@@ -1856,7 +1921,7 @@ critical flow of Gilbert's field data or the mechanistic assumptions of Sachdeva
 
 ## 12. References
 
-The key in the first column names the file in the project's `referencias` folder (Appendix C) and
+The key in the first column names the file in the project's `references/` folder (Appendix C) and
 is the identifier the code comments use.
 
 | Key     | Reference                                                                                                                                                                                                | Used in                                            |
@@ -1869,7 +1934,9 @@ is the identifier the code comments use.
 | `BB73`  | Beggs, H.D., Brill, J.P. (1973). A study of two-phase flow in inclined pipes. JPT 25(5), 607–617.                                                                                                        | Eqs. 5.36, 5.38 to 5.40, 5.43 to 5.45, 6.8 to 6.10 |
 | `BE84`  | Bendiksen, K.H. (1984). An experimental investigation of the motion of long bubbles in inclined tubes. Int. J. Multiphase Flow 10(4), 467–483.                                                           | Eqs. 5.5, 5.29                                     |
 | `BE91`  | Bendiksen, K.H., Malnes, D., Moe, R., Nuland, S. (1991). The dynamic two-fluid model OLGA: theory and application. SPE Production Engineering 6(2), 171–180.                                             | Section 11                                         |
+| `BR52`  | Brinkman, H.C. (1952). The viscosity of concentrated suspensions and solutions. J. Chem. Phys. 20(4), 571.                                                                                               | Eq. 3.32                                           |
 | `BR75`  | Beggs, H.D., Robinson, J.R. (1975). Estimating the viscosity of crude oil systems. JPT 27(9), 1140–1141.                                                                                                 | Eqs. 3.25, 3.26                                    |
+| `BU02`  | Brauner, N., Ullmann, A. (2002). Modeling of phase inversion phenomenon in two-phase pipe flows. Int. J. Multiphase Flow 28(7), 1177–1204.                                                               | Eq. 3.33                                           |
 | `DAK75` | Dranchuk, P.M., Abou-Kassem, J.H. (1975). Calculation of Z factors for natural gases using equations of state. J. Can. Pet. Technol. 14(3), 34–36.                                                       | Eqs. 3.14 to 3.17                                  |
 | `DJ71`  | Dowell, M., Jarratt, P. (1971). A modified regula falsi method for computing the root of an equation. BIT 11, 168–174.                                                                                   | Eq. 10.3                                           |
 | `EB18`  | El-Banbi, A., Alzahabi, A., El-Maraghi, A. (2018). PVT Property Correlations: Selection and Estimation. Gulf Professional Publishing.                                                                    | Eqs. 3.3, 3.8                                      |
@@ -1902,7 +1969,7 @@ is the identifier the code comments use.
 
 This section says where each equation of this document comes from, so that it can be checked
 against the original. The **Key** column refers to Section 12, and Appendix C gives the file
-of each key in the project's `referencias` folder. Equation, table and page numbers are those of
+of each key in the project's `references/` folder. Equation, table and page numbers are those of
 the source, with page numbers as printed (journal pages for articles). **Via** names a
 secondary source when the equation was taken from it rather than from the original.
 
@@ -1911,7 +1978,7 @@ Status:
 - **Checked**: the equation was compared with the source PDF and matches the code.
 - **Note**: the code differs from the source or the attribution needs a comment; see
   Section 13.2.
-- **Pending**: the source is not yet in the `referencias` folder, or the exact equation number
+- **Pending**: the source is not yet in the `references/` folder, or the exact equation number
   has not been located.
 - **Own**: a definition, unit conversion or modelling choice of the Purge Lab, with no
   specific source.
@@ -1920,7 +1987,7 @@ Status:
 
 | Doc Eq.          | Quantity                                   | Key     | Location in the source                                                       | Via                                      | Status                  |
 | ---------------- | ------------------------------------------ | ------- | ---------------------------------------------------------------------------- | ---------------------------------------- | ----------------------- |
-| 2.1 to 2.6       | Pressures, geometry, surface rates         | –       | –                                                                            | –                                        | Own                     |
+| 2.1 to 2.7       | Pressures, geometry, surface rates         | –       | –                                                                            | –                                        | Own                     |
 | 3.1, 3.2         | Unit conversions, oil specific gravity     | –       | standard definitions                                                         | –                                        | Own                     |
 | 3.3              | $`R_s`$, Standing                          | `ST81`  | equation form of the `ST47` chart                                            | `EB18`, App. A, item 19 (PDF p. 268)     | Note (13.2.1)           |
 | 3.4              | $`R_s`$, Vasquez & Beggs                   | `VB80`  | Eq. (2), p. 969                                                              | –                                        | Note (13.2.13)          |
@@ -1941,6 +2008,9 @@ Status:
 | 3.26             | Live-oil viscosity                         | `BR75`  | Eq. (2), p. 1140                                                             | –                                        | Checked                 |
 | 3.27             | Water viscosity                            | `VW50`  | –                                                                            | `AB17`, Eq. (B-53), p. 297               | Note (13.2.4)           |
 | 3.28 to 3.30     | Gas viscosity                              | `LGE66` | Eqs. (6) to (9), p. 999                                                      | –                                        | Checked                 |
+| 3.31             | Liquid viscosity without emulsion          | –       | volume average                                                               | –                                        | Own                     |
+| 3.32             | Emulsion viscosity                         | `BR52`  | –                                                                            | –                                        | Pending (not in folder) |
+| 3.33             | Inversion water fraction                   | `BU02`  | equal-density form                                                           | –                                        | Note (13.2.16)          |
 | 4.1              | Reynolds number                            | –       | standard definition                                                          | –                                        | Own                     |
 | 4.2              | Turbulent friction factor                  | `HA83`  | Eq. (5), p. 89                                                               | –                                        | Checked                 |
 | 4.3              | Laminar factor and transition ramp         | –       | $`64/\mathrm{Re}`$; ramp 2300 to 4000                                        | –                                        | Own                     |
@@ -2037,6 +2107,12 @@ Status:
     flow (Section 5.5) is a numerical safeguard of the code, not part of the correlation.
 15. **Friction ramp (4.3).** Laminar flow up to Re = 2300 and a linear blend to the Haaland value
     at Re = 4000 is a choice of the code, made to keep the pressure gradient continuous.
+16. **Emulsion inversion (3.33).** Brauner & Ullmann (2002) place the inversion with a criterion
+    that also contains the oil-to-water density ratio. With the densities taken as equal it
+    reduces to Eq. (3.33), which is also where the two branches of the Brinkman viscosity meet.
+    The full form, its equation number and page are to be checked in the paper, which is not
+    yet in the `references/` folder; the equal-density form is quoted in the DOE/NETL report
+    DE-FC26-03NT15403 (2008), section "Phase inversion".
 
 ## Appendix A. Constants
 
@@ -2069,9 +2145,10 @@ Block and function names refer to the engine blocks of `Purge_Lab.html` (`PurgeL
 | ---------------------------------- | ------------------------------- | ---------------------------------------------------- |
 | 2.1                                | `units`                         | `bargToPa`                                           |
 | 2.2                                | `hydraulics`                    | `steady`                                             |
-| 2.3 to 2.6                         | `hydraulics`                    | `surfaceRates` (2.6: also `steady`, `upstreamState`) |
+| 2.3 to 2.7                         | `hydraulics`                    | `surfaceRates` (2.6: also `steady`, `upstreamState`) |
 | 3.1                                | `units`                         | `psia`, `degF`, `degR`                               |
 | 3.2, 3.7, 3.12, 3.13, 3.18 to 3.30 | `pvt`                           | `pvt`                                                |
+| 3.31 to 3.33                       | `pvt`                           | `liquidViscosity`                                    |
 | 3.3 to 3.6                         | `pvt`                           | `solutionGor`                                        |
 | 3.8 to 3.11                        | `pvt`                           | `oilFvf`                                             |
 | 3.14 to 3.17, 10.1                 | `pvt`                           | `zDAK`                                               |
@@ -2107,7 +2184,7 @@ Block and function names refer to the engine blocks of `Purge_Lab.html` (`PurgeL
 
 ## Appendix C. Reference files
 
-The references are kept as PDFs in the project's `referencias` folder, named
+The references are kept as PDFs in the project's `references/` folder, named
 `<year>-<article|book>-<first-author>-<short-title>.pdf`. The Drive link of each file will be
 added in the last column once the folder is uploaded; the code comments use the same keys and
 links.
@@ -2122,7 +2199,9 @@ links.
 | `BB73`  | `1973-article-beggs-brill-two-phase-flow-inclined-pipes.pdf`                        | (to add)   |
 | `BE84`  | `1984-article-bendiksen-long-bubbles-inclined-tubes.pdf`                            | (to add)   |
 | `BE91`  | `1991-article-bendiksen-dynamic-two-fluid-model-olga.pdf`                           | (to add)   |
+| `BR52`  | not in the folder yet                                                               | –          |
 | `BR75`  | `1975-article-beggs-robinson-viscosity-crude-oil-systems.pdf`                       | (to add)   |
+| `BU02`  | not in the folder yet                                                               | –          |
 | `DAK75` | `1975-article-dranchuk-abou-kassem-z-factors-natural-gases-eos.pdf`                 | (to add)   |
 | `DJ71`  | `1971-article-dowell-jarratt-modified-regula-falsi-method.pdf`                      | (to add)   |
 | `EB18`  | `2018-book-el-banbi-pvt-property-correlations.pdf`                                  | (to add)   |

@@ -5,7 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        The ticket id is PURGE-<issue number>. Name the branch `fb-purge-<number>-<short-name>`.
+        Title: `[PURGE-n] ...`, with n the next number of our own sequence (not the GitHub number).
+        Name the branch `fb-purge-n-<short-name>`.
   - type: textarea
     id: goal
     attributes:

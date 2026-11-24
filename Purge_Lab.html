@@ -1663,6 +1663,7 @@
             <button class="btn sm" data-preset="hilly">Hilly terrain</button>
             <button class="btn sm" data-preset="gas">Gas-rich well</button>
             <button class="btn sm" data-preset="water">High water cut</button>
+            <button class="btn sm" data-preset="gaswell">Gas well</button>
           </div>
         </div>
       </header>
@@ -1700,7 +1701,7 @@
                 aria-selected="false"
                 tabindex="-1"
               >
-                <span class="n">3</span>Line<span class="dot"></span>
+                <span class="n">3</span>Flow Path<span class="dot"></span>
               </button>
               <button
                 role="tab"
@@ -1732,6 +1733,7 @@
                   <button id="modeLiq" aria-pressed="false" type="button">
                     Liquid + BSW + GLR
                   </button>
+                  <button id="modeGas" aria-pressed="false" type="button">Gas + CGR + WGR</button>
                 </div>
                 <div id="f-well"></div>
                 <div class="echo" id="rateEcho"></div>
@@ -1792,7 +1794,7 @@
                 <div id="f-fluid"></div>
                 <div class="pane-nav">
                   <button class="btn sm ghost" type="button" data-next="well">← Well test</button
-                  ><button class="btn sm" type="button" data-next="line">Next: Line →</button>
+                  ><button class="btn sm" type="button" data-next="line">Next: Flow Path →</button>
                 </div>
               </section>
               <section
@@ -1802,7 +1804,7 @@
                 aria-labelledby="tab-line"
                 hidden
               >
-                <h3>Flowline</h3>
+                <h3>Flow path</h3>
                 <p class="lead">Geometry, temperature and elevation from wellhead to separator.</p>
                 <div id="f-line"></div>
                 <div class="fld">
@@ -1811,8 +1813,8 @@
                     Drag a point to move it, double-click the line to add one; slopes steeper than
                     vertical are blocked. To paste from Excel, click a cell of the table below and
                     paste a column (distances first, then elevations) or both columns at once; rows
-                    are added as needed. There is no limit on the number of points, but the line is
-                    evaluated in the number of segments set in Model, Advanced (up to 400), so
+                    are added as needed. There is no limit on the number of points, but the flow
+                    path is evaluated in the number of pipe segments set above (up to 400), so
                     detail shorter than one segment is averaged.
                   </p>
                 </div>
@@ -1868,7 +1870,7 @@
                 <h4 class="sub-h">Purge criterion</h4>
                 <div id="f-crit"></div>
                 <div class="pane-nav">
-                  <button class="btn sm ghost" type="button" data-next="line">← Line</button
+                  <button class="btn sm ghost" type="button" data-next="line">← Flow Path</button
                   ><button class="btn sm" type="button" data-next="model">Next: Model →</button>
                 </div>
               </section>
@@ -2167,10 +2169,10 @@
                 <select id="sVar" aria-label="Variable to sweep">
                   <option value="rate">Well rate</option>
                   <option value="bean">Choke bean</option>
-                  <option value="bsw">Water cut</option>
-                  <option value="gor">GOR / GLR</option>
+                  <option value="bsw">Water cut / WGR</option>
+                  <option value="gor">GOR / GLR / CGR</option>
                   <option value="idIn">Internal diameter</option>
-                  <option value="len">Line length</option>
+                  <option value="len">Flow path length</option>
                   <option value="pSep">Separator pressure</option>
                   <option value="sepVL">Separator liquid volume</option>
                 </select>
@@ -2205,7 +2207,7 @@
                     <th>PVT</th>
                     <th>Holdup</th>
                     <th class="num">Purge, h</th>
-                    <th class="num">Line transit, h</th>
+                    <th class="num">Flow path transit, h</th>
                     <th class="num" id="cmpHV">Liquid inventory, m³</th>
                     <th class="num" id="cmpHP">Inlet pressure, barg</th>
                   </tr>
@@ -2313,7 +2315,7 @@
                   Friction comes from the pattern: wall shear stresses in stratified and annular
                   flow, and <span class="tx" data-tex="f\rho_m v_m^2/(2D)"></span> with the mixture
                   density in slug and dispersed-bubble flow; Haaland friction factor with wall
-                  roughness above Re = 4000, laminar 64/Re below 2000, and a linear blend in between
+                  roughness above Re = 4000, laminar 64/Re up to 2300, and a linear blend in between
                   so the friction factor has no jump. As a consistency check, the inlet pressure
                   must not exceed the wellhead pressure; otherwise the rate cannot flow. The maximum
                   rate uses all of the wellhead pressure with the choke fully open.
@@ -2938,7 +2940,37 @@
           return { Rs: rsSi, Bo, Bg, Z, rhoG, rhoO, rhoW, Bw, muO, muW, muG, saturated };
         }
 
-        return { oilFvf, pvt, solutionGor, zDAK };
+        /**
+         * Viscosity of the oil-water liquid, cP.
+         *
+         * "none": volume-weighted average of the two phases (no emulsion). "auto" and "user": an
+         * emulsion with the Brinkman (1952) viscosity, mu = mu_c (1 - phi_d)^(-2.5), with mu_c
+         * the continuous phase and phi_d the dispersed fraction. Below the inversion water cut
+         * the oil is continuous, above it the water. "auto" places the inversion where the two
+         * viscosities are equal, w_I = r^0.4 / (1 + r^0.4) with r = mu_o / mu_w (the
+         * equal-density form of Brauner & Ullmann, 2002); "user" takes it as an input.
+         *
+         * @param {number} muO - Oil viscosity, cP.
+         * @param {number} muW - Water viscosity, cP.
+         * @param {number} fw - In-situ water fraction of the liquid.
+         * @param {string} [model] - "none" (default), "auto" or "user".
+         * @param {number} [invWc] - Inversion water cut for "user", %.
+         * @returns {{mu: number, wInv: number | null, cont: string}} Liquid viscosity (cP),
+         *   inversion water fraction (null without emulsion) and continuous phase ("oil",
+         *   "water" or "mix").
+         */
+        function liquidViscosity(muO, muW, fw, model, invWc) {
+          const w = Math.min(Math.max(fw, 0), 1);
+          if (model !== "auto" && model !== "user") {
+            return { mu: (1 - w) * muO + w * muW, wInv: null, cont: "mix" }; // Eq. 3.31
+          }
+          const r4 = Math.pow(muO / muW, 0.4);
+          const wInv = model === "user" ? Math.min(Math.max(invWc / 100, 0), 1) : r4 / (1 + r4);
+          if (w < wInv) return { mu: muO * Math.pow(1 - w, -2.5), wInv, cont: "oil" }; // Eq. 3.32
+          return { mu: muW * Math.pow(Math.max(w, 1e-6), -2.5), wInv, cont: "water" };
+        }
+
+        return { liquidViscosity, oilFvf, pvt, solutionGor, zDAK };
       })();
     </script>
 
@@ -2949,6 +2981,12 @@
        */
       PurgeLab.friction = (() => {
         "use strict";
+
+        /** Largest Reynolds number of laminar flow. */
+        const RE_LAMINAR = 2300;
+
+        /** Reynolds number from which the flow is fully turbulent. */
+        const RE_TURBULENT = 4000;
 
         /**
          * Turbulent Darcy friction factor of Haaland (1983).
@@ -2966,12 +3004,10 @@
         /**
          * Darcy friction factor, continuous over all Reynolds numbers.
          *
-         * Laminar 64/Re up to Re = 2000, Haaland (1983) from Re = 4000, and linear interpolation in
-         * Re
-         * between the two values in the transition range. A plain switch at Re = 2300 makes the
-         * friction
-         * factor jump by about 60 %, and the stratified momentum balance can then settle on the
-         * jump.
+         * Laminar 64/Re up to Re = 2300, Haaland (1983) from Re = 4000, and linear interpolation in
+         * Re between the two values in the transition range. A plain switch at Re = 2300 makes the
+         * friction factor jump by about 75 %, and the stratified momentum balance can then settle on
+         * the jump.
          *
          * @param {number} re - Reynolds number.
          * @param {number} relRough - Relative roughness eps/D.
@@ -2979,10 +3015,10 @@
          */
         function darcy(re, relRough) {
           if (re < 1e-9) return 0;
-          if (re <= 2000) return 64 / re;
-          if (re >= 4000) return haaland(re, relRough);
-          const w = (re - 2000) / 2000;
-          return ((1 - w) * 64) / 2000 + w * haaland(4000, relRough);
+          if (re <= RE_LAMINAR) return 64 / re;
+          if (re >= RE_TURBULENT) return haaland(re, relRough);
+          const w = (re - RE_LAMINAR) / (RE_TURBULENT - RE_LAMINAR);
+          return ((1 - w) * 64) / RE_LAMINAR + w * haaland(RE_TURBULENT, relRough);
         }
 
         /**
@@ -3478,7 +3514,7 @@
 
         const { darcy } = PurgeLab.friction;
         const { beggsBrill, driftFlux, flowPattern } = PurgeLab.holdup;
-        const { pvt } = PurgeLab.pvt;
+        const { liquidViscosity, pvt } = PurgeLab.pvt;
         const { BAR, G, SCF_PER_STB_PER_SM3_SM3, SECONDS_PER_DAY, bargToPa } = PurgeLab.units;
 
         /**
@@ -3498,9 +3534,14 @@
          * @property {number} bsw - Water cut, %.
          * @property {number} rgo - Producing GOR, Sm3/Sm3.
          * @property {number} rgl - Producing GLR, Sm3/Sm3.
+         * @property {number} [qg] - Gas rate at standard conditions, Sm3/d (rateMode "gas").
+         * @property {number} [cgr] - Condensate-gas ratio, Sm3 per 10^6 Sm3 (rateMode "gas").
+         * @property {number} [wgr] - Water-gas ratio, Sm3 per 10^6 Sm3 (rateMode "gas").
          * @property {number} api - Oil gravity, degAPI.
          * @property {number} gg - Gas specific gravity.
          * @property {number} gw - Water specific gravity.
+         * @property {string} [emulsion] - Liquid viscosity: "none", "auto" or "user" (Brinkman).
+         * @property {number} [invWc] - Inversion water cut for emulsion "user", %.
          * @property {string} pvt - PVT correlation: "standing", "vb" or "glaso".
          * @property {string} holdup - Holdup model: "fp", "df" or "bb".
          * @property {boolean} payne - Payne et al. correction (with "bb").
@@ -3586,6 +3627,7 @@
          * @returns {string} "qL" in liquid mode, "qo" in oil mode.
          */
         function rateKey(c) {
+          if (c.rateMode === "gas") return "qg";
           return c.rateMode === "liquid" ? "qL" : "qo";
         }
 
@@ -3625,8 +3667,8 @@
          * Oil, water and gas rates at standard conditions.
          *
          * Oil mode: water Qo BSW / (1 - BSW), gas Qo GOR. Liquid mode: the liquid rate is split by
-         * BSW and
-         * the gas rate is QL GLR.
+         * BSW and the gas rate is QL GLR. Gas mode: condensate Qg CGR and water Qg WGR, both
+         * ratios in Sm3 per 10^6 Sm3; the condensate is treated as a light black oil.
          *
          * @param {PurgeCase} c - The case.
          * @returns {SurfaceRates} Surface rates in Sm3/s and the producing GOR.
@@ -3636,7 +3678,12 @@
           let Qw;
           let Qg;
           const wc = Math.min(Math.max(c.bsw / 100, 0), 0.999);
-          if (c.rateMode === "liquid") {
+          if (c.rateMode === "gas") {
+            // gas well: liquid rates from the condensate- and water-gas ratios (Eq. 2.7)
+            Qg = c.qg / SECONDS_PER_DAY;
+            Qo = Qg * (c.cgr || 0) * 1e-6;
+            Qw = Qg * (c.wgr || 0) * 1e-6;
+          } else if (c.rateMode === "liquid") {
             const QL = c.qL / SECONDS_PER_DAY;
             Qo = QL * (1 - wc);
             Qw = QL * wc;
@@ -3686,14 +3733,15 @@
             const pv = pvt(pa, Tk, fluid);
             const qo = r.Qo * pv.Bo;
             const qw = r.Qw * pv.Bw;
-            const qg = Math.max(r.Qo * (r.gor - pv.Rs), 0) * pv.Bg; // free gas only
+            const qg = Math.max(r.Qg - r.Qo * pv.Rs, 0) * pv.Bg; // free gas only (Eq. 6.5)
             const qL = qo + qw;
             const vsl = qL / A;
             const vsg = qg / A;
             const vm = vsl + vsg;
             const fo = qL > 0 ? qo / qL : 0; // oil and water flow without slip
             const rhoL = qL > 0 ? fo * pv.rhoO + (1 - fo) * pv.rhoW : pv.rhoO;
-            const muL = qL > 0 ? fo * pv.muO + (1 - fo) * pv.muW : pv.muO;
+            const muL =
+              qL > 0 ? liquidViscosity(pv.muO, pv.muW, 1 - fo, c.emulsion, c.invWc).mu : pv.muO;
             let hy;
             if (vsg < 1e-9) {
               const re = (rhoL * vsl * D) / (muL * 1e-3); // liquid only
@@ -3821,7 +3869,8 @@
           let fLo = f(lo);
           if (fLo > 0) return null;
           let fHi = f(hi);
-          while (fHi < 0 && hi < 1e6) {
+          const qCap = key === "qg" ? 1e9 : 1e6; // gas rates are 10^3 times larger
+          while (fHi < 0 && hi < qCap) {
             lo = hi;
             fLo = fHi;
             hi *= 4;
@@ -3915,7 +3964,7 @@
           const rhoGsc = RHO_AIR_SC * c.gg;
           const mOil = r.Qo * (go * RHO_W_SC + pv.Rs * rhoGsc); // oil with its dissolved gas
           const mWat = r.Qw * c.gw * RHO_W_SC;
-          const mGas = Math.max(r.Qo * (r.gor - pv.Rs), 0) * rhoGsc; // free gas
+          const mGas = Math.max(r.Qg - r.Qo * pv.Rs, 0) * rhoGsc; // free gas
           const mTot = mOil + mWat + mGas;
           const vL = r.Qo * pv.Bo + r.Qw * pv.Bw; // in-situ liquid, m3/s per Sm3/d
           const rhoL = vL > 0 ? (mOil + mWat) / vL : pv.rhoO;
@@ -4219,8 +4268,10 @@
          * @returns {Transport} Curves and times.
          */
         function transient(c, st) {
-          const tau = st.tL;
-          const sig = Math.sqrt(st.varL);
+          // dry gas: no liquid front; the liquid stream counts as purged from the start
+          const hasLiquid = st.rates.Qo + st.rates.Qw > 0;
+          const tau = hasLiquid ? st.tL : 0;
+          const sig = hasLiquid ? Math.sqrt(st.varL) : 0;
           const tauG = st.tG;
           const qLsep = st.last.qL;
           const qGsep = st.last.qg;
@@ -4384,6 +4435,9 @@
          * @returns {RunResult} The result; noFlow is true when no rate satisfies choke and line.
          */
         function run(c) {
+          // gas well: Gilbert is a liquid-rate correlation and the meters criterion reads BSW and
+          // GOR, so a gas well uses Sachdeva and the share of new fluid
+          if (c.rateMode === "gas") c = { ...c, chokeModel: "sachdeva", purgeCrit: "frac" };
           // choke control: the rate is what the bean passes, not an input
           let cs = null;
           if (c.control === "choke") {
@@ -4500,6 +4554,8 @@
         volh: { SI: ["m³/h", 1], F: ["bbl/h", 6.28981] },
         vel: { SI: ["m/s", 1], F: ["ft/s", 3.28084] },
         gasd: { SI: ["Sm³/d", 1], F: ["Mscf/d", 0.0353147] },
+        grate: { SI: ["kSm³/d", 1e-3], F: ["MMscf/d", 3.53147e-5] },
+        lgr: { SI: ["Sm³/10⁶ Sm³", 1], F: ["STB/MMscf", 0.178108] },
         gasv: { SI: ["Sm³", 1], F: ["Mscf", 0.0353147] },
         rough: { SI: ["mm", 1], F: ["in", 1 / 25.4] },
         dp: { SI: ["bar", 1], F: ["psi", 14.5038] },
@@ -4578,6 +4634,7 @@
           },
           {
             id: "bsw",
+            mode: "oil liquid",
             label: "Water cut (BSW)",
             unit: "%",
             min: 0,
@@ -4605,6 +4662,36 @@
             slider: [1, 1500, "log"],
             typ: [2, 800],
             help: "Total gas per unit of liquid (oil + water) at standard conditions.",
+          },
+          {
+            id: "qg",
+            q: "grate",
+            mode: "gas",
+            label: "Gas rate",
+            min: 0.1,
+            slider: [5000, 3e6, "log"],
+            typ: [1e4, 2e6],
+            help: "Gas rate at standard conditions (1 atm, 15.6 °C), as measured in the well test. When the choke bean is known, the tool calculates this rate instead.",
+          },
+          {
+            id: "cgr",
+            q: "lgr",
+            mode: "gas",
+            label: "Condensate-gas ratio (CGR)",
+            min: 0,
+            slider: [0, 1000, "lin"],
+            typ: [0, 800],
+            help: "Stock-tank condensate per million standard m³ of gas. 0 for a dry gas. The condensate is treated as a light oil with the API gravity of the Fluid tab.",
+          },
+          {
+            id: "wgr",
+            q: "lgr",
+            mode: "gas",
+            label: "Water-gas ratio (WGR)",
+            min: 0,
+            slider: [0, 1000, "lin"],
+            typ: [0, 800],
+            help: "Produced water per million standard m³ of gas. The liquid-gas ratio is LGR = CGR + WGR; with both at 0 the well is 100 % gas.",
           },
           {
             id: "pWh",
@@ -4651,10 +4738,20 @@
           {
             id: "calRate",
             q: "rate",
+            mode: "oil liquid",
             label: "Measured rate",
             min: 0,
             typ: [0.5, 2500],
             help: "Rate measured in the test, as oil or liquid according to the rate mode above.",
+          },
+          {
+            id: "calRateG",
+            q: "grate",
+            mode: "gas",
+            label: "Measured gas rate",
+            min: 0,
+            typ: [1e4, 2e6],
+            help: "Gas rate measured in the test, at standard conditions.",
           },
           {
             id: "calPwh",
@@ -4724,6 +4821,46 @@
             typ: [1, 1.15],
             help: "Fresh water 1.00; sea water about 1.025; formation brines up to about 1.2.",
           },
+          {
+            id: "emulsion",
+            type: "select",
+            label: "Oil-water emulsion",
+            options: [
+              ["none", "No emulsion (average of oil and water)"],
+              ["auto", "Brinkman, inversion where viscosities are equal"],
+              ["user", "Brinkman, inversion at a given water cut"],
+            ],
+            help: "How water and oil share the liquid viscosity. No emulsion: viscosity weighted by volume. Brinkman (1952): the dispersed phase raises the viscosity of the continuous one, mu = mu_c (1 - phi)^-2.5. Below the inversion water cut the oil is continuous (viscosity rises with water cut); above it the water is. Automatic inversion: where the two viscosities are equal (equal-density form of Brauner & Ullmann, 2002), usually 40-70 % water cut.",
+          },
+          {
+            id: "invWc",
+            label: "Inversion water cut",
+            unit: "%",
+            min: 1,
+            max: 99,
+            slider: [10, 90, "lin"],
+            typ: [30, 80],
+            show: (s) => s.emulsion === "user",
+            help: "In-situ water cut at which the emulsion changes from water-in-oil to oil-in-water. Typical 50-70 %; take it from a lab test or field data when available.",
+          },
+          {
+            id: "sigma",
+            label: "Gas-liquid surface tension",
+            unit: "mN/m",
+            min: 5,
+            max: 80,
+            typ: [10, 40],
+            help: "Enters the flow-pattern transitions (bubble size), the slug bubble rise velocity and the Beggs & Brill inclination term. Oil 20–30 mN/m, water about 60–70.",
+          },
+          {
+            id: "kGas",
+            label: "Gas heat capacity ratio k",
+            unit: "Cp/Cv",
+            min: 1.05,
+            max: 1.67,
+            typ: [1.15, 1.35],
+            help: "Used by the Sachdeva choke model for the gas expansion through the bean. Natural gas about 1.25–1.3.",
+          },
         ],
         line: [
           {
@@ -4753,6 +4890,16 @@
             max: 3,
             typ: [0, 1],
             help: "New carbon steel about 0.046 mm (0.0018 in); corroded or scaled pipe 0.15–1 mm; flexible or plastic pipe close to 0.",
+          },
+          {
+            id: "nSeg",
+            label: "Pipe segments",
+            unit: "cells",
+            min: 10,
+            max: 400,
+            step: 1,
+            typ: [30, 400],
+            help: "Number of calculation cells. Results converge from about 30; use more for detailed profiles.",
           },
         ],
         sep: [
@@ -4809,6 +4956,7 @@
         crit: [
           {
             id: "purgeCrit",
+            show: (s) => s.rateMode !== "gas",
             type: "select",
             label: "The line is purged when",
             options: [
@@ -4825,7 +4973,7 @@
             max: 99.9,
             slider: [80, 99.9, "lin"],
             typ: [90, 99.5],
-            show: (s) => s.purgeCrit !== "stab",
+            show: (s) => s.purgeCrit !== "stab" || s.rateMode === "gas",
             help: "The line counts as purged when the liquid and gas leaving the separator are this much from the new well. 99 % is stricter.",
           },
           {
@@ -4836,7 +4984,7 @@
             max: 99.9,
             slider: [0, 98, "lin"],
             typ: [0, 95],
-            show: (s) => s.purgeCrit === "stab",
+            show: (s) => s.purgeCrit === "stab" && s.rateMode !== "gas",
             help: "Water cut of the previous well, whose fluid fills the line and separator when the new well is aligned.",
           },
           {
@@ -4846,7 +4994,7 @@
             min: 0,
             slider: [1, 2000, "log"],
             typ: [5, 1000],
-            show: (s) => s.purgeCrit === "stab",
+            show: (s) => s.purgeCrit === "stab" && s.rateMode !== "gas",
             help: "Producing GOR of the previous well.",
           },
           {
@@ -4856,7 +5004,7 @@
             min: 0.1,
             max: 20,
             typ: [0.5, 5],
-            show: (s) => s.purgeCrit === "stab",
+            show: (s) => s.purgeCrit === "stab" && s.rateMode !== "gas",
             help: "BSW counts as stable when it stays within this many percentage points of the new well's value. A common field rule is ±2 points.",
           },
           {
@@ -4866,7 +5014,7 @@
             min: 0.5,
             max: 50,
             typ: [2, 10],
-            show: (s) => s.purgeCrit === "stab",
+            show: (s) => s.purgeCrit === "stab" && s.rateMode !== "gas",
             help: "GOR counts as stable when it stays within this share of the new well's value. A common field rule is ±5 %.",
           },
         ],
@@ -4884,6 +5032,7 @@
           },
           {
             id: "chokeModel",
+            show: (s) => s.rateMode !== "gas",
             type: "select",
             label: "Choke flow",
             options: [
@@ -4899,7 +5048,7 @@
             min: 0.3,
             max: 1.5,
             typ: [0.6, 1.1],
-            show: (s) => s.chokeModel !== "gilbert",
+            show: (s) => s.chokeModel !== "gilbert" || s.rateMode === "gas",
             help: "Multiplies the ideal nozzle flow. Sachdeva et al. recommend 0.75 for two-phase flow (0.85 for gas). Set it from a measured test with Calibrate, in the Well test tab.",
           },
           {
@@ -4909,39 +5058,11 @@
             min: 0.2,
             max: 5,
             typ: [0.5, 2],
-            show: (s) => s.chokeModel === "gilbert",
+            show: (s) => s.chokeModel === "gilbert" && s.rateMode !== "gas",
             help: "Scales the Gilbert rate. 1 is the original correlation. Set it from a measured test with Calibrate, in the Well test tab.",
           },
         ],
         adv: [
-          {
-            id: "sigma",
-            label: "Gas-liquid surface tension",
-            unit: "mN/m",
-            min: 5,
-            max: 80,
-            typ: [10, 40],
-            help: "Enters the flow-pattern transitions (bubble size), the slug bubble rise velocity and the Beggs & Brill inclination term. Oil 20–30 mN/m, water about 60–70.",
-          },
-          {
-            id: "kGas",
-            label: "Gas heat capacity ratio k",
-            unit: "Cp/Cv",
-            min: 1.05,
-            max: 1.67,
-            typ: [1.15, 1.35],
-            help: "Used by the Sachdeva choke model for the gas expansion through the bean. Natural gas about 1.25–1.3.",
-          },
-          {
-            id: "nSeg",
-            label: "Pipe segments",
-            unit: "cells",
-            min: 10,
-            max: 400,
-            step: 1,
-            typ: [30, 400],
-            help: "Number of calculation cells. Results converge from about 30; use more for detailed profiles.",
-          },
           {
             id: "dispMult",
             label: "Axial dispersion multiplier",
@@ -5163,6 +5284,25 @@
         },
       };
 
+      // gas well with condensate and water: a 4 in line at higher pressure
+      PRESETS.gaswell = Object.assign({}, PRESETS.base, {
+        rateMode: "gas",
+        qg: 250000,
+        cgr: 40,
+        wgr: 15,
+        api: 55,
+        gg: 0.68,
+        sigma: 15,
+        idIn: 4.026,
+        pWh: 70,
+        pSep: 20,
+        pInit: 20,
+        tIn: 60,
+        tOut: 35,
+        sepVL: 2,
+        sepVG: 6,
+      });
+
       // inputs added with the choke and stabilization models; merged into every preset and into
       // older saved cases
       const NEWDEF = {
@@ -5180,6 +5320,12 @@
         tolBsw: 2,
         tolGor: 5,
         calRate: 45,
+        calRateG: 250000,
+        emulsion: "none",
+        invWc: 60,
+        qg: 250000,
+        cgr: 40,
+        wgr: 15,
         calPwh: 12,
         calPline: 10.4,
         calBean: 32,
@@ -5340,6 +5486,63 @@
        * @returns {string} Formatted rate.
        */
       const dRate = (v, d) => uf("rate", v, d);
+
+      /**
+       * Name of the rate field that is the input in the case's rate mode.
+       *
+       * @param {object} c - Case or state.
+       * @returns {string} "qo", "qL" or "qg".
+       */
+      const rateKeyOf = (c) =>
+        c.rateMode === "gas" ? "qg" : c.rateMode === "liquid" ? "qL" : "qo";
+
+      /**
+       * Unit quantity of the input rate: gas rates are shown in larger units.
+       *
+       * @param {object} c - Case or state.
+       * @returns {string} Quantity key in UQ.
+       */
+      const rateQ = (c) => (c.rateMode === "gas" ? "grate" : "rate");
+
+      /**
+       * Phase of the input rate.
+       *
+       * @param {object} c - Case or state.
+       * @returns {string} "oil", "liquid" or "gas".
+       */
+      const ratePhase = (c) =>
+        c.rateMode === "gas" ? "gas" : c.rateMode === "liquid" ? "liquid" : "oil";
+
+      /**
+       * Formats a rate of the case's input phase, with its unit and phase.
+       *
+       * @param {object} c - Case or state.
+       * @param {number} v - Rate, Sm3/d.
+       * @param {number} d - Decimals.
+       * @returns {string} Such as "45.0 Sm³/d oil".
+       */
+      const dRateOf = (c, v, d) => `${uf(rateQ(c), v, d)} ${ratePhase(c)}`;
+
+      /**
+       * Gas-liquid ratio inputs of the case, formatted.
+       *
+       * @param {object} c - Case or state.
+       * @returns {string} Such as "GOR 80 Sm³/Sm³" or "CGR 40 Sm³/10⁶ Sm³, WGR 15 Sm³/10⁶ Sm³".
+       */
+      const ratioText = (c) =>
+        c.rateMode === "gas"
+          ? `CGR ${uf("lgr", c.cgr, 0)}, WGR ${uf("lgr", c.wgr, 0)}`
+          : `${c.rateMode === "liquid" ? "GLR" : "GOR"} ${uf("gor", c.rateMode === "liquid" ? c.rgl : c.rgo, 0)}`;
+
+      /**
+       * Water cut of the liquid, %: the input in oil and liquid modes, WGR / (CGR + WGR) for a
+       * gas well.
+       *
+       * @param {object} c - Case or state.
+       * @returns {number} Water cut, %.
+       */
+      const bswOf = (c) =>
+        c.rateMode !== "gas" ? c.bsw : c.cgr + c.wgr > 0 ? (100 * c.wgr) / (c.cgr + c.wgr) : 0;
 
       /**
        * Formats a gauge pressure with its unit.
@@ -5584,18 +5787,20 @@
       }
 
       /**
-       * Switches between oil-rate and liquid-rate input.
+       * Switches between oil-rate, liquid-rate and gas-rate input.
        *
-       * @param {string} m - "oil" or "liquid".
+       * @param {string} m - "oil", "liquid" or "gas".
        * @param {boolean} silent - Do not recalculate.
        */
       function setMode(m, silent) {
         state.rateMode = m;
         $("modeOil").setAttribute("aria-pressed", m === "oil");
         $("modeLiq").setAttribute("aria-pressed", m === "liquid");
+        $("modeGas").setAttribute("aria-pressed", m === "gas");
         document
           .querySelectorAll("[data-mode]")
-          .forEach((el) => (el.hidden = el.dataset.mode !== m));
+          .forEach((el) => (el.hidden = !el.dataset.mode.split(" ").includes(m)));
+        applyVis();
         if (!silent) schedule();
       }
 
@@ -5608,14 +5813,12 @@
           if (f.show) $("w-" + f.id).hidden = !f.show(state);
         });
         const ck = state.control === "choke";
-        ["qo", "qL"].forEach((k) => {
+        ["qo", "qL", "qg"].forEach((k) => {
           $(k).disabled = ck;
           const r = $("r-" + k);
           if (r) r.disabled = ck;
         });
-        const mk1 = $("n-qo"),
-          mk2 = $("n-qL");
-        [mk1, mk2].forEach((n) => {
+        [$("n-qo"), $("n-qL"), $("n-qg")].forEach((n) => {
           if (n && ck) {
             n.hidden = false;
             n.className = "note set";
@@ -5762,9 +5965,14 @@
           bsw: s.bsw,
           rgo: s.rgo,
           rgl: s.rgl,
+          qg: s.qg,
+          cgr: s.cgr,
+          wgr: s.wgr,
           api: s.api,
           gg: s.gg,
           gw: s.gw,
+          emulsion: s.emulsion,
+          invWc: s.invWc,
           pvt: s.pvt,
           holdup: ["fp", "df", "bb"].includes(s.holdup) ? s.holdup : "fp",
           payne: s.payne,
@@ -5822,6 +6030,12 @@
           errs.push(["well", "Oil rate must be above zero."]);
         if (s.rateMode === "liquid" && !(s.qL > 0))
           errs.push(["well", "Liquid rate must be above zero."]);
+        if (s.rateMode === "gas" && !(s.qg > 0))
+          errs.push(["well", "Gas rate must be above zero."]);
+        if (s.rateMode === "gas" && !(s.cgr >= 0 && s.wgr >= 0))
+          errs.push(["well", "CGR and WGR cannot be negative."]);
+        if (s.emulsion === "user" && !(s.invWc > 0 && s.invWc < 100))
+          errs.push(["fluid", "Inversion water cut must be between 0 and 100 %."]);
         if (!(s.bsw >= 0 && s.bsw < 100))
           errs.push(["well", "Water cut must be between 0 and 100 %."]);
         if (!(s.idIn > 0) || !(s.len > 0))
@@ -5879,7 +6093,7 @@
        */
       function onRateKnown() {
         if (R && state.control === "choke") {
-          const k = state.rateMode === "liquid" ? "qL" : "qo";
+          const k = rateKeyOf(state);
           state[k] = R.c[k];
         }
         setCtl("rate");
@@ -5920,18 +6134,20 @@
           bean: state.calBean,
           pWh: state.calPwh,
           pLine: state.calPline,
-          rate: state.calRate,
+          rate: state.rateMode === "gas" ? state.calRateG : state.calRate,
         };
         if (!(m.bean > 0 && m.rate > 0 && m.pLine < m.pWh)) {
           toast("Enter a bean, a rate, and a line pressure below the wellhead pressure.");
           return;
         }
-        const coef = E.calibrateChoke(engineCase(state), m);
+        const ec = engineCase(state);
+        if (state.rateMode === "gas") ec.chokeModel = "sachdeva"; // Gilbert is for liquid rates
+        const coef = E.calibrateChoke(ec, m);
         if (!(coef > 0)) {
           toast("Calibration failed for these values.");
           return;
         }
-        const gil = state.chokeModel === "gilbert",
+        const gil = ec.chokeModel === "gilbert",
           e = $("calEcho");
         if (gil) state.gilbertK = +coef.toPrecision(4);
         else state.chokeCd = +coef.toPrecision(4);
@@ -5997,8 +6213,8 @@
         R.maxRate = E.maxRate(R.c);
         R.checks = buildChecks();
         if (state.control === "choke") {
-          const k = state.rateMode === "liquid" ? "qL" : "qo";
-          $(k).value = sig(ud("rate", R.c[k]));
+          const k = rateKeyOf(state);
+          $(k).value = sig(ud(rateQ(state), R.c[k]));
           syncSliderVal(k, R.c[k]);
         }
         try {
@@ -6103,7 +6319,7 @@
             st: "not achievable",
             tab: "well",
             text: R.maxRate
-              ? `The line needs ${dP(bar(st.Pin), 1)} at its inlet but the wellhead has ${dP(c.pWh, 1)}. This rate cannot flow, so the purge time shown has no operational meaning. The most the line can carry with the choke fully open is about ${dRate(R.maxRate, 1)}.`
+              ? `The line needs ${dP(bar(st.Pin), 1)} at its inlet but the wellhead has ${dP(c.pWh, 1)}. This rate cannot flow, so the purge time shown has no operational meaning. The most the line can carry with the choke fully open is about ${dRateOf(c, R.maxRate, 1)}.`
               : `The line needs ${dP(bar(st.Pin), 1)} at its inlet but the wellhead has ${dP(c.pWh, 1)}. The liquid column needs more than the wellhead pressure even at very low rates, so the well cannot flow into this separator pressure.`,
           });
         else
@@ -6112,11 +6328,11 @@
             name: "Rate",
             sev: "good",
             st: `${(() => {
-              const v = (100 * (c.rateMode === "liquid" ? c.qL : c.qo)) / R.maxRate;
+              const v = (100 * c[rateKeyOf(c)]) / R.maxRate;
               return v < 1 ? "<1" : fx(v, 0);
             })()}% of max`,
             tab: "well",
-            text: `${c.control === "choke" ? `The choke sets the rate at ${dRate(c.rateMode === "liquid" ? c.qL : c.qo, 1)}, ` : "The wellhead pressure supports this rate, "}with ${uf("dp", ch.dPchoke / 1e5, 1)} across the choke. Maximum with the choke fully open: about ${dRate(R.maxRate, 1)}.`,
+            text: `${c.control === "choke" ? `The choke sets the rate at ${dRateOf(c, c[rateKeyOf(c)], 1)}, ` : "The wellhead pressure supports this rate, "}with ${uf("dp", ch.dPchoke / 1e5, 1)} across the choke. Maximum with the choke fully open: about ${dRateOf(c, R.maxRate, 1)}.`,
           });
         const cnt = {};
         st.out.forEach((o) => {
@@ -6157,7 +6373,7 @@
             sev: op && op.model === "gilbert" && !op.critical ? "warn" : "info",
             st: `${fx(bean, 0)}/64 in · ${reg}`,
             tab: "well",
-            text: `A ${fx(bean, 0)}/64 in (${mm(bean)} mm) bean passes ${dRate(c.rateMode === "liquid" ? c.qL : c.qo, 1)} ${c.rateMode === "liquid" ? "liquid" : "oil"} with ${dP(c.pWh, 1)} upstream and ${dP(bar(ch.P2), 1)} in the line (${yTxt}). ${op && op.critical ? "Flow is critical: the rate does not depend on the line pressure, only on the bean and the wellhead pressure." : "Flow is subcritical: line pressure, and so the line hydraulics, also limit the rate."}${op && op.model === "gilbert" && !op.critical ? " Gilbert is only valid in critical flow; use Sachdeva here." : ""}`,
+            text: `A ${fx(bean, 0)}/64 in (${mm(bean)} mm) bean passes ${dRateOf(c, c[rateKeyOf(c)], 1)} with ${dP(c.pWh, 1)} upstream and ${dP(bar(ch.P2), 1)} in the line (${yTxt}). ${op && op.critical ? "Flow is critical: the rate does not depend on the line pressure, only on the bean and the wellhead pressure." : "Flow is subcritical: line pressure, and so the line hydraulics, also limit the rate."}${op && op.model === "gilbert" && !op.critical ? " Gilbert is only valid in critical flow; use Sachdeva here." : ""}`,
           });
         } else if (ch.feasible && bean) {
           out.push({
@@ -6380,7 +6596,7 @@
         $("sbP").textContent =
           `${fx(ud("press", bar(st.Pin)), 1)} / ${fx(ud("press", c.pWh), 1)} ${ul("press")}`;
         $("sbMax").textContent = R.maxRate
-          ? dRate(R.maxRate, ud("rate", R.maxRate) < 10 ? 1 : 0)
+          ? dRateOf(R.c, R.maxRate, ud(rateQ(R.c), R.maxRate) < 10 ? 1 : 0)
           : "none";
         const w = worst(R.checks),
           p = $("sbPill"),
@@ -6474,8 +6690,8 @@
           ],
           [
             "Max rate, choke open",
-            R.maxRate ? fx(ud("rate", R.maxRate), ud("rate", R.maxRate) < 10 ? 1 : 0) : "–",
-            `${ul("rate")} ${c.rateMode === "liquid" ? "liquid" : "oil"}`,
+            R.maxRate ? fx(ud(rateQ(c), R.maxRate), ud(rateQ(c), R.maxRate) < 10 ? 1 : 0) : "–",
+            `${ul(rateQ(c))} ${ratePhase(c)}`,
             `at ${dP(c.pWh, 1)} wellhead`,
           ],
         ];
@@ -6486,7 +6702,7 @@
           )
           .join("");
         $("railSum").textContent =
-          `${c.rateMode === "liquid" ? dRate(c.qL, 0) + " liquid" : dRate(c.qo, 0) + " oil"} · BSW ${fx(c.bsw, 0)}% · ${c.rateMode === "liquid" ? "GLR" : "GOR"} ${uf("gor", c.rateMode === "liquid" ? c.rgl : c.rgo, 0)} · ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in`;
+          `${dRateOf(c, c[rateKeyOf(c)], 0)} · BSW ${fx(bswOf(c), 0)}% · ${ratioText(c)} · ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in`;
         $("rateEcho").textContent =
           `= ${dRate(r.Qo * 86400, 1)} oil · ${dRate(r.Qw * 86400, 1)} water · ${uf("gasd", r.Qg * 86400, units === "SI" ? 0 : 1)} gas`;
         renderChokeEcho();
@@ -6516,7 +6732,7 @@
         const pl = `line inlet ${dP(bar(ch.P2), 2)} ${c.pLineMode === "meas" ? "(measured)" : "(calculated)"}`;
         if (c.control === "choke")
           el.textContent = op
-            ? `${mdl}: ${fx(c.bean, 0)}/64 in passes ${dRate(c.rateMode === "liquid" ? c.qL : c.qo, 2)} ${c.rateMode === "liquid" ? "liquid" : "oil"} · ${pl} · ${op.critical ? "critical" : "subcritical"} flow`
+            ? `${mdl}: ${fx(c.bean, 0)}/64 in passes ${dRateOf(c, c[rateKeyOf(c)], 2)} · ${pl} · ${op.critical ? "critical" : "subcritical"} flow`
             : "";
         else
           el.textContent = ch.bean
@@ -7024,11 +7240,14 @@
 
       const SENS = {
         rate: {
-          q: "rate",
-          lab: () => (state.rateMode === "liquid" ? "Liquid rate" : "Oil rate"),
-          key: () => (state.rateMode === "liquid" ? "qL" : "qo"),
+          get q() {
+            return rateQ(state);
+          },
+          lab: () =>
+            ({ oil: "Oil rate", liquid: "Liquid rate", gas: "Gas rate" })[ratePhase(state)],
+          key: () => rateKeyOf(state),
           rng: () => {
-            const v = state.rateMode === "liquid" ? state.qL : state.qo;
+            const v = state[rateKeyOf(state)];
             return [Math.max(v * 0.2, 0.5), v * 3];
           },
         },
@@ -7038,14 +7257,26 @@
           key: () => "bean",
           rng: () => [Math.max(state.bean * 0.4, 4), Math.min(state.bean * 2.5, 128)],
         },
-        bsw: { lab: () => "Water cut", unit: "%", key: () => "bsw", rng: () => [0, 95] },
+        bsw: {
+          get q() {
+            return state.rateMode === "gas" ? "lgr" : undefined;
+          },
+          get unit() {
+            return state.rateMode === "gas" ? undefined : "%";
+          },
+          lab: () => (state.rateMode === "gas" ? "WGR" : "Water cut"),
+          key: () => (state.rateMode === "gas" ? "wgr" : "bsw"),
+          rng: () => (state.rateMode === "gas" ? [0, Math.max(state.wgr * 4, 50)] : [0, 95]),
+        },
         gor: {
-          q: "gor",
-          lab: () => (state.rateMode === "liquid" ? "GLR" : "GOR"),
-          key: () => (state.rateMode === "liquid" ? "rgl" : "rgo"),
+          get q() {
+            return state.rateMode === "gas" ? "lgr" : "gor";
+          },
+          lab: () => ({ oil: "GOR", liquid: "GLR", gas: "CGR" })[ratePhase(state)],
+          key: () => ({ oil: "rgo", liquid: "rgl", gas: "cgr" })[ratePhase(state)],
           rng: () => {
-            const v = state.rateMode === "liquid" ? state.rgl : state.rgo;
-            return [Math.max(v * 0.2, 1), v * 4];
+            const v = state[SENS.gor.key()];
+            return [Math.max(v * 0.2, 1), Math.max(v * 4, 10)];
           },
         },
         idIn: {
@@ -7056,7 +7287,7 @@
         },
         len: {
           q: "len",
-          lab: () => "Line length",
+          lab: () => "Flow path length",
           key: () => "len",
           rng: () => [state.len * 0.2, state.len * 2],
         },
@@ -7129,7 +7360,7 @@
             cs.profile = state.profile.map((p) => [p[0] * k, p[1]]);
           }
           if (key === "bean") cs.control = "choke";
-          else if (key === "qo" || key === "qL") cs.control = "rate";
+          else if (key === "qo" || key === "qL" || key === "qg") cs.control = "rate";
           try {
             const r = E.run(engineCase(cs));
             if (!r.noFlow && isFinite(r.tr.total))
@@ -7288,17 +7519,11 @@
           (s) =>
             s.control === "choke"
               ? `set by ${fx(s.bean, 0)}/64 in choke`
-              : s.rateMode === "liquid"
-                ? `${dRate(s.qL, 1)} liq`
-                : `${dRate(s.qo, 1)} oil`,
+              : dRateOf(s, s[rateKeyOf(s)], 1),
         ],
-        ["Water cut", (s) => `${fx(s.bsw, 1)} %`],
-        [
-          "GOR / GLR",
-          (s) =>
-            `${s.rateMode === "liquid" ? "GLR" : "GOR"} ${uf("gor", s.rateMode === "liquid" ? s.rgl : s.rgo, 0)}`,
-        ],
-        ["Line", (s) => `${uf("len", s.len, 0)} × ${fx(s.idIn, 3)} in`],
+        ["Water cut", (s) => `${fx(bswOf(s), 1)} %`],
+        ["Gas ratio", (s) => ratioText(s)],
+        ["Flow path", (s) => `${uf("len", s.len, 0)} × ${fx(s.idIn, 3)} in`],
         [
           "Profile",
           (s) => {
@@ -7351,11 +7576,7 @@
           ["Front at separator", (r) => (r ? `${fmtH(r.tr.tau)} h` : "–")],
           ["Liquid inventory", (r) => (r ? uf("vol", r.st.VL, 2) : "–")],
           ["Inlet pressure", (r) => (r ? dP(bar(r.st.Pin), 2) : "–")],
-          [
-            "Rate",
-            (r) =>
-              r && !r.noFlow ? dRate(r.c.rateMode === "liquid" ? r.c.qL : r.c.qo, 1) : "no flow",
-          ],
+          ["Rate", (r) => (r && !r.noFlow ? dRateOf(r.c, r.c[rateKeyOf(r.c)], 1) : "no flow")],
           ["Rate achievable", (r) => (r && !r.noFlow ? (r.ch.feasible ? "yes" : "no") : "no")],
         ];
         const head = `<tr><th></th>${scenarios.map((s, i) => `<th><span class="swatch" style="background:var(${SC_COLORS[LETTERS.indexOf(s.id)]})"></span><input type="text" class="scn-name" value="${esc(s.name)}" data-rename="${i}" aria-label="Scenario name"></th>`).join("")}</tr>`;
@@ -8722,9 +8943,9 @@
         const L = [
           "Test separator purge estimate",
           "",
-          `Well: ${c.rateMode === "liquid" ? dRate(c.qL, 1) + " liquid" : dRate(c.qo, 1) + " oil"}, water cut ${fx(c.bsw, 1)}%, ${c.rateMode === "liquid" ? "GLR" : "GOR"} ${uf("gor", c.rateMode === "liquid" ? c.rgl : c.rgo, 0)}, wellhead ${dP(c.pWh, 1)}`,
-          `Fluid: ${fx(c.api, 1)} °API, gas SG ${fx(c.gg, 2)}, ${P[c.pvt]} PVT`,
-          `Line: ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in, ${prof}`,
+          `Well: ${dRateOf(c, c[rateKeyOf(c)], 1)}, water cut ${fx(bswOf(c), 1)}%, ${ratioText(c)}, wellhead ${dP(c.pWh, 1)}`,
+          `Fluid: ${fx(c.api, 1)} °API, gas SG ${fx(c.gg, 2)}, ${P[c.pvt]} PVT${c.emulsion === "auto" ? ", Brinkman emulsion" : c.emulsion === "user" ? `, Brinkman emulsion, inversion at ${fx(c.invWc, 0)}% water` : ""}`,
+          `Flow path: ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in, ${prof}`,
           `Separator: ${dP(c.pSep, 2)}, liquid volume ${uf("vol", c.sepVL, 1)}`,
           `Flow pattern: ${pats} (${H[c.holdup]})`,
           "",
@@ -8922,15 +9143,12 @@
             Math.max(...z) - Math.min(...z) < 0.5
               ? "flat"
               : `${state.profile.length} points, elevation ${fx(ud("len", Math.min(...z)), 0)} to ${uf("len", Math.max(...z), 0)}`;
-        const rate = c.rateMode === "liquid" ? `${dRate(c.qL, 1)} liquid` : `${dRate(c.qo, 1)} oil`;
+        const rate = dRateOf(c, c[rateKeyOf(c)], 1);
         const row = (k, v) => `<tr><td>${esc(k)}</td><td class="v">${esc(v)}</td></tr>`;
         const inputs = [
           ["Rate", `${rate}${c.control === "choke" ? " (set by the choke)" : ""}`],
-          ["Water cut", `${fx(c.bsw, 1)} %`],
-          [
-            c.rateMode === "liquid" ? "GLR" : "GOR",
-            uf("gor", c.rateMode === "liquid" ? c.rgl : c.rgo, 0),
-          ],
+          ["Water cut", `${fx(bswOf(c), 1)} %`],
+          ["Gas ratio", ratioText(c)],
           ["Wellhead", `${dP(c.pWh, 1)}, ${uf("temp", c.tIn, 0)}`],
           [
             "Choke",
@@ -8946,7 +9164,15 @@
           ],
           ["Oil, gas, water", `${fx(c.api, 1)} °API, γg ${fx(c.gg, 2)}, γw ${fx(c.gw, 2)}`],
           [
-            "Line",
+            "Emulsion",
+            c.emulsion === "auto"
+              ? "Brinkman, inversion at equal viscosity"
+              : c.emulsion === "user"
+                ? `Brinkman, inversion at ${fx(c.invWc, 0)} % water`
+                : "none",
+          ],
+          [
+            "Flow path",
             `${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in, roughness ${uf("rough", c.roughMm, 3)}`,
           ],
           ["Profile", prof],
@@ -8977,7 +9203,7 @@
           ],
           ["Line inlet pressure, calculated", dP(bar(st.Pin), 2)],
           ["Flow pattern", pats],
-          ["Maximum rate, choke fully open", R.maxRate ? dRate(R.maxRate, 1) : "none"],
+          ["Maximum rate, choke fully open", R.maxRate ? dRateOf(c, R.maxRate, 1) : "none"],
         ];
         const warn = R.checks.filter((x) => x.sev === "warn" || x.sev === "bad");
         const imgBT = chartImg("cBT"),
@@ -9232,6 +9458,7 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
         rail.addEventListener("change", onRailChange);
         $("modeOil").onclick = () => setMode("oil");
         $("modeLiq").onclick = () => setMode("liquid");
+        $("modeGas").onclick = () => setMode("gas");
         $("ctlRate").onclick = onRateKnown;
         $("ctlChoke").onclick = onBeanKnown;
         $("plCalc").onclick = () => setPl("calc");
