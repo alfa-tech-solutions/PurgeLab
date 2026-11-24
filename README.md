@@ -35,15 +35,16 @@ needed. It can be shared by e-mail or chat and opened on a phone.
 
 ## Model
 
-The **Method** section at the bottom of the page shows every equation, assumption and limit. In
-short:
+The full description of every equation and numerical method, numbered so the code can cite
+them, is in [docs/technical-reference.md](docs/technical-reference.md). The **Method** section at
+the bottom of the page shows a summary. In short:
 
 | Part             | Model                                                                                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | PVT (black oil)  | Standing, Vasquez & Beggs or Glasø; DAK Z factor with Sutton pseudo-criticals; Beggs & Robinson oil and Lee, Gonzalez & Eakin gas viscosity |
 | Holdup           | Flow-pattern model (Taitel & Dukler, Barnea, Taitel & Barnea), drift-flux (Bendiksen) or Beggs & Brill (optional Payne correction)          |
 | Pressure profile | Steady state, marched along the line in segments                                                                                            |
-| Friction         | Haaland, laminar below Re 2000, continuous blend up to Re 4000                                                                              |
+| Friction         | Laminar 64/Re up to Re 2300, Haaland from Re 4000, linear blend in between                                                                  |
 | Choke            | Sachdeva et al. (critical and subcritical) or Gilbert (critical)                                                                            |
 | Transport        | Front transit time with Taylor dispersion, then tanks-in-series separator washout                                                           |
 
@@ -55,6 +56,7 @@ transient simulation (OLGA, ALFAsim) and the operator's procedures.
 ```
 Purge_Lab.html      the application (the only file users need)
 README.md           this file
+docs/technical-reference.md   every equation and numerical method, numbered
 eslint.config.js    lint rules for the JavaScript in the page
 .prettierrc.json    formatting rules
 package.json        development tools (ESLint, Prettier) and the lint commands
