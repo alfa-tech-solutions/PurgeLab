@@ -1170,6 +1170,38 @@
       .seg.units {
         border-radius: 999px;
       }
+      .uwrap {
+        position: relative;
+        flex: none;
+      }
+      .upanel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 6px);
+        z-index: 30;
+        width: min(340px, calc(100vw - 32px));
+        background: var(--surface);
+        border: 1px solid var(--rule);
+        border-radius: var(--r);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        padding: 12px 14px;
+      }
+      .upanel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .upanel-body {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 12px;
+        align-items: center;
+        font-size: 13px;
+      }
+      .upanel-body select {
+        min-width: 130px;
+      }
       .seg.units button {
         padding: 5px 12px;
         font-size: 12px;
@@ -1660,9 +1692,27 @@
           </p>
         </div>
         <div class="hdr-right">
-          <div class="seg units" role="group" aria-label="Units">
-            <button type="button" id="uSI" aria-pressed="true">Metric units</button
-            ><button type="button" id="uF" aria-pressed="false">Field units</button>
+          <div class="uwrap">
+            <div class="seg units" role="group" aria-label="Units">
+              <button type="button" id="uSI" aria-pressed="true">Metric units</button
+              ><button type="button" id="uF" aria-pressed="false">Field units</button
+              ><button
+                type="button"
+                id="uC"
+                aria-pressed="false"
+                aria-expanded="false"
+                aria-controls="uPanel"
+              >
+                Custom
+              </button>
+            </div>
+            <div class="upanel" id="uPanel" hidden>
+              <div class="upanel-head">
+                <strong>Units</strong
+                ><button type="button" class="btn sm ghost" id="uPanelClose">Close</button>
+              </div>
+              <div class="upanel-body" id="uPanelBody"></div>
+            </div>
           </div>
           <button class="btn sm" type="button" id="newStudy">New study</button>
           <div class="presets" role="group" aria-label="Example cases">
@@ -4635,75 +4685,157 @@
        */
       const $ = (id) => document.getElementById(id);
 
+      /** Unit system shown: "SI" (all metric), "F" (all field) or "custom" (chosen per quantity). */
       let units = "SI";
 
       /** Denominator of the bean size shown (64, 96 or 48 parts of an inch); the state is in 64ths. */
       let beanDen = 64;
 
+      /**
+       * Display units of each quantity: [label, factor, offset], so that
+       * shown = SI value × factor + offset. The first unit of each list is the metric one.
+       */
       const UQ = {
-        rate: { SI: ["Sm³/d", 1], F: ["bbl/d", 6.28981] },
-        press: { SI: ["barg", 1], F: ["psig", 14.5038] },
-        len: { SI: ["m", 1], F: ["ft", 3.28084] },
-        dist: { SI: ["km", 1], F: ["kft", 3.28084] },
-        gor: { SI: ["Sm³/Sm³", 1], F: ["scf/STB", 5.61458] },
-        vol: { SI: ["m³", 1], F: ["bbl", 6.28981] },
-        volh: { SI: ["m³/h", 1], F: ["bbl/h", 6.28981] },
-        vel: { SI: ["m/s", 1], F: ["ft/s", 3.28084] },
-        gasd: { SI: ["Sm³/d", 1], F: ["Mscf/d", 0.0353147] },
-        grate: { SI: ["Sm³/d", 1], F: ["Mscf/d", 0.0353147] },
-        gasv: { SI: ["Sm³", 1], F: ["Mscf", 0.0353147] },
-        rough: { SI: ["mm", 1], F: ["in", 1 / 25.4] },
-        dp: { SI: ["bar", 1], F: ["psi", 14.5038] },
+        press: [
+          ["barg", 1],
+          ["psig", 14.5038],
+          ["kPa g", 100],
+          ["MPa g", 0.1],
+          ["kgf/cm² g", 1.01972],
+        ],
+        dp: [
+          ["bar", 1],
+          ["psi", 14.5038],
+          ["kPa", 100],
+          ["MPa", 0.1],
+          ["kgf/cm²", 1.01972],
+        ],
+        rate: [
+          ["Sm³/d", 1],
+          ["bbl/d", 6.28981],
+          ["Sm³/h", 1 / 24],
+        ],
+        grate: [
+          ["Sm³/d", 1],
+          ["Mscf/d", 0.0353147],
+          ["MMscf/d", 3.53147e-5],
+        ],
+        gasv: [
+          ["Sm³", 1],
+          ["Mscf", 0.0353147],
+        ],
+        gor: [
+          ["Sm³/Sm³", 1],
+          ["scf/STB", 5.61458],
+        ],
+        temp: [
+          ["°C", 1, 0],
+          ["°F", 1.8, 32],
+          ["K", 1, 273.15],
+        ],
+        len: [
+          ["m", 1],
+          ["ft", 3.28084],
+        ],
+        dist: [
+          ["km", 1],
+          ["kft", 3.28084],
+          ["mi", 0.621371],
+        ],
+        rough: [
+          ["mm", 1],
+          ["in", 1 / 25.4],
+          ["µm", 1000],
+        ],
+        vol: [
+          ["m³", 1],
+          ["bbl", 6.28981],
+          ["ft³", 35.3147],
+        ],
+        volh: [
+          ["m³/h", 1],
+          ["bbl/h", 6.28981],
+        ],
+        vel: [
+          ["m/s", 1],
+          ["ft/s", 3.28084],
+        ],
+      };
+
+      /** Name of each quantity in the units panel. */
+      const UQ_NAME = {
+        press: "Pressure",
+        dp: "Pressure drop",
+        rate: "Liquid rate",
+        grate: "Gas rate",
+        gasv: "Gas volume",
+        gor: "Gas-liquid ratio",
+        temp: "Temperature",
+        len: "Length",
+        dist: "Distance",
+        rough: "Wall roughness",
+        vol: "Volume",
+        volh: "Volume rate",
+        vel: "Velocity",
+      };
+
+      /** Quantities shown with the unit of another one. */
+      const UQ_ALIAS = { gasd: "grate" };
+
+      /** Unit chosen for each quantity, as an index in UQ; absent means the metric unit. */
+      let usel = {};
+
+      /** Field units: index of the field unit of each quantity. */
+      const UFIELD = Object.fromEntries(Object.keys(UQ).map((q) => [q, 1]));
+
+      /**
+       * Display unit of a quantity.
+       *
+       * @param {string} q - Quantity key.
+       * @returns {Array | null} [label, factor, offset], or null for a quantity without units.
+       */
+      const uo = (q) => {
+        const k = UQ_ALIAS[q] || q;
+        return UQ[k] ? UQ[k][usel[k] || 0] || UQ[k][0] : null;
       };
 
       /**
        * Converts a value from SI (the state is always SI) to the display units.
        *
-       * @param {string} q - Quantity key in UQ, or "temp".
+       * @param {string} q - Quantity key in UQ, or "bean".
        * @param {number} v - Value in SI.
        * @returns {number} Value in the units shown.
        */
-      const ud = (q, v) =>
-        q === "bean"
-          ? (v * beanDen) / 64
-          : q === "temp"
-            ? units === "SI"
-              ? v
-              : v * 1.8 + 32
-            : v * (UQ[q] ? UQ[q][units][1] : 1);
+      const ud = (q, v) => {
+        if (q === "bean") return (v * beanDen) / 64;
+        const o = uo(q);
+        return o ? v * o[1] + (o[2] || 0) : v;
+      };
 
       /**
        * Converts a value typed in the display units back to SI.
        *
-       * @param {string} q - Quantity key in UQ, or "temp".
+       * @param {string} q - Quantity key in UQ, or "bean".
        * @param {number} v - Value in the units shown.
        * @returns {number} Value in SI.
        */
-      const us = (q, v) =>
-        q === "bean"
-          ? (v * 64) / beanDen
-          : q === "temp"
-            ? units === "SI"
-              ? v
-              : (v - 32) / 1.8
-            : v / (UQ[q] ? UQ[q][units][1] : 1);
+      const us = (q, v) => {
+        if (q === "bean") return (v * 64) / beanDen;
+        const o = uo(q);
+        return o ? (v - (o[2] || 0)) / o[1] : v;
+      };
 
       /**
-       * Unit label of a quantity in the current unit system.
+       * Unit label of a quantity in the units chosen.
        *
-       * @param {string} q - Quantity key in UQ, or "temp".
+       * @param {string} q - Quantity key in UQ, or "bean".
        * @returns {string} Unit label, such as "barg" or "psig".
        */
-      const ul = (q) =>
-        q === "bean"
-          ? `/${beanDen} in`
-          : q === "temp"
-            ? units === "SI"
-              ? "°C"
-              : "°F"
-            : UQ[q]
-              ? UQ[q][units][0]
-              : "";
+      const ul = (q) => {
+        if (q === "bean") return `/${beanDen} in`;
+        const o = uo(q);
+        return o ? o[0] : "";
+      };
 
       /**
        * Formats an SI value with its display unit.
@@ -4822,7 +4954,7 @@
             min: 1,
             slider: [500, 1e6, "log"],
             typ: [1000, 5e5],
-            show: (s) => s.dryGas !== "dry",
+            show: (s) => s.rateMode === "gas" && s.dryGas !== "dry",
             help: "Gas per unit of liquid (condensate + water) at standard conditions. Gas wells are typically 5 000 to 100 000 Sm³/Sm³. The condensate is treated as a light oil with the API gravity of the Fluid tab.",
           },
           {
@@ -5644,7 +5776,7 @@
        */
       const sig = (v) => {
         if (!isFinite(v) || v === 0) return v;
-        return units === "SI" ? +v.toPrecision(6) : +v.toPrecision(4);
+        return units === "F" ? +v.toPrecision(4) : +v.toPrecision(6);
       };
 
       /**
@@ -6979,7 +7111,7 @@
         $("railSum").textContent =
           `${dRateOf(c, c[rateKeyOf(c)], 0)}${c.rateMode === "gas" && c.dryGas === "dry" ? "" : ` · BSW ${fx(bswOf(c), 0)}%`} · ${ratioText(c)} · ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in`;
         $("rateEcho").textContent =
-          `= ${dRate(r.Qo * 86400, 1)} oil · ${dRate(r.Qw * 86400, 1)} water · ${uf("gasd", r.Qg * 86400, units === "SI" ? 0 : 1)} gas`;
+          `= ${dRate(r.Qo * 86400, 1)} oil · ${dRate(r.Qw * 86400, 1)} water · ${uf("gasd", r.Qg * 86400, ud("gasd", 1) >= 1 ? 0 : 1)} gas`;
         renderChokeEcho();
       }
 
@@ -9300,7 +9432,7 @@
             format: CASE_FORMAT,
             version: 2,
             saved: new Date().toISOString(),
-            units_shown: units,
+            units_shown: Object.fromEntries(Object.keys(UQ).map((q) => [q, ul(q)])),
             note: "Inputs are stored in SI: rates Sm3/d, pressures barg, temperatures degC, lengths m, diameter in, volumes m3.",
             case: cur,
             scenarios,
@@ -9567,21 +9699,60 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
       }
 
       /**
-       * Switches between metric and field units.
+       * Switches every quantity to metric or field units.
        *
        * @param {string} u - "SI" or "F".
        * @param {boolean} silent - Do not recalculate.
        */
       function setUnits(u, silent) {
-        units = u;
-        $("uSI").setAttribute("aria-pressed", u === "SI");
-        $("uF").setAttribute("aria-pressed", u === "F");
+        usel = u === "F" ? { ...UFIELD } : {};
+        unitsChanged(silent);
+      }
+
+      /**
+       * Applies the units chosen: works out whether they are all metric, all field or mixed,
+       * updates the buttons and the units panel, stores the choice and redraws every value.
+       *
+       * @param {boolean} silent - Do not recalculate.
+       */
+      function unitsChanged(silent) {
+        const ks = Object.keys(UQ);
+        units = ks.every((q) => !usel[q])
+          ? "SI"
+          : ks.every((q) => usel[q] === UFIELD[q])
+            ? "F"
+            : "custom";
+        $("uSI").setAttribute("aria-pressed", units === "SI");
+        $("uF").setAttribute("aria-pressed", units === "F");
+        $("uC").setAttribute("aria-pressed", units === "custom");
+        ks.forEach((q) => {
+          const el = $("us-" + q);
+          if (el) el.value = String(usel[q] || 0);
+        });
         try {
-          localStorage.setItem("purgelab.units", u);
+          localStorage.setItem("purgelab.usel", JSON.stringify(usel));
         } catch (e) {}
         writeForm();
         sensRange(true);
         if (!silent) compute();
+      }
+
+      /**
+       * Builds the units panel: one select per quantity.
+       */
+      function buildUnitsPanel() {
+        $("uPanelBody").innerHTML = Object.keys(UQ)
+          .map(
+            (q) =>
+              `<label for="us-${q}">${esc(UQ_NAME[q])}</label><select id="us-${q}" data-uq="${q}">${UQ[q].map((o, i) => `<option value="${i}">${esc(o[0])}</option>`).join("")}</select>`,
+          )
+          .join("");
+        $("uPanelBody").addEventListener("change", (e) => {
+          const q = e.target.dataset.uq;
+          if (!q) return;
+          usel[q] = +e.target.value;
+          unitsChanged();
+        });
       }
 
       /**
@@ -9724,6 +9895,15 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
         $("calReset").onclick = resetChokeCoefficient;
         $("uSI").onclick = () => setUnits("SI");
         $("uF").onclick = () => setUnits("F");
+        $("uC").onclick = () => {
+          const p = $("uPanel");
+          p.hidden = !p.hidden;
+          $("uC").setAttribute("aria-expanded", String(!p.hidden));
+        };
+        $("uPanelClose").onclick = () => {
+          $("uPanel").hidden = true;
+          $("uC").setAttribute("aria-expanded", "false");
+        };
         $("profBody").addEventListener("click", onProfileTableClick);
         $("addPt").onclick = addProfilePoint;
         document
@@ -9797,16 +9977,22 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
         } catch (e) {}
         state._lenPrev = state.len;
         loadScenarios();
+        buildUnitsPanel();
         try {
-          const u = localStorage.getItem("purgelab.units");
-          if (u === "F" || u === "SI") units = u;
+          const sel = JSON.parse(localStorage.getItem("purgelab.usel") || "null");
+          if (sel && typeof sel === "object") {
+            Object.keys(UQ).forEach((q) => {
+              if (Number.isInteger(sel[q]) && UQ[q][sel[q]]) usel[q] = sel[q];
+            });
+          } else if (localStorage.getItem("purgelab.units") === "F") {
+            usel = { ...UFIELD }; // choice saved before units could be set per quantity
+          }
         } catch (e) {}
         try {
           const a = localStorage.getItem("purgelab.align");
           if (a) $("tAlign").value = a;
         } catch (e) {}
-        $("uSI").setAttribute("aria-pressed", units === "SI");
-        $("uF").setAttribute("aria-pressed", units === "F");
+        unitsChanged(true);
         try {
           const t = localStorage.getItem("purgelab.tab");
           if (TABS.includes(t)) showTab(t);
