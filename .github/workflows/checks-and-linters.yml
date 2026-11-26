@@ -1,0 +1,21 @@
+# Runs the lint and format checks on every push and pull request to main, the same checks as
+# `npm run ci` locally. A pull request with a failing check shows a red cross on GitHub.
+name: checks-and-linters
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run check

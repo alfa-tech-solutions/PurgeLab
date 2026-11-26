@@ -1,0 +1,5 @@
+# Ruff settings for the Python helper scripts, as in SmartFlow.
+exclude = ["node_modules"]
+
+line-length = 100
+indent-width = 4
