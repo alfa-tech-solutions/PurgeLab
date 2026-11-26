@@ -48,8 +48,11 @@ multiphase flowline aligned to a test separator. Read this file before changing 
 ## Workflow
 
 - Issue `[PURGE-n] ...` (n is our own sequential counter, not the GitHub number) → branch
-  `fb-purge-n-short-name` → commits (the hook adds `[PURGE-n]: `) → pull request with
-  `Closes #<GitHub issue number>` → green check → merge.
+  `fb-` + the issue title in lower case with hyphens (e.g. `fb-purge-n-add-something`) →
+  commits (the hook adds `[PURGE-n]: `) → pull request with `Closes #<GitHub issue number>` →
+  green check → merge.
+- Issue and pull request descriptions follow "Writing issues and pull requests" in
+  `CONTRIBUTING.md`. Write each paragraph on a single line: GitHub keeps manual line breaks.
 - Never commit to `main`. Do not push, open pull requests or merge unless asked: the developer
   does these steps himself.
 - Update `docs/technical-reference.md` in the same pull request as any change to the equations.

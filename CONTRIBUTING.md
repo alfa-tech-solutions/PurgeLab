@@ -15,7 +15,7 @@ See the [README](README.md#development) for how the code is organized.
 ## Issues and tickets
 
 - Every piece of work starts with an issue on GitHub (**Issues → New issue**, template **Task** or
-  **Bug**).
+  **Bug**). The template opens a single text box: write the title and paste the description.
 - The ticket id is `PURGE-n`, where n is our own sequential counter (`PURGE-1`, `PURGE-2`, ...),
   not the GitHub number: GitHub numbers issues and pull requests together, so they skip. Put
   the id in the issue title, e.g. `[PURGE-12] Add gas lift`. This plays the role of `SMART-XXX`
@@ -25,12 +25,24 @@ See the [README](README.md#development) for how the code is organized.
 
 - No direct commits to `main`; a pre-commit hook rejects them. Work on a feature branch and open a
   pull request into `main`.
-- Name your branch with the ticket id it addresses (e.g. `fb-purge-12-add-gas-lift`). The
+- Name your branch `fb-` plus the issue title in lower case with hyphens: `[PURGE-12] Add gas
+lift` becomes `fb-purge-12-add-gas-lift`. The
   commit-msg hook installed by `npm run setup` reads it from the branch name and prefixes your
   commit message with `[PURGE-12]:` automatically; no need to type it yourself.
 - Write commit messages in English, in the imperative (e.g. `Add Gilbert choke calibration`).
 - In the pull request, write `Closes #<GitHub issue number>` so merging it closes the issue.
 - To release, bump `version` in `package.json` in the same pull request.
+
+## Writing issues and pull requests
+
+Descriptions are Markdown, easy to scan rather than long prose. Write each paragraph on one line
+(GitHub keeps manual line breaks) and use headings, lists and tables.
+
+- **Issue**: a one-sentence summary, then `### Behaviour` with what changes for the user (lists or
+  a table).
+- **Pull request**: `## Summary` (one sentence), `## Changes` (a table of the files or functions
+  changed and what changed in each), `## Tests` (what was run and the results), then
+  `Closes #<GitHub issue number>`.
 
 ## Before opening a PR
 
