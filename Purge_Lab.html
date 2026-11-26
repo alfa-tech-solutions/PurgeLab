@@ -1742,7 +1742,7 @@
                   <button id="modeLiq" aria-pressed="false" type="button">
                     Liquid + BSW + GLR
                   </button>
-                  <button id="modeGas" aria-pressed="false" type="button">Gas + CGR + WGR</button>
+                  <button id="modeGas" aria-pressed="false" type="button">Gas + BSW + GLR</button>
                 </div>
                 <div id="f-well"></div>
                 <div class="echo" id="rateEcho"></div>
@@ -2242,8 +2242,8 @@
                 <select id="sVar" aria-label="Variable to sweep">
                   <option value="rate">Well rate</option>
                   <option value="bean">Choke bean</option>
-                  <option value="bsw">Water cut / WGR</option>
-                  <option value="gor">GOR / GLR / CGR</option>
+                  <option value="bsw">Water cut</option>
+                  <option value="gor">GOR / GLR</option>
                   <option value="idIn">Internal diameter</option>
                   <option value="len">Flow path length</option>
                   <option value="pSep">Separator pressure</option>
@@ -3627,8 +3627,8 @@
          * @property {number} rgo - Producing GOR, Sm3/Sm3.
          * @property {number} rgl - Producing GLR, Sm3/Sm3.
          * @property {number} [qg] - Gas rate at standard conditions, Sm3/d (rateMode "gas").
-         * @property {number} [cgr] - Condensate-gas ratio, Sm3 per 10^6 Sm3 (rateMode "gas").
-         * @property {number} [wgr] - Water-gas ratio, Sm3 per 10^6 Sm3 (rateMode "gas").
+         * @property {number} [glrGas] - Gas-liquid ratio of a gas well, Sm3/Sm3 (rateMode "gas").
+         * @property {string} [dryGas] - "dry": gas well with no liquid; otherwise "wet".
          * @property {number} api - Oil gravity, degAPI.
          * @property {number} gg - Gas specific gravity.
          * @property {number} gw - Water specific gravity.
@@ -3759,8 +3759,8 @@
          * Oil, water and gas rates at standard conditions.
          *
          * Oil mode: water Qo BSW / (1 - BSW), gas Qo GOR. Liquid mode: the liquid rate is split by
-         * BSW and the gas rate is QL GLR. Gas mode: condensate Qg CGR and water Qg WGR, both
-         * ratios in Sm3 per 10^6 Sm3; the condensate is treated as a light black oil.
+         * BSW and the gas rate is QL GLR. Gas mode: the liquid is Qg / GLR, split by BSW (none for a
+         * dry gas); the condensate is treated as a light black oil.
          *
          * @param {PurgeCase} c - The case.
          * @returns {SurfaceRates} Surface rates in Sm3/s and the producing GOR.
@@ -3771,10 +3771,11 @@
           let Qg;
           const wc = Math.min(Math.max(c.bsw / 100, 0), 0.999);
           if (c.rateMode === "gas") {
-            // gas well: liquid rates from the condensate- and water-gas ratios (Eq. 2.7)
+            // gas well: the liquid follows from the gas-liquid ratio, split by BSW (Eq. 2.7)
             Qg = c.qg / SECONDS_PER_DAY;
-            Qo = Qg * (c.cgr || 0) * 1e-6;
-            Qw = Qg * (c.wgr || 0) * 1e-6;
+            const QL = c.dryGas === "dry" || !(c.glrGas > 0) ? 0 : Qg / c.glrGas;
+            Qo = QL * (1 - wc);
+            Qw = QL * wc;
           } else if (c.rateMode === "liquid") {
             const QL = c.qL / SECONDS_PER_DAY;
             Qo = QL * (1 - wc);
@@ -4649,8 +4650,7 @@
         volh: { SI: ["m³/h", 1], F: ["bbl/h", 6.28981] },
         vel: { SI: ["m/s", 1], F: ["ft/s", 3.28084] },
         gasd: { SI: ["Sm³/d", 1], F: ["Mscf/d", 0.0353147] },
-        grate: { SI: ["kSm³/d", 1e-3], F: ["MMscf/d", 3.53147e-5] },
-        lgr: { SI: ["Sm³/10⁶ Sm³", 1], F: ["STB/MMscf", 0.178108] },
+        grate: { SI: ["Sm³/d", 1], F: ["Mscf/d", 0.0353147] },
         gasv: { SI: ["Sm³", 1], F: ["Mscf", 0.0353147] },
         rough: { SI: ["mm", 1], F: ["in", 1 / 25.4] },
         dp: { SI: ["bar", 1], F: ["psi", 14.5038] },
@@ -4763,9 +4763,30 @@
             help: "Oil plus water at standard conditions. When the choke bean is known, the tool calculates this rate instead.",
           },
           {
+            id: "qg",
+            q: "grate",
+            mode: "gas",
+            label: "Gas rate",
+            min: 0.1,
+            slider: [5000, 3e6, "log"],
+            typ: [1e4, 2e6],
+            help: "Gas rate at standard conditions (1 atm, 15.6 °C), as measured in the well test. When the choke bean is known, the tool calculates this rate instead.",
+          },
+          {
+            id: "dryGas",
+            type: "select",
+            mode: "gas",
+            label: "Liquid in the gas",
+            options: [
+              ["wet", "Gas with liquid (GLR and BSW)"],
+              ["dry", "Dry gas, no liquid"],
+            ],
+            help: "Wet gas: condensate and water come with the gas, set by the GLR and the water cut. Dry gas: 100 % gas, no liquid in the line.",
+          },
+          {
             id: "bsw",
-            mode: "oil liquid",
             label: "Water cut (BSW)",
+            show: (s) => !(s.rateMode === "gas" && s.dryGas === "dry"),
             unit: "%",
             min: 0,
             max: 99.9,
@@ -4794,34 +4815,15 @@
             help: "Total gas per unit of liquid (oil + water) at standard conditions.",
           },
           {
-            id: "qg",
-            q: "grate",
+            id: "glrGas",
+            q: "gor",
             mode: "gas",
-            label: "Gas rate",
-            min: 0.1,
-            slider: [5000, 3e6, "log"],
-            typ: [1e4, 2e6],
-            help: "Gas rate at standard conditions (1 atm, 15.6 °C), as measured in the well test. When the choke bean is known, the tool calculates this rate instead.",
-          },
-          {
-            id: "cgr",
-            q: "lgr",
-            mode: "gas",
-            label: "Condensate-gas ratio (CGR)",
-            min: 0,
-            slider: [0, 1000, "lin"],
-            typ: [0, 800],
-            help: "Stock-tank condensate per million standard m³ of gas. 0 for a dry gas. The condensate is treated as a light oil with the API gravity of the Fluid tab.",
-          },
-          {
-            id: "wgr",
-            q: "lgr",
-            mode: "gas",
-            label: "Water-gas ratio (WGR)",
-            min: 0,
-            slider: [0, 1000, "lin"],
-            typ: [0, 800],
-            help: "Produced water per million standard m³ of gas. The liquid-gas ratio is LGR = CGR + WGR; with both at 0 the well is 100 % gas.",
+            label: "Producing GLR",
+            min: 1,
+            slider: [500, 1e6, "log"],
+            typ: [1000, 5e5],
+            show: (s) => s.dryGas !== "dry",
+            help: "Gas per unit of liquid (condensate + water) at standard conditions. Gas wells are typically 5 000 to 100 000 Sm³/Sm³. The condensate is treated as a light oil with the API gravity of the Fluid tab.",
           },
           {
             id: "pWh",
@@ -5430,8 +5432,9 @@
       PRESETS.gaswell = Object.assign({}, PRESETS.base, {
         rateMode: "gas",
         qg: 250000,
-        cgr: 40,
-        wgr: 15,
+        dryGas: "wet",
+        glrGas: 18000,
+        bsw: 27,
         api: 55,
         gg: 0.68,
         sigma: 15,
@@ -5467,8 +5470,8 @@
         emulsion: "none",
         invWc: 60,
         qg: 250000,
-        cgr: 40,
-        wgr: 15,
+        dryGas: "wet",
+        glrGas: 18000,
         calPwh: 12,
         calPline: 10.4,
         calBean: 32,
@@ -5697,7 +5700,9 @@
        */
       const ratioText = (c) =>
         c.rateMode === "gas"
-          ? `CGR ${uf("lgr", c.cgr, 0)}, WGR ${uf("lgr", c.wgr, 0)}`
+          ? c.dryGas === "dry"
+            ? "dry gas"
+            : `GLR ${uf("gor", c.glrGas, 0)}`
           : `${c.rateMode === "liquid" ? "GLR" : "GOR"} ${uf("gor", c.rateMode === "liquid" ? c.rgl : c.rgo, 0)}`;
 
       /**
@@ -5707,8 +5712,7 @@
        * @param {object} c - Case or state.
        * @returns {number} Water cut, %.
        */
-      const bswOf = (c) =>
-        c.rateMode !== "gas" ? c.bsw : c.cgr + c.wgr > 0 ? (100 * c.wgr) / (c.cgr + c.wgr) : 0;
+      const bswOf = (c) => (c.rateMode === "gas" && c.dryGas === "dry" ? 0 : c.bsw);
 
       /**
        * Formats a gauge pressure with its unit.
@@ -5903,9 +5907,31 @@
       }
 
       /**
+       * Converts a case saved before the gas-well input changed: condensate- and water-gas ratios
+       * (Sm3 per 10^6 Sm3) become the gas-liquid ratio and the water cut, or a dry gas when both
+       * were zero. Cases without them are left as they are.
+       *
+       * @param {object} o - Case (state), changed in place.
+       */
+      function migrateGas(o) {
+        if (!o || (o.cgr === undefined && o.wgr === undefined)) return;
+        const L = (+o.cgr || 0) + (+o.wgr || 0);
+        if (L > 0) {
+          o.glrGas = 1e6 / L;
+          o.dryGas = "wet";
+          if (o.rateMode === "gas") o.bsw = (100 * (+o.wgr || 0)) / L;
+        } else {
+          o.dryGas = "dry";
+        }
+        delete o.cgr;
+        delete o.wgr;
+      }
+
+      /**
        * Writes the state into every input of the form (in the units shown).
        */
       function writeForm() {
+        migrateGas(state);
         if (!["fp", "df", "bb"].includes(state.holdup)) state.holdup = "fp";
         beanDen = [64, 96, 48].includes(+state.beanUnit) ? +state.beanUnit : 64;
         NUM.forEach((k) => {
@@ -6134,8 +6160,8 @@
           rgo: s.rgo,
           rgl: s.rgl,
           qg: s.qg,
-          cgr: s.cgr,
-          wgr: s.wgr,
+          dryGas: s.dryGas,
+          glrGas: s.glrGas,
           api: s.api,
           gg: s.gg,
           gw: s.gw,
@@ -6200,8 +6226,8 @@
           errs.push(["well", "Liquid rate must be above zero."]);
         if (s.rateMode === "gas" && !(s.qg > 0))
           errs.push(["well", "Gas rate must be above zero."]);
-        if (s.rateMode === "gas" && !(s.cgr >= 0 && s.wgr >= 0))
-          errs.push(["well", "CGR and WGR cannot be negative."]);
+        if (s.rateMode === "gas" && s.dryGas !== "dry" && !(s.glrGas > 0))
+          errs.push(["well", "GLR must be above zero."]);
         if (s.emulsion === "user" && !(s.invWc > 0 && s.invWc < 100))
           errs.push(["fluid", "Inversion water cut must be between 0 and 100 %."]);
         if (!(s.bsw >= 0 && s.bsw < 100))
@@ -6951,7 +6977,7 @@
           )
           .join("");
         $("railSum").textContent =
-          `${dRateOf(c, c[rateKeyOf(c)], 0)} · BSW ${fx(bswOf(c), 0)}% · ${ratioText(c)} · ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in`;
+          `${dRateOf(c, c[rateKeyOf(c)], 0)}${c.rateMode === "gas" && c.dryGas === "dry" ? "" : ` · BSW ${fx(bswOf(c), 0)}%`} · ${ratioText(c)} · ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in`;
         $("rateEcho").textContent =
           `= ${dRate(r.Qo * 86400, 1)} oil · ${dRate(r.Qw * 86400, 1)} water · ${uf("gasd", r.Qg * 86400, units === "SI" ? 0 : 1)} gas`;
         renderChokeEcho();
@@ -7508,23 +7534,11 @@
           key: () => "bean",
           rng: () => [Math.max(state.bean * 0.4, 4), Math.min(state.bean * 2.5, 128)],
         },
-        bsw: {
-          get q() {
-            return state.rateMode === "gas" ? "lgr" : undefined;
-          },
-          get unit() {
-            return state.rateMode === "gas" ? undefined : "%";
-          },
-          lab: () => (state.rateMode === "gas" ? "WGR" : "Water cut"),
-          key: () => (state.rateMode === "gas" ? "wgr" : "bsw"),
-          rng: () => (state.rateMode === "gas" ? [0, Math.max(state.wgr * 4, 50)] : [0, 95]),
-        },
+        bsw: { lab: () => "Water cut", unit: "%", key: () => "bsw", rng: () => [0, 95] },
         gor: {
-          get q() {
-            return state.rateMode === "gas" ? "lgr" : "gor";
-          },
-          lab: () => ({ oil: "GOR", liquid: "GLR", gas: "CGR" })[ratePhase(state)],
-          key: () => ({ oil: "rgo", liquid: "rgl", gas: "cgr" })[ratePhase(state)],
+          q: "gor",
+          lab: () => ({ oil: "GOR", liquid: "GLR", gas: "GLR" })[ratePhase(state)],
+          key: () => ({ oil: "rgo", liquid: "rgl", gas: "glrGas" })[ratePhase(state)],
           rng: () => {
             const v = state[SENS.gor.key()];
             return [Math.max(v * 0.2, 1), Math.max(v * 4, 10)];
@@ -7727,6 +7741,7 @@
         try {
           const s = JSON.parse(localStorage.getItem("purgelab.scenarios") || "[]");
           if (Array.isArray(s)) scenarios = s.filter((x) => x && x.state).slice(0, 4);
+          scenarios.forEach((x) => migrateGas(x.state));
         } catch (e) {}
       }
 
