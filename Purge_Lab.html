@@ -967,6 +967,10 @@
         height: 0;
         vertical-align: 3px;
       }
+      .legend .lm {
+        margin-right: 6px;
+        vertical-align: 0;
+      }
       .legend b.ln {
         height: 0;
         border-top: 2px solid;
@@ -2022,13 +2026,40 @@
               </div>
               <div class="legend">
                 <span
-                  ><b class="dash" style="border-color: var(--liquid)"></b>Liquid at line
-                  outlet</span
+                  ><svg class="lm" width="26" height="8" aria-hidden="true">
+                    <line
+                      x1="1"
+                      y1="4"
+                      x2="25"
+                      y2="4"
+                      style="stroke: var(--s3)"
+                      stroke-width="2.5"
+                      stroke-dasharray="6 4"
+                    /></svg
+                  >Liquid at line outlet</span
                 ><span
-                  ><b class="ln" style="border-color: var(--liquid)"></b>Liquid leaving
-                  separator</span
+                  ><svg class="lm" width="26" height="8" aria-hidden="true">
+                    <line
+                      x1="1"
+                      y1="4"
+                      x2="25"
+                      y2="4"
+                      style="stroke: var(--liquid)"
+                      stroke-width="2.5"
+                    /></svg
+                  >Liquid leaving separator</span
                 ><span
-                  ><b class="ln" style="border-color: var(--gas)"></b>Gas leaving separator</span
+                  ><svg class="lm" width="26" height="8" aria-hidden="true">
+                    <line
+                      x1="1"
+                      y1="4"
+                      x2="25"
+                      y2="4"
+                      style="stroke: var(--gas)"
+                      stroke-width="2.5"
+                      stroke-dasharray="8 3 2 3"
+                    /></svg
+                  >Gas leaving separator</span
                 >
               </div>
             </div>
@@ -2046,8 +2077,30 @@
                 </p>
               </div>
               <div class="legend">
-                <span><b class="ln" style="border-color: var(--liquid)"></b>BSW, %</span
-                ><span><b class="ln" style="border-color: var(--gas)"></b>GOR</span>
+                <span
+                  ><svg class="lm" width="26" height="8" aria-hidden="true">
+                    <line
+                      x1="1"
+                      y1="4"
+                      x2="25"
+                      y2="4"
+                      style="stroke: var(--liquid)"
+                      stroke-width="2.5"
+                    /></svg
+                  >BSW, %</span
+                ><span
+                  ><svg class="lm" width="26" height="8" aria-hidden="true">
+                    <line
+                      x1="1"
+                      y1="4"
+                      x2="25"
+                      y2="4"
+                      style="stroke: var(--gas)"
+                      stroke-width="2.5"
+                      stroke-dasharray="8 3 2 3"
+                    /></svg
+                  >GOR</span
+                >
               </div>
             </div>
             <div class="two">
@@ -2114,12 +2167,28 @@
                   <span class="tag">Liquid fraction of the pipe</span
                   ><span class="legend"
                     ><span
-                      ><b class="ln" style="border-color: var(--liquid)"></b>holdup H<sub>L</sub>
-                      (with slip)</span
+                      ><svg class="lm" width="26" height="8" aria-hidden="true">
+                        <line
+                          x1="1"
+                          y1="4"
+                          x2="25"
+                          y2="4"
+                          style="stroke: var(--liquid)"
+                          stroke-width="2.5"
+                        /></svg
+                      >holdup H<sub>L</sub> (with slip)</span
                     ><span
-                      ><b class="dash" style="border-color: var(--muted)"></b>no-slip λ<sub
-                        >L</sub
-                      ></span
+                      ><svg class="lm" width="26" height="8" aria-hidden="true">
+                        <line
+                          x1="1"
+                          y1="4"
+                          x2="25"
+                          y2="4"
+                          style="stroke: var(--muted)"
+                          stroke-width="2.5"
+                          stroke-dasharray="6 4"
+                        /></svg
+                      >no-slip λ<sub>L</sub></span
                     ></span
                   >
                 </div>
@@ -2184,10 +2253,29 @@
               </div>
             </div>
             <div class="legend" style="margin-bottom: 6px">
-              <span><b class="ln" style="border-color: var(--liquid)"></b>Purge time</span
+              <span
+                ><svg class="lm" width="26" height="8" aria-hidden="true">
+                  <line
+                    x1="1"
+                    y1="4"
+                    x2="25"
+                    y2="4"
+                    style="stroke: var(--liquid)"
+                    stroke-width="2.5"
+                  /></svg
+                >Purge time</span
               ><span
-                ><b class="dash" style="border-color: var(--liquid)"></b>Liquid transit through the
-                line</span
+                ><svg class="lm" width="26" height="8" aria-hidden="true">
+                  <line
+                    x1="1"
+                    y1="4"
+                    x2="25"
+                    y2="4"
+                    style="stroke: var(--s3)"
+                    stroke-width="2.5"
+                    stroke-dasharray="6 4"
+                  /></svg
+                >Liquid transit through the line</span
               >
             </div>
             <div class="cbox tall"><canvas id="cS" aria-label="Sensitivity chart"></canvas></div>
@@ -5378,6 +5466,28 @@
       const pct = (v) => +(+v).toFixed(1);
 
       /**
+       * Line patterns of the chart series. Every series differs from the others in its chart by
+       * colour and by pattern, so the charts also read in black and white.
+       */
+      const LINE = {
+        solid: [],
+        dash: [6, 4],
+        long: [12, 4],
+        dot: [2, 3],
+        dashdot: [8, 3, 2, 3],
+      };
+
+      /**
+       * Legend sample of a chart line, drawn with the same colour and dash pattern as the series.
+       *
+       * @param {string} colorVar - CSS colour variable, such as "--liquid".
+       * @param {number[]} [dash] - Dash pattern, as in LINE; solid when empty.
+       * @returns {string} SVG markup.
+       */
+      const lineMark = (colorVar, dash = []) =>
+        `<svg class="lm" width="26" height="8" aria-hidden="true"><line x1="1" y1="4" x2="25" y2="4" style="stroke:var(${colorVar})" stroke-width="2.5"${dash.length ? ` stroke-dasharray="${dash.join(" ")}"` : ""}/></svg>`;
+
+      /**
        * Splits a duration into a value and a unit suited to its size: seconds, minutes, then h:mm.
        *
        * @param {number} s - Duration, s.
@@ -7029,8 +7139,8 @@
               {
                 label: "Liquid at line outlet",
                 data: pts(tr.cLo),
-                borderColor: liq,
-                borderDash: [5, 4],
+                borderColor: css("--s3"),
+                borderDash: LINE.dash,
               },
               {
                 label: "Liquid leaving separator",
@@ -7042,6 +7152,7 @@
                 label: "Gas leaving separator",
                 data: pts(tr.cGs),
                 borderColor: gas,
+                borderDash: LINE.dashdot,
                 borderWidth: 2.5,
               },
               ...(tr.crit === "stab"
@@ -7055,7 +7166,7 @@
                       ],
                       borderColor: css("--muted"),
                       borderWidth: 1,
-                      borderDash: [2, 3],
+                      borderDash: LINE.dot,
                       pointHitRadius: 0,
                     },
                   ]),
@@ -7156,6 +7267,7 @@
                 label: "GOR",
                 data: pts(tr.gor, (v) => ud("gor", v)),
                 borderColor: gas,
+                borderDash: LINE.dashdot,
                 borderWidth: 2.5,
               },
             ],
@@ -7231,7 +7343,7 @@
                 label: "No-slip λ_L",
                 data: Lm,
                 borderColor: muted,
-                borderDash: [4, 3],
+                borderDash: LINE.dash,
                 borderWidth: 1.5,
               },
             ],
@@ -7468,8 +7580,8 @@
               {
                 label: "Liquid transit",
                 data: sensRows.map((r) => ({ x: r.x, y: r.tl })),
-                borderColor: liq,
-                borderDash: [5, 4],
+                borderColor: css("--s3"),
+                borderDash: LINE.dash,
               },
             ],
           },
@@ -7544,6 +7656,7 @@
       }
 
       const SC_COLORS = ["--s1", "--s2", "--s3", "--s4"],
+        SC_DASH = [LINE.solid, LINE.dash, LINE.long, LINE.dashdot],
         LETTERS = "ABCD";
 
       /**
@@ -7723,6 +7836,7 @@
                   label: s.name,
                   data: curve(runs[i].tr),
                   borderColor: css(SC_COLORS[LETTERS.indexOf(s.id)]),
+                  borderDash: SC_DASH[LETTERS.indexOf(s.id)],
                   borderWidth: 2.5,
                 }
               : null,
@@ -7733,7 +7847,7 @@
             label: "Current inputs",
             data: curve(R.tr),
             borderColor: css("--ink"),
-            borderDash: [5, 4],
+            borderDash: LINE.dot,
             borderWidth: 1.5,
           });
         const xmax =
@@ -7743,10 +7857,10 @@
           scenarios
             .map(
               (s, i) =>
-                `<span><b class="ln" style="border-color:var(${SC_COLORS[LETTERS.indexOf(s.id)]})"></b>${esc(s.name)} · ${runs[i] ? fmtH(runs[i].tr.total) + " h" : "–"}</span>`,
+                `<span>${lineMark(SC_COLORS[LETTERS.indexOf(s.id)], SC_DASH[LETTERS.indexOf(s.id)])}${esc(s.name)} · ${runs[i] ? fmtH(runs[i].tr.total) + " h" : "–"}</span>`,
             )
             .join("") +
-          `<span><b class="dash" style="border-color:var(--ink)"></b>Current inputs</span><span class="tag">liquid leaving the separator</span>`;
+          `<span>${lineMark("--ink", LINE.dot)}Current inputs</span><span class="tag">liquid leaving the separator</span>`;
         mk("cScn", {
           type: "line",
           data: { datasets: ds },
