@@ -5,3 +5,7 @@ Thumbs.db
 *.log
 .ruff_cache/
 __pycache__/
+
+# Reference PDFs: copyrighted and too large for GitHub; keep them locally (see references/README.md)
+references/*
+!references/README.md

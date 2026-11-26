@@ -57,6 +57,8 @@ transient simulation (OLGA, ALFAsim) and the operator's procedures.
 Purge_Lab.html      the application (the only file users need)
 README.md           this file
 docs/technical-reference.md   every equation and numerical method, numbered
+references/README.md          index of the cited papers and books (PDFs kept locally)
+CLAUDE.md           instructions for Claude Code working in this repository
 eslint.config.js    lint rules for the JavaScript in the page
 .prettierrc.json    formatting rules
 package.json        development tools (ESLint, Prettier) and the lint commands

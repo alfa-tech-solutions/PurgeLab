@@ -16,8 +16,10 @@ See the [README](README.md#development) for how the code is organized.
 
 - Every piece of work starts with an issue on GitHub (**Issues → New issue**, template **Task** or
   **Bug**).
-- The ticket id is `PURGE-` plus the issue number: issue #12 is `PURGE-12`. This plays the role
-  of `SMART-XXX` in SmartFlow.
+- The ticket id is `PURGE-n`, where n is our own sequential counter (`PURGE-1`, `PURGE-2`, ...),
+  not the GitHub number: GitHub numbers issues and pull requests together, so they skip. Put
+  the id in the issue title, e.g. `[PURGE-12] Add gas lift`. This plays the role of `SMART-XXX`
+  in SmartFlow.
 
 ## Branching and commits
 
@@ -27,7 +29,7 @@ See the [README](README.md#development) for how the code is organized.
   commit-msg hook installed by `npm run setup` reads it from the branch name and prefixes your
   commit message with `[PURGE-12]:` automatically; no need to type it yourself.
 - Write commit messages in English, in the imperative (e.g. `Add Gilbert choke calibration`).
-- In the pull request, write `Closes #12` so merging it closes the issue.
+- In the pull request, write `Closes #<GitHub issue number>` so merging it closes the issue.
 - To release, bump `version` in `package.json` in the same pull request.
 
 ## Before opening a PR
@@ -47,7 +49,7 @@ npm run check    # lint and formatting checks
 ```
 
 To test a change, open `Purge_Lab.html` in a browser and run the examples at the top of the page
-(Base line 5.5 km, Low-rate well, Hilly terrain, Gas-rich well, High water cut). Check that the
+(Base line 5.5 km, Low-rate well, Hilly terrain, Gas-rich well, High water cut, Gas well). Check that the
 results did not change where they should not, and that the browser console (F12) shows no errors.
 
 ## Dependencies
@@ -76,3 +78,10 @@ results did not change where they should not, and that the browser console (F12)
 
 Pull requests run [`checks-and-linters.yml`](.github/workflows/checks-and-linters.yml): lint and
 formatting checks on the whole repository. They are reproducible locally with `npm run ci`.
+
+## References
+
+The papers and books cited in the technical reference go in `references/`, named as in
+[`references/README.md`](references/README.md). They are kept out of git (copyright and file size):
+copy them from the shared folder after cloning. [`CLAUDE.md`](CLAUDE.md) tells Claude Code to read
+the original source before writing or changing an equation.

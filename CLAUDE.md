@@ -1,0 +1,55 @@
+# Purge Lab: notes for Claude
+
+Purge Lab is a single-file web app (`Purge_Lab.html`) that computes the purge time of a
+multiphase flowline aligned to a test separator. Read this file before changing anything.
+
+## Where things are
+
+- `Purge_Lab.html`: the whole app. The engine is a set of blocks (`PurgeLab.units`, `pvt`,
+  `friction`, `holdup`, `hydraulics`, `choke`, `transport`, `model`, then `PurgeLab.engine`);
+  the interface blocks follow. See the README, section Development.
+- `docs/technical-reference.md`: every equation of the engine, numbered by section, with the
+  numerical methods. Appendix B maps each equation to the function that implements it, and
+  Section 13 gives the source of each equation (reference key, equation and page) and every
+  difference between the code and the source.
+- `references/`: the PDFs of the cited papers and books, named as in `references/README.md`.
+  They are local only (not in git). `references/README.md` lists each key, file and, for the
+  books, the chapters and PDF pages that matter.
+
+## Using the references
+
+- Before writing or changing an equation, find its source in Section 13 of the technical
+  reference and read the original in `references/` (the PDF pages given there). Do not take
+  equations from memory.
+- The books are large: read only the PDF pages listed in `references/README.md`. For scanned
+  PDFs, `pdftotext` may return nothing; read the page as an image instead.
+- When a new equation is added, add its reference to `references/README.md`, Section 12 and
+  Section 13 of the technical reference, and Appendix C, with the equation and page number.
+- When the code differs from the source (a coefficient, a limit, a simplification), say so in
+  Section 13.2 and in the code comment.
+
+## Decisions to keep
+
+- Friction: laminar `64/Re` up to Re = 2300, linear blend to Haaland at Re = 4000
+  (`RE_LAMINAR`, `RE_TURBULENT`). Do not remove the blend.
+- Beggs & Brill inclination factor uses 0.333, not 1/3.
+- The engine works in SI; field units appear only inside the correlations, converted at the call.
+
+## Code standards
+
+- Everything in the repository (code, comments, docs, commit messages) is in English.
+- Google JavaScript style, JSDoc on every function, line length 100. ESLint and Prettier enforce
+  it: run `npm run fix` and then `npm run ci` before every commit.
+- Every equation in the code carries a comment with the technical-reference equation number and
+  the source, e.g. `// Eq. 5.38; BB73 Table 1, p. 613`.
+- After a change to the engine, compare the results of the examples at the top of the page with
+  the previous version; only the cases the change is meant to affect may move.
+
+## Workflow
+
+- Issue `[PURGE-n] ...` (n is our own sequential counter, not the GitHub number) → branch
+  `fb-purge-n-short-name` → commits (the hook adds `[PURGE-n]: `) → pull request with
+  `Closes #<GitHub issue number>` → green check → merge.
+- Never commit to `main`. Do not push, open pull requests or merge unless asked: the developer
+  does these steps himself.
+- Update `docs/technical-reference.md` in the same pull request as any change to the equations.
