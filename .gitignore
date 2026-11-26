@@ -9,3 +9,7 @@ __pycache__/
 # Reference PDFs: copyrighted and too large for GitHub; keep them locally (see references/README.md)
 references/*
 !references/README.md
+
+# Built by npm run build, and wrangler local state
+dist/
+.wrangler/
