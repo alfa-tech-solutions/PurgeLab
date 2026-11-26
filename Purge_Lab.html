@@ -2139,8 +2139,8 @@
                 </p>
               </div>
               <div class="ctrls">
-                <button class="btn" type="button" id="scnCopy">Copy all as text</button
-                ><button class="btn" type="button" id="scnLoadTxt">Load from text</button>
+                <button class="btn" type="button" id="scnCopy">Copy as CSV</button
+                ><button class="btn" type="button" id="scnCsv">Download CSV</button>
               </div>
             </div>
             <div id="scnBody"></div>
@@ -2153,12 +2153,7 @@
                 ></canvas>
               </div>
             </div>
-            <textarea
-              id="caseText"
-              aria-label="Scenario text"
-              placeholder="Paste scenarios or a case copied from this tool, then press Load from text."
-              hidden
-            ></textarea>
+            <textarea id="caseText" aria-label="Copied text" hidden></textarea>
           </section>
 
           <section class="panel" aria-labelledby="h-sens">
@@ -5359,6 +5354,7 @@
         hoverJ = null;
 
       let scenarios = [],
+        scnRuns = [], // results of the saved scenarios, from the last renderScenarios()
         openChip = null;
 
       /**
@@ -7653,6 +7649,7 @@
             return null;
           }
         });
+        scnRuns = runs;
         const outRows = [
           ["Purge time", (r) => (r ? `${fmtH(r.tr.total)} h` : "–")],
           ["Front at separator", (r) => (r ? `${fmtH(r.tr.tau)} h` : "–")],
@@ -7781,46 +7778,30 @@
       }
 
       /**
-       * Copies the current case and the scenarios as text.
+       * The scenario comparison as CSV: one column per scenario, the inputs as shown in the table,
+       * then the results as numbers in the units of the page.
+       *
+       * @returns {string | null} CSV text, or null (with a message) when there are no scenarios.
        */
-      function copyAllAsText() {
-        copy(JSON.stringify({ current: state, scenarios }, null, 1), "Case and scenarios copied");
-      }
-
-      /**
-       * Loads a case and scenarios pasted as text.
-       */
-      function loadFromText() {
-        const ta = $("caseText");
-        if (ta.hidden || !ta.value.trim()) {
-          ta.hidden = false;
-          ta.focus();
-          toast("Paste the text into the box, then press Load from text again.");
-          return;
+      function scenariosCsv() {
+        if (!scenarios.length) {
+          toast("Save at least one scenario first.");
+          return null;
         }
-        try {
-          const o = JSON.parse(ta.value);
-          const cur = o.case || o.current || (Array.isArray(o.profile) ? o : null);
-          if (Array.isArray(o.scenarios)) {
-            scenarios = o.scenarios
-              .filter((s) => s && s.state && Array.isArray(s.state.profile))
-              .slice(0, 4);
-            saveScenarios();
-          }
-          if (cur && Array.isArray(cur.profile)) {
-            state = Object.assign(clone(PRESETS.base), cur);
-            state._lenPrev = state.len;
-            writeForm();
-            sensRange(true);
-          }
-          if (!cur && !Array.isArray(o.scenarios)) throw 0;
-          compute();
-          ta.value = "";
-          ta.hidden = true;
-          toast("Loaded");
-        } catch (e) {
-          toast("That text is not a case from this tool. Use Copy all as text to make one.");
-        }
+        const q = (v) => (/[",\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+        const num = (r, fn, d) => (r ? (+fn(r)).toFixed(d) : "");
+        const rows = [["", ...scenarios.map((s) => s.name)]];
+        SC_ROWS.forEach(([lab, fn]) => rows.push([lab, ...scenarios.map((s) => fn(s.state))]));
+        const out = [
+          ["Purge time, h", (r) => num(r, () => r.tr.total / 3600, 3)],
+          ["Front at separator, h", (r) => num(r, () => r.tr.tau / 3600, 3)],
+          [`Liquid inventory, ${ul("vol")}`, (r) => num(r, () => ud("vol", r.st.VL), 3)],
+          [`Inlet pressure, ${ul("press")}`, (r) => num(r, () => ud("press", bar(r.st.Pin)), 3)],
+          ["Rate", (r) => (r ? dRateOf(r.c, r.c[rateKeyOf(r.c)], 1) : "no flow")],
+          ["Rate achievable", (r) => (r ? (r.ch.feasible ? "yes" : "no") : "no")],
+        ];
+        out.forEach(([lab, fn]) => rows.push([lab, ...scenarios.map((_, i) => fn(scnRuns[i]))]));
+        return rows.map((r) => r.map(q).join(",")).join("\n");
       }
 
       /**
@@ -9084,7 +9065,11 @@
           const a = document.createElement("a"),
             url = URL.createObjectURL(
               new Blob([text], {
-                type: filename.endsWith(".json") ? "application/json" : "text/html",
+                type: filename.endsWith(".json")
+                  ? "application/json"
+                  : filename.endsWith(".csv")
+                    ? "text/csv"
+                    : "text/html",
               }),
             );
           a.href = url;
@@ -9578,8 +9563,14 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
         $("tAlign").addEventListener("input", onAlignTimeInput);
         $("tNow").onclick = setAlignToNow;
         $("sbSave").onclick = saveScenario;
-        $("scnCopy").onclick = copyAllAsText;
-        $("scnLoadTxt").onclick = loadFromText;
+        $("scnCopy").onclick = () => {
+          const t = scenariosCsv();
+          if (t) copy(t, "Scenarios CSV copied");
+        };
+        $("scnCsv").onclick = () => {
+          const t = scenariosCsv();
+          if (t) saveFile("purge-lab-scenarios.csv", "\ufeff" + t); // BOM: Excel reads it as UTF-8
+        };
         $("copyProf").onclick = copyProfileCsv;
         $("copySens").onclick = copySensitivityCsv;
         window.addEventListener("resize", onResize);
