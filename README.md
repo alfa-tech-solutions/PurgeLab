@@ -31,7 +31,8 @@ needed. It can be shared by e-mail or chat and opened on a phone.
 - **Outputs**: animated schematic of the line and separator, charts of new-fluid fraction, meter
   readings, pressure and holdup along the line, plain-text summary, one-page report (print or PDF),
   and case files (`.json`) that can be opened again later.
-- **Units**: metric (Sm³/d, barg, °C) or field (bbl/d, psig, °F).
+- **Units**: metric (Sm³/d, barg, °C), field (bbl/d, psig, °F), or chosen per quantity under
+  **Custom** (for example kgf/cm², kPa, K, MMscf/d).
 
 ## Model
 
