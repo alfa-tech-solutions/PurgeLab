@@ -153,19 +153,17 @@ In both modes the producing gas-oil ratio, which fixes the bubble point of the o
 
 All the gas of the stream is assumed to come with the oil: the water carries no dissolved gas.
 
-**Gas mode** (gas well; gas rate $`q_g`$ in Sm³/d, condensate-gas ratio $`R_{CG}`$ and water-gas
-ratio $`R_{WG}`$, both in Sm³ per 10⁶ Sm³):
+**Gas mode** (gas well; gas rate $`q_g`$ in Sm³/d, BSW, gas-liquid ratio $`R_{GL}`$ in
+Sm³/Sm³), the liquid follows from the gas, as in liquid mode:
 
 ```math
-Q_g = \frac{q_g}{86400}, \qquad Q_o = 10^{-6}\,R_{CG}\,Q_g, \qquad Q_w = 10^{-6}\,R_{WG}\,Q_g,
-\qquad \mathrm{LGR} = R_{CG} + R_{WG}
+Q_g = \frac{q_g}{86400}, \qquad Q_L = \frac{Q_g}{R_{GL}}, \qquad Q_o = Q_L(1-w), \qquad Q_w = Q_L\,w
 \qquad\text{(2.7)}
 ```
 
 The stock-tank condensate is treated as a light black oil, with the API gravity of the Fluid tab,
-and Eq. (2.6) gives its GOR, $`10^{6}/R_{CG}`$. With $`R_{CG} = R_{WG} = 0`$ the well is 100 %
-gas: there is no liquid, every segment is single-phase gas (Eq. 6.7) and the purge is set by
-the gas alone (Section 8.1). Two choices are fixed in gas mode: the choke uses Sachdeva et al.
+and Eq. (2.6) gives its GOR. With the dry-gas option, $`Q_L = 0`$: the well is 100 % gas, every
+segment is single-phase gas (Eq. 6.7) and the purge is set by the gas alone (Section 8.1). Two choices are fixed in gas mode: the choke uses Sachdeva et al.
 (Gilbert's correlation is a liquid-rate fit), and the purge criterion is the share of new fluid
 (Section 8.3), because the meters criterion reads BSW and GOR.
 
@@ -1910,7 +1908,7 @@ separator efficiency and carry-over are not modelled.
 
 **Gas wells.** The condensate is a light black oil: the oil correlations are used outside the
 black-oil range they were fitted to, and retrograde condensation in the line is not modelled
-(the liquid comes from the surface CGR and the solution gas of Section 3). With a low liquid
+(the liquid comes from the surface GLR and the solution gas of Section 3). With a low liquid
 rate the separator liquid washout (Eq. 8.3) is slow and usually sets the purge time.
 
 **Fluid.** Black-oil correlations; no gas dissolved in the water; constant surface tension
