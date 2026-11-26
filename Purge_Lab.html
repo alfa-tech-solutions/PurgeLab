@@ -1746,44 +1746,6 @@
                 </div>
                 <div id="f-well"></div>
                 <div class="echo" id="rateEcho"></div>
-                <h4 class="sub-h">Choke and line pressure</h4>
-                <p class="hint tuck">
-                  Either the rate is known and the tool finds the bean that passes it, or the bean
-                  is known and the tool finds the rate it lets through.
-                </p>
-                <div class="seg" role="group" aria-label="What sets the rate">
-                  <button id="ctlRate" aria-pressed="true" type="button">Rate is known</button>
-                  <button id="ctlChoke" aria-pressed="false" type="button">
-                    Choke bean is known
-                  </button>
-                </div>
-                <div class="segrow">
-                  <span class="hint">Line inlet pressure</span>
-                  <div class="seg" role="group" aria-label="Line inlet pressure">
-                    <button id="plCalc" aria-pressed="true" type="button">Calculated</button>
-                    <button id="plMeas" aria-pressed="false" type="button">Measured</button>
-                  </div>
-                </div>
-                <div id="f-choke"></div>
-                <div class="echo" id="chokeEcho"></div>
-                <details class="adv" id="calDet">
-                  <summary>Calibrate the choke with a measured test</summary>
-                  <div>
-                    <p class="hint">
-                      Enter one test where rate, pressures and bean were measured. The tool sets the
-                      choke coefficient so the correlation reproduces that rate, with the current
-                      fluid (BSW, GOR, temperature).
-                    </p>
-                    <div id="f-calib"></div>
-                    <div class="rowbtns">
-                      <button class="btn sm primary" type="button" id="calRun">Calibrate</button
-                      ><button class="btn sm ghost" type="button" id="calReset">
-                        Reset to default
-                      </button>
-                    </div>
-                    <div class="echo" id="calEcho" hidden></div>
-                  </div>
-                </details>
                 <div class="pane-nav">
                   <span></span
                   ><button class="btn sm" type="button" data-next="fluid">Next: Fluid →</button>
@@ -1814,7 +1776,11 @@
                 hidden
               >
                 <h3>Flow path</h3>
-                <p class="lead">Geometry, temperature and elevation from wellhead to separator.</p>
+                <p class="lead">
+                  The pipe from wellhead to separator (geometry, temperature and elevation), and the
+                  choke at the wellhead.
+                </p>
+                <h4 class="sub-h">Pipe</h4>
                 <div id="f-line"></div>
                 <div class="fld">
                   <div class="top"><label for="pe">Elevation profile</label></div>
@@ -1864,6 +1830,44 @@
                   <button class="btn sm" type="button" data-shape="valley">Low point</button>
                   <button class="btn sm" type="button" data-shape="riser">Ends in a rise</button>
                 </div>
+                <h4 class="sub-h">Choke</h4>
+                <p class="hint tuck">
+                  Either the rate is known and the tool finds the bean that passes it, or the bean
+                  is known and the tool finds the rate it lets through.
+                </p>
+                <div class="seg" role="group" aria-label="What sets the rate">
+                  <button id="ctlRate" aria-pressed="true" type="button">Rate is known</button>
+                  <button id="ctlChoke" aria-pressed="false" type="button">
+                    Choke bean is known
+                  </button>
+                </div>
+                <div class="segrow">
+                  <span class="hint">Line inlet pressure</span>
+                  <div class="seg" role="group" aria-label="Line inlet pressure">
+                    <button id="plCalc" aria-pressed="true" type="button">Calculated</button>
+                    <button id="plMeas" aria-pressed="false" type="button">Measured</button>
+                  </div>
+                </div>
+                <div id="f-choke"></div>
+                <div class="echo" id="chokeEcho"></div>
+                <details class="adv" id="calDet">
+                  <summary>Calibrate the choke with a measured test</summary>
+                  <div>
+                    <p class="hint">
+                      Enter one test where rate, pressures and bean were measured. The tool sets the
+                      choke coefficient so the correlation reproduces that rate, with the current
+                      fluid (BSW, GOR, temperature).
+                    </p>
+                    <div id="f-calib"></div>
+                    <div class="rowbtns">
+                      <button class="btn sm primary" type="button" id="calRun">Calibrate</button
+                      ><button class="btn sm ghost" type="button" id="calReset">
+                        Reset to default
+                      </button>
+                    </div>
+                    <div class="echo" id="calEcho" hidden></div>
+                  </div>
+                </details>
                 <div class="pane-nav">
                   <button class="btn sm ghost" type="button" data-next="fluid">← Fluid</button
                   ><button class="btn sm" type="button" data-next="sep">Next: Separator →</button>
@@ -1891,7 +1895,7 @@
                 hidden
               >
                 <h3>Model</h3>
-                <p class="lead">Which correlations set holdup, pressure drop and choke flow.</p>
+                <p class="lead">Which correlations set holdup and pressure drop.</p>
                 <div id="f-model"></div>
                 <label class="chk"
                   ><input type="checkbox" id="payne" /> Payne et al. (1979) holdup correction</label
@@ -4632,6 +4636,9 @@
 
       let units = "SI";
 
+      /** Denominator of the bean size shown (64, 96 or 48 parts of an inch); the state is in 64ths. */
+      let beanDen = 64;
+
       const UQ = {
         rate: { SI: ["Sm³/d", 1], F: ["bbl/d", 6.28981] },
         press: { SI: ["barg", 1], F: ["psig", 14.5038] },
@@ -4657,7 +4664,13 @@
        * @returns {number} Value in the units shown.
        */
       const ud = (q, v) =>
-        q === "temp" ? (units === "SI" ? v : v * 1.8 + 32) : v * (UQ[q] ? UQ[q][units][1] : 1);
+        q === "bean"
+          ? (v * beanDen) / 64
+          : q === "temp"
+            ? units === "SI"
+              ? v
+              : v * 1.8 + 32
+            : v * (UQ[q] ? UQ[q][units][1] : 1);
 
       /**
        * Converts a value typed in the display units back to SI.
@@ -4667,7 +4680,13 @@
        * @returns {number} Value in SI.
        */
       const us = (q, v) =>
-        q === "temp" ? (units === "SI" ? v : (v - 32) / 1.8) : v / (UQ[q] ? UQ[q][units][1] : 1);
+        q === "bean"
+          ? (v * 64) / beanDen
+          : q === "temp"
+            ? units === "SI"
+              ? v
+              : (v - 32) / 1.8
+            : v / (UQ[q] ? UQ[q][units][1] : 1);
 
       /**
        * Unit label of a quantity in the current unit system.
@@ -4676,7 +4695,15 @@
        * @returns {string} Unit label, such as "barg" or "psig".
        */
       const ul = (q) =>
-        q === "temp" ? (units === "SI" ? "°C" : "°F") : UQ[q] ? UQ[q][units][0] : "";
+        q === "bean"
+          ? `/${beanDen} in`
+          : q === "temp"
+            ? units === "SI"
+              ? "°C"
+              : "°F"
+            : UQ[q]
+              ? UQ[q][units][0]
+              : "";
 
       /**
        * Formats an SI value with its display unit.
@@ -4687,6 +4714,21 @@
        * @returns {string} Formatted value and unit.
        */
       const uf = (q, v, d) => `${fx(ud(q, v), d)} ${ul(q)}`;
+
+      /**
+       * Formats a bean size, stored in 64ths of an inch, in the bean unit chosen (64ths, 96ths or
+       * 48ths). A whole number of 64ths may not be whole in the other units, so one decimal is
+       * added when needed.
+       *
+       * @param {number} v - Bean, 64ths of an inch.
+       * @param {number} d - Decimals.
+       * @returns {string} Such as "48/96 in".
+       */
+      const dBean = (v, d) => {
+        const x = ud("bean", v);
+        const dd = d === 0 && Math.abs(x - Math.round(x)) > 0.05 ? 1 : d;
+        return `${fx(x, dd)}${ul("bean")}`;
+      };
     </script>
 
     <!-- ===== interface: inputs ===== -->
@@ -4801,15 +4843,58 @@
         ],
         choke: [
           {
+            id: "chokeModel",
+            show: (s) => s.rateMode !== "gas",
+            type: "select",
+            label: "Choke flow",
+            options: [
+              ["sachdeva", "Sachdeva et al. (1986), critical and subcritical"],
+              ["gilbert", "Gilbert (1954), critical flow only"],
+            ],
+            help: "Sachdeva: mechanistic two-phase nozzle model; finds the critical pressure ratio and works on both sides of it. Gilbert: empirical field correlation, valid only in critical flow (downstream pressure below about 0.59 of upstream); kept for comparison.",
+          },
+          {
+            id: "chokeCd",
+            label: "Choke discharge coefficient",
+            unit: "Sachdeva",
+            min: 0.3,
+            max: 1.5,
+            typ: [0.6, 1.1],
+            show: (s) => s.chokeModel !== "gilbert" || s.rateMode === "gas",
+            help: "Multiplies the ideal nozzle flow. Sachdeva et al. recommend 0.75 for two-phase flow (0.85 for gas). Set it from a measured test with Calibrate, below.",
+          },
+          {
+            id: "gilbertK",
+            label: "Gilbert rate multiplier",
+            unit: "×",
+            min: 0.2,
+            max: 5,
+            typ: [0.5, 2],
+            show: (s) => s.chokeModel === "gilbert" && s.rateMode !== "gas",
+            help: "Scales the Gilbert rate. 1 is the original correlation. Set it from a measured test with Calibrate, below.",
+          },
+          {
+            id: "beanUnit",
+            type: "select",
+            num: true,
+            label: "Bean size in",
+            options: [
+              ["64", "64ths of an inch (x/64 in)"],
+              ["96", "96ths of an inch (x/96 in)"],
+              ["48", "48ths of an inch (x/48 in)"],
+            ],
+            help: "Unit of the bean size, as marked on the choke: 32/64 in = 48/96 in = 24/48 in. The calculation is the same; only the display changes.",
+          },
+          {
             id: "bean",
+            q: "bean",
             label: "Choke bean",
-            unit: "/64 in",
             min: 1,
             max: 192,
             slider: [4, 128, "lin"],
             typ: [6, 96],
             show: (s) => s.control === "choke",
-            help: "Choke opening as the diameter of an equivalent round bean, in 64ths of an inch (16/64 in = 6.35 mm). An adjustable choke is set to its equivalent bean.",
+            help: "Choke opening as the diameter of an equivalent round bean, in the fraction of an inch chosen above (16/64 in = 24/96 in = 12/48 in = 6.35 mm). An adjustable choke is set to its equivalent bean.",
           },
           {
             id: "pLine",
@@ -4859,8 +4944,8 @@
           },
           {
             id: "calBean",
+            q: "bean",
             label: "Bean during the test",
-            unit: "/64 in",
             min: 1,
             max: 192,
             typ: [6, 96],
@@ -5118,37 +5203,6 @@
             ],
             help: "Holdup sets the liquid inventory, and so the purge time. Flow-pattern model: first finds the pattern (stratified, slug, annular, dispersed bubble) from physical transition criteria, then uses the equations for that pattern, as pipeline simulators do. Drift-flux treats every case as gas bubbles slipping through liquid: good in slug flow, wrong in stratified flow. Beggs & Brill is an empirical fit to small air-water pipes; it underpredicts holdup in low-rate stratified flow.",
           },
-          {
-            id: "chokeModel",
-            show: (s) => s.rateMode !== "gas",
-            type: "select",
-            label: "Choke flow",
-            options: [
-              ["sachdeva", "Sachdeva et al. (1986), critical and subcritical"],
-              ["gilbert", "Gilbert (1954), critical flow only"],
-            ],
-            help: "Sachdeva: mechanistic two-phase nozzle model; finds the critical pressure ratio and works on both sides of it. Gilbert: empirical field correlation, valid only in critical flow (downstream pressure below about 0.59 of upstream); kept for comparison.",
-          },
-          {
-            id: "chokeCd",
-            label: "Choke discharge coefficient",
-            unit: "Sachdeva",
-            min: 0.3,
-            max: 1.5,
-            typ: [0.6, 1.1],
-            show: (s) => s.chokeModel !== "gilbert" || s.rateMode === "gas",
-            help: "Multiplies the ideal nozzle flow. Sachdeva et al. recommend 0.75 for two-phase flow (0.85 for gas). Set it from a measured test with Calibrate, in the Well test tab.",
-          },
-          {
-            id: "gilbertK",
-            label: "Gilbert rate multiplier",
-            unit: "×",
-            min: 0.2,
-            max: 5,
-            typ: [0.5, 2],
-            show: (s) => s.chokeModel === "gilbert" && s.rateMode !== "gas",
-            help: "Scales the Gilbert rate. 1 is the original correlation. Set it from a measured test with Calibrate, in the Well test tab.",
-          },
         ],
         adv: [
           {
@@ -5173,7 +5227,7 @@
 
       const SEL = ALL.filter((f) => f.type === "select").map((f) => f.id);
 
-      const TAB_FOR = { adv: "model", choke: "well", calib: "well", crit: "sep" };
+      const TAB_FOR = { adv: "model", choke: "line", calib: "line", crit: "sep" };
 
       const TAB_OF = {};
 
@@ -5397,6 +5451,7 @@
         control: "rate",
         bean: 24,
         chokeModel: "sachdeva",
+        beanUnit: 64,
         chokeCd: 0.75,
         gilbertK: 1,
         kGas: 1.26,
@@ -5852,6 +5907,7 @@
        */
       function writeForm() {
         if (!["fp", "df", "bb"].includes(state.holdup)) state.holdup = "fp";
+        beanDen = [64, 96, 48].includes(+state.beanUnit) ? +state.beanUnit : 64;
         NUM.forEach((k) => {
           const f = FBY[k];
           if ($(k)) {
@@ -5934,7 +5990,7 @@
           if (n && ck) {
             n.hidden = false;
             n.className = "note set";
-            n.textContent = "Set by the choke bean below.";
+            n.textContent = "Set by the choke bean, in the Flow Path tab.";
           } else if (n && n.classList.contains("set")) {
             n.hidden = true;
             n.className = "note";
@@ -6155,15 +6211,15 @@
         if (!(s.threshold >= 1 && s.threshold < 100))
           errs.push(["sep", "Purge criterion must be between 1 and 99.9 %."]);
         if (s.control === "choke" && !(s.bean > 0))
-          errs.push(["well", "Choke bean must be above zero."]);
+          errs.push(["line", "Choke bean must be above zero."]);
         if (s.pLineMode === "meas" && !(s.pLine < s.pWh))
           errs.push([
-            "well",
+            "line",
             "The measured line pressure must be below the wellhead pressure, or nothing flows through the choke.",
           ]);
         if (s.pLineMode === "meas" && !(s.pLine >= s.pSep))
           errs.push([
-            "well",
+            "line",
             "The measured line pressure is below the separator pressure; the line cannot flow towards the separator.",
           ]);
         if (s.purgeCrit === "stab" && !(s.bswOld >= 0 && s.bswOld < 100))
@@ -6197,6 +6253,11 @@
        */
       function onRailChange(e) {
         if (e.target.id === "peText") return;
+        if (e.target.id === "beanUnit") {
+          // show the bean sizes in the new unit
+          state.beanUnit = +e.target.value;
+          writeForm();
+        }
         schedule();
       }
 
@@ -6559,18 +6620,18 @@
             k: "choke",
             name: "Choke",
             sev: op && op.model === "gilbert" && !op.critical ? "warn" : "info",
-            st: `${fx(bean, 0)}/64 in · ${reg}`,
-            tab: "well",
-            text: `A ${fx(bean, 0)}/64 in (${mm(bean)} mm) bean passes ${dRateOf(c, c[rateKeyOf(c)], 1)} with ${dP(c.pWh, 1)} upstream and ${dP(bar(ch.P2), 1)} in the line (${yTxt}). ${op && op.critical ? "Flow is critical: the rate does not depend on the line pressure, only on the bean and the wellhead pressure." : "Flow is subcritical: line pressure, and so the line hydraulics, also limit the rate."}${op && op.model === "gilbert" && !op.critical ? " Gilbert is only valid in critical flow; use Sachdeva here." : ""}`,
+            st: `${dBean(bean, 0)} · ${reg}`,
+            tab: "line",
+            text: `A ${dBean(bean, 0)} (${mm(bean)} mm) bean passes ${dRateOf(c, c[rateKeyOf(c)], 1)} with ${dP(c.pWh, 1)} upstream and ${dP(bar(ch.P2), 1)} in the line (${yTxt}). ${op && op.critical ? "Flow is critical: the rate does not depend on the line pressure, only on the bean and the wellhead pressure." : "Flow is subcritical: line pressure, and so the line hydraulics, also limit the rate."}${op && op.model === "gilbert" && !op.critical ? " Gilbert is only valid in critical flow; use Sachdeva here." : ""}`,
           });
         } else if (ch.feasible && bean) {
           out.push({
             k: "choke",
             name: "Choke",
             sev: op && op.model === "gilbert" && !op.critical ? "warn" : "info",
-            st: `needs ${fx(bean, 0)}/64 in`,
-            tab: "well",
-            text: `To pass this rate with ${dP(c.pWh, 1)} upstream and ${dP(bar(ch.P2), 1)} in the line, the choke must be about ${fx(bean, 1)}/64 in (${mm(bean)} mm), ${reg} flow (${yTxt}).${op && op.model === "gilbert" && !op.critical ? " Gilbert is only valid in critical flow; use Sachdeva here." : ""}`,
+            st: `needs ${dBean(bean, 0)}`,
+            tab: "line",
+            text: `To pass this rate with ${dP(c.pWh, 1)} upstream and ${dP(bar(ch.P2), 1)} in the line, the choke must be about ${dBean(bean, 1)} (${mm(bean)} mm), ${reg} flow (${yTxt}).${op && op.model === "gilbert" && !op.critical ? " Gilbert is only valid in critical flow; use Sachdeva here." : ""}`,
           });
         }
         if (c.pLineMode === "meas") {
@@ -6581,7 +6642,7 @@
             name: "Line pressure",
             sev: big ? "warn" : "good",
             st: big ? `${d > 0 ? "+" : ""}${uf("dp", d, 1)} vs model` : "matches model",
-            tab: "well",
+            tab: "line",
             text: `Measured ${dP(c.pLine, 1)} at the line inlet; the line model, marched from the separator at this rate, needs ${dP(bar(ch.pLineCalc), 1)}. ${big ? "The difference is large: check the separator pressure, roughness, diameter and elevation profile, or the gauge. The purge uses the line model, so its holdup may be off." : "The line model agrees with the gauge."}`,
           });
         }
@@ -6920,11 +6981,11 @@
         const pl = `line inlet ${dP(bar(ch.P2), 2)} ${c.pLineMode === "meas" ? "(measured)" : "(calculated)"}`;
         if (c.control === "choke")
           el.textContent = op
-            ? `${mdl}: ${fx(c.bean, 0)}/64 in passes ${dRateOf(c, c[rateKeyOf(c)], 2)} · ${pl} · ${op.critical ? "critical" : "subcritical"} flow`
+            ? `${mdl}: ${dBean(c.bean, 0)} passes ${dRateOf(c, c[rateKeyOf(c)], 2)} · ${pl} · ${op.critical ? "critical" : "subcritical"} flow`
             : "";
         else
           el.textContent = ch.bean
-            ? `${mdl}: bean needed ${fx(ch.bean, 1)}/64 in (${fx((ch.bean / 64) * 25.4, 1)} mm) · ${pl} · ${op && op.critical ? "critical" : "subcritical"} flow`
+            ? `${mdl}: bean needed ${dBean(ch.bean, 1)} (${fx((ch.bean / 64) * 25.4, 1)} mm) · ${pl} · ${op && op.critical ? "critical" : "subcritical"} flow`
             : `No choke can pass this rate: the line needs ${dP(bar(R.st.Pin), 1)}, more than the wellhead pressure.`;
       }
 
@@ -7442,8 +7503,8 @@
           },
         },
         bean: {
+          q: "bean",
           lab: () => "Choke bean",
-          unit: "/64 in",
           key: () => "bean",
           rng: () => [Math.max(state.bean * 0.4, 4), Math.min(state.bean * 2.5, 128)],
         },
@@ -7709,7 +7770,7 @@
           "Rate",
           (s) =>
             s.control === "choke"
-              ? `set by ${fx(s.bean, 0)}/64 in choke`
+              ? `set by ${dBean(s.bean, 0)} choke`
               : dRateOf(s, s[rateKeyOf(s)], 1),
         ],
         ["Water cut", (s) => `${fx(bswOf(s), 1)} %`],
@@ -9126,7 +9187,7 @@
           `Separator: ${dP(c.pSep, 2)}, liquid volume ${uf("vol", c.sepVL, 1)}`,
           `Flow pattern: ${pats} (${H[c.holdup]})`,
           "",
-          `Choke: ${c.control === "choke" ? `${fx(c.bean, 0)}/64 in sets the rate` : R.ch.bean ? `about ${fx(R.ch.bean, 1)}/64 in needed` : "no bean passes this rate"} (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}), line inlet ${dP(bar(R.ch.P2), 2)} ${c.pLineMode === "meas" ? "measured" : "calculated"}`,
+          `Choke: ${c.control === "choke" ? `${dBean(c.bean, 0)} sets the rate` : R.ch.bean ? `about ${dBean(R.ch.bean, 1)} needed` : "no bean passes this rate"} (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}), line inlet ${dP(bar(R.ch.P2), 2)} ${c.pLineMode === "meas" ? "measured" : "calculated"}`,
           "",
           `Purge time: ${Math.floor(tr.total / 3600)} h ${String(Math.round(tr.total / 60) % 60).padStart(2, "0")} min, ${critText(c)}`,
           R.range && isFinite(R.range.lo)
@@ -9334,9 +9395,9 @@
           [
             "Choke",
             c.control === "choke"
-              ? `${fx(c.bean, 0)}/64 in, ${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}`
+              ? `${dBean(c.bean, 0)}, ${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}`
               : ch.bean
-                ? `needs ${fx(ch.bean, 1)}/64 in (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"})`
+                ? `needs ${dBean(ch.bean, 1)} (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"})`
                 : "–",
           ],
           [

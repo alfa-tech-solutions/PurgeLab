@@ -1295,6 +1295,9 @@ and $`A_b = \pi d_b^2/4`$. In critical flow the flux is evaluated at $`y_c`$:
 \qquad\text{(7.10)}
 ```
 
+The bean can be entered and shown in 64ths, 96ths or 48ths of an inch; it is converted to
+64ths, $`S = 64\,S_n/n`$ with $`n`$ = 96 or 48, before the choke equations (Sections 7.2 to 7.5).
+
 $`C_d`$ is the discharge coefficient (default 0.75). No flow if $`p_2 \ge p_1`$ or
 $`S \le 0`$.
 
@@ -1628,7 +1631,7 @@ less than 0.1 %. The changes do not shrink smoothly with $`\Delta s`$ because th
 the segments that sit on a pattern boundary (in the base case, stratified and slug flow
 alternate along the line), not by the truncation error of the mid-point rule. The discretization error is
 small compared with the spread between models (Section 9.7). To check a specific case, double
-the number of segments (Model tab) and compare.
+the number of pipe segments (Flow Path tab) and compare.
 
 **Safeguards.** Pressures are limited below by 0.3 bar abs (Eq. 6.11) and the acceleration
 term by $`E_k \le 0.9`$ (Eq. 6.10), so the march always finishes; a case that hits either
