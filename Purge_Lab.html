@@ -558,6 +558,10 @@
         border-color: var(--warn);
         background: var(--warn-bg);
       }
+      .fld.missing input[type="number"] {
+        border-color: var(--bad);
+        background: var(--bad-bg);
+      }
       .fld .note {
         font-size: 11.5px;
         color: var(--warn);
@@ -1656,6 +1660,7 @@
             <button type="button" id="uSI" aria-pressed="true">Metric units</button
             ><button type="button" id="uF" aria-pressed="false">Field units</button>
           </div>
+          <button class="btn sm" type="button" id="newStudy">New study</button>
           <div class="presets" role="group" aria-label="Example cases">
             <span class="tag" style="margin-right: 4px">Examples</span>
             <button class="btn sm" data-preset="base">Base line 5.5 km</button>
@@ -5744,7 +5749,7 @@
         NUM.forEach((k) => {
           const f = FBY[k];
           if ($(k)) {
-            $(k).value = sig(f.q ? ud(f.q, state[k]) : state[k]);
+            $(k).value = Number.isFinite(state[k]) ? sig(f.q ? ud(f.q, state[k]) : state[k]) : "";
             syncSlider(k);
           }
           const u = $("u-" + k);
@@ -5770,6 +5775,7 @@
         const f = FBY[k],
           v = parseFloat($(k).value);
         if (isFinite(v)) state[k] = f.q ? us(f.q, v) : v;
+        else if ($(k).value.trim() === "") state[k] = NaN; // cleared: the field is missing
       }
 
       /**
@@ -5870,7 +5876,7 @@
             rescaleProfile(old);
           }
         }
-        state._lenPrev = state.len;
+        if (state.len > 0) state._lenPrev = state.len;
         schedule();
       }
 
@@ -6179,9 +6185,79 @@
        */
       // Functions defined in later blocks of this page:
       /* global draw, drawMap, drawProfileEditor, renderBT, renderCmp, renderMet, renderProfiles,
-      renderScenarios, renderSens, setRail, tMax, updateAngleLabels, updateSlider */
+      renderScenarios, renderSens, sensRange, setPlay, setRail, tMax, updateAngleLabels,
+      updateSlider */
 
       let tmr = 0;
+
+      /**
+       * Finds the numeric inputs that are shown but empty (after a new study), marks them in red
+       * and lists them as errors. The calibration inputs are not needed to calculate.
+       *
+       * @returns {Array<[string, string]>} Tab and message of each missing input.
+       */
+      function missingInputs() {
+        const out = [];
+        ALL.forEach((f) => {
+          if (f.type === "select") return;
+          const w = $("w-" + f.id);
+          const need = !w.hidden && !FIELDS.calib.includes(f);
+          const miss = need && !Number.isFinite(state[f.id]);
+          w.classList.toggle("missing", miss);
+          if (miss) out.push([TAB_OF[f.id], `${f.label}: enter a value.`]);
+        });
+        return out;
+      }
+
+      /**
+       * Copy of the state where inputs left empty, and not used by the current choices, take the
+       * value of the base example, so that the engine never receives NaN.
+       *
+       * @param {object} s - State.
+       * @returns {object} State with every numeric input finite.
+       */
+      function withDefaults(s) {
+        const o = { ...s };
+        NUM.forEach((k) => {
+          if (!Number.isFinite(o[k])) o[k] = PRESETS.base[k];
+        });
+        return o;
+      }
+
+      /**
+       * Starts a new study: every numeric input of the case is cleared and must be filled in before
+       * the tool calculates. Choices (models, criteria) and the advanced settings go back to their
+       * defaults; saved scenarios are kept.
+       */
+      function newStudy() {
+        if (
+          !window.confirm(
+            "Start a new study? All inputs will be cleared. Saved scenarios are kept.",
+          )
+        )
+          return;
+        state = clone(PRESETS.base);
+        // advanced settings keep their defaults: they are tuning values, not data of the case
+        const adv = FIELDS.adv.map((f) => f.id);
+        NUM.forEach((k) => {
+          if (!adv.includes(k)) state[k] = NaN;
+        });
+        state.profile = [
+          [0, 0],
+          [1000, 0],
+        ];
+        state._lenPrev = 1000; // the first length typed rescales this flat profile
+        $("calEcho").hidden = true;
+        $("sMin").value = "";
+        $("sMax").value = "";
+        writeForm();
+        tNow = 0;
+        setPlay(false);
+        compute();
+        setRail(true);
+        showTab("well");
+        toast("New study: fill in the highlighted inputs");
+      }
 
       /**
        * Recalculates shortly after the last change, so typing stays fluid.
@@ -6197,12 +6273,17 @@
       function compute() {
         readForm();
         checkTypical();
+        const missing = missingInputs();
+        if (missing.length) {
+          renderErrors(missing);
+          return;
+        }
         const errs = validate(state);
         if (errs.length) {
           renderErrors(errs);
           return;
         }
-        const c0 = engineCase(state);
+        const c0 = engineCase(withDefaults(state));
         const run = E.run(c0);
         if (run.noFlow) {
           renderNoFlow(c0);
@@ -6227,6 +6308,7 @@
         renderBT();
         renderMet();
         renderProfiles();
+        sensRange(false); // fills the sweep range after a new study
         renderSens();
         renderCmp();
         renderScenarios();
@@ -9472,6 +9554,7 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
         document
           .querySelectorAll("[data-shape]")
           .forEach((b) => (b.onclick = () => shape(b.dataset.shape)));
+        $("newStudy").onclick = newStudy;
         document.querySelectorAll("[data-preset]").forEach(
           (b) =>
             (b.onclick = () => {
