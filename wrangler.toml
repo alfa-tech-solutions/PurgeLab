@@ -1,0 +1,9 @@
+# Cloudflare Worker of Purge Lab: the page (dist/web) and the calculation API (/api).
+# Build first with `npm run build`; `npm run dev` runs it locally, `npm run deploy` publishes it.
+name = "purge-lab"
+main = "server/worker.js"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./dist/web"
+binding = "ASSETS"

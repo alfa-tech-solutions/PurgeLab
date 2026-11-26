@@ -4659,8 +4659,145 @@
        * @file Interface helpers: DOM access, display units, number and time formatting, messages.
        */
 
-      /** The calculation engine. */
-      const E = PurgeLab.engine;
+      /**
+       * Access to the calculation engine. The offline page carries the engine (PurgeLab.engine)
+       * and calls it directly. The hosted page has no engine: window.PURGELAB_API is the address
+       * of the server, which runs the same engine and answers with the results. Every call
+       * returns a promise, so the interface code is the same in both pages.
+       */
+      const Eng = (() => {
+        const api = window.PURGELAB_API;
+        const local = !api && typeof PurgeLab !== "undefined" ? PurgeLab.engine : null;
+
+        /**
+         * Restores the numbers JSON cannot carry (the server sends them as strings).
+         *
+         * @param {string} _k - Key (unused).
+         * @param {*} v - Value.
+         * @returns {*} The value, with "Infinity", "-Infinity" and "NaN" turned back into numbers.
+         */
+        const revive = (_k, v) =>
+          v === "Infinity" ? Infinity : v === "-Infinity" ? -Infinity : v === "NaN" ? NaN : v;
+
+        /**
+         * Sends a list of jobs to the server and returns their results, in the same order.
+         *
+         * @param {object[]} jobs - Jobs, each with an op ("run", "compute", "calibrate", "map").
+         * @returns {Promise<Array>} Results; a job that failed gives null.
+         */
+        async function remote(jobs) {
+          const res = await fetch(api, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "same-origin",
+            body: JSON.stringify({ jobs }),
+          });
+          if (!res.ok) throw new Error(`The server answered ${res.status}`);
+          return JSON.parse(await res.text(), revive).results;
+        }
+
+        /**
+         * Runs a function and returns null instead of throwing.
+         *
+         * @param {() => *} fn - Function.
+         * @returns {*} Its result, or null.
+         */
+        const safe = (fn) => {
+          try {
+            return fn();
+          } catch (e) {
+            return null;
+          }
+        };
+
+        /**
+         * Flow pattern on a grid of superficial velocities, for the flow pattern map.
+         *
+         * @param {object} m - vsl and vsg (lists, m/s) and D, th, rhoL, rhoG, muL, muG, sg, eD.
+         * @returns {string[][]} Pattern code per cell, rows of vsl by columns of vsg.
+         */
+        const grid = (m) =>
+          m.vsl.map((vl) =>
+            m.vsg.map(
+              (vg) =>
+                local.flowPattern(vl, vg, m.D, m.th, m.rhoL, m.rhoG, m.muL, m.muG, m.sg, m.eD).reg,
+            ),
+          );
+
+        /**
+         * Error function, Abramowitz & Stegun formula 7.1.26, for the animated schematic.
+         *
+         * @param {number} x - Argument.
+         * @returns {number} erf(x).
+         */
+        function erf(x) {
+          const s = Math.sign(x),
+            ax = Math.abs(x),
+            t = 1 / (1 + 0.3275911 * ax),
+            p =
+              ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t +
+                0.254829592) *
+              t;
+          return s * (1 - p * Math.exp(-ax * ax));
+        }
+
+        /**
+         * Share of new liquid in each segment at time t, from the results of the line (the
+         * same as the engine's lineState, kept here so the animation needs no server call).
+         *
+         * @param {object} st - Steady state of the line, from a run.
+         * @param {number} t - Time after alignment, s.
+         * @returns {number[]} Share of new liquid per segment, wellhead first.
+         */
+        const lineState = (st, t) =>
+          st.cum.map((k, j) => {
+            const tauJ = k.tL - (0.5 * st.segs[j].ds) / Math.max(st.out[j].uL, 1e-9);
+            const sd = Math.sqrt(k.varL);
+            return sd > 0 ? 0.5 * (1 + erf((t - tauJ) / sd / Math.SQRT2)) : t >= tauJ ? 1 : 0;
+          });
+
+        return {
+          remote: !local,
+          /**
+           * Main calculation: the case and the largest rate with the choke fully open.
+           *
+           * @param {object} c - Engine case.
+           * @returns {Promise<{run: object, maxRate: number | null}>} Results.
+           */
+          compute: async (c) => {
+            if (!local) return (await remote([{ op: "compute", c }]))[0];
+            const run = local.run(c);
+            return { run, maxRate: run.noFlow ? null : local.maxRate(run.c) };
+          },
+          /**
+           * Several cases at once (sensitivity, comparison, scenarios).
+           *
+           * @param {object[]} cs - Engine cases.
+           * @returns {Promise<Array<object | null>>} One result per case; null when it failed.
+           */
+          runMany: async (cs) =>
+            local
+              ? cs.map((c) => safe(() => local.run(c)))
+              : remote(cs.map((c) => ({ op: "run", c }))),
+          /**
+           * Choke coefficient that reproduces a measured test.
+           *
+           * @param {object} c - Engine case.
+           * @param {object} m - Measured bean, pressures and rate.
+           * @returns {Promise<number | null>} Coefficient.
+           */
+          calibrate: async (c, m) =>
+            local ? local.calibrateChoke(c, m) : (await remote([{ op: "calibrate", c, m }]))[0],
+          /**
+           * Flow pattern map grid.
+           *
+           * @param {object} m - Grid definition, as in grid().
+           * @returns {Promise<string[][]>} Pattern codes.
+           */
+          mapGrid: async (m) => (local ? grid(m) : (await remote([{ op: "map", m }]))[0]),
+          lineState: (st, _tr, t) => (local ? local.lineState(st, _tr, t) : lineState(st, t)),
+        };
+      })();
 
       /**
        * Formats a number with fixed decimals and thousands separators.
@@ -6458,8 +6595,10 @@
 
       /**
        * Sets the choke coefficient so the correlation reproduces one measured test point.
+       *
+       * @returns {Promise<void>} Resolves when the coefficient is set.
        */
-      function calibrateFromTest() {
+      async function calibrateFromTest() {
         readForm();
         const m = {
           bean: state.calBean,
@@ -6473,7 +6612,13 @@
         }
         const ec = engineCase(state);
         if (state.rateMode === "gas") ec.chokeModel = "sachdeva"; // Gilbert is for liquid rates
-        const coef = E.calibrateChoke(ec, m);
+        let coef;
+        try {
+          coef = await Eng.calibrate(ec, m);
+        } catch (e) {
+          toast(`Calibration failed: ${e.message}`);
+          return;
+        }
         if (!(coef > 0)) {
           toast("Calibration failed for these values.");
           return;
@@ -6514,6 +6659,9 @@
       updateSlider */
 
       let tmr = 0;
+
+      /** Number of the latest calculation, so a late answer from the server is ignored. */
+      let computeSeq = 0;
 
       /**
        * Finds the numeric inputs that are shown but empty (after a new study), marks them in red
@@ -6594,8 +6742,10 @@
 
       /**
        * Runs the engine for the current inputs and refreshes every result on the page.
+       *
+       * @returns {Promise<void>} Resolves when the page is up to date.
        */
-      function compute() {
+      async function compute() {
         readForm();
         checkTypical();
         const missing = missingInputs();
@@ -6609,14 +6759,23 @@
           return;
         }
         const c0 = engineCase(withDefaults(state));
-        const run = E.run(c0);
+        const seq = ++computeSeq;
+        let res;
+        try {
+          res = await Eng.compute(c0);
+        } catch (e) {
+          if (seq === computeSeq) toast(`Calculation failed: ${e.message}`);
+          return;
+        }
+        if (seq !== computeSeq) return; // a newer calculation was started meanwhile
+        const run = res.run;
         if (run.noFlow) {
           renderNoFlow(c0);
           return;
         }
         R = run;
         R.c0 = c0;
-        R.maxRate = E.maxRate(R.c);
+        R.maxRate = res.maxRate;
         R.checks = buildChecks();
         if (state.control === "choke") {
           const k = rateKeyOf(state);
@@ -7720,7 +7879,10 @@
       const sTo = (s, v) => (s.q ? ud(s.q, v) : v),
         sFrom = (s, v) => (s.q ? us(s.q, v) : v);
 
-      let sensRows = [];
+      let sensRows = [],
+        sensSeq = 0,
+        cmpSeq = 0,
+        scnSeq = 0;
 
       /**
        * Sets the sweep range of the sensitivity, unless one is already typed.
@@ -7738,19 +7900,23 @@
 
       /**
        * Runs the sensitivity sweep and draws purge time and transit against the chosen input.
+       *
+       * @returns {Promise<void>} Resolves when the chart is drawn.
        */
-      function renderSens() {
+      async function renderSens() {
         sensRange(false);
         const s = SENS[$("sVar").value],
           key = s.key(),
           a = parseFloat($("sMin").value),
           b = parseFloat($("sMax").value);
         if (!(isFinite(a) && isFinite(b) && b > a)) return;
-        sensRows = [];
+        const seq = ++sensSeq,
+          xs = [],
+          cases = [];
         for (let i = 0; i <= 24; i++) {
           const vd = a + ((b - a) * i) / 24,
             v = sFrom(s, vd),
-            cs = clone(state);
+            cs = withDefaults(clone(state));
           cs[key] = v;
           if (key === "len") {
             const k = v / state.len;
@@ -7758,17 +7924,26 @@
           }
           if (key === "bean") cs.control = "choke";
           else if (key === "qo" || key === "qL" || key === "qg") cs.control = "rate";
-          try {
-            const r = E.run(engineCase(cs));
-            if (!r.noFlow && isFinite(r.tr.total))
-              sensRows.push({
-                x: vd,
-                tot: r.tr.total / 3600,
-                tl: r.st.tL / 3600,
-                ok: r.ch.feasible,
-              });
-          } catch (e) {}
+          xs.push(vd);
+          cases.push(engineCase(cs));
         }
+        let runs;
+        try {
+          runs = await Eng.runMany(cases);
+        } catch (e) {
+          return;
+        }
+        if (seq !== sensSeq) return;
+        sensRows = [];
+        runs.forEach((r, i) => {
+          if (r && !r.noFlow && isFinite(r.tr.total))
+            sensRows.push({
+              x: xs[i],
+              tot: r.tr.total / 3600,
+              tl: r.st.tL / 3600,
+              ok: r.ch.feasible,
+            });
+        });
         const liq = css("--liquid");
         mk("cS", {
           type: "line",
@@ -7817,25 +7992,43 @@
       /**
        * Runs every holdup model with every PVT correlation and fills the comparison table and the
        * model range.
+       *
+       * @returns {Promise<void>} Resolves when the table is filled.
        */
-      function renderCmp() {
+      async function renderCmp() {
         const P = { standing: "Standing", vb: "Vasquez-Beggs", glaso: "Glasø" },
           H = { fp: "Flow-pattern model", df: "Drift-flux", bb: "Beggs & Brill" },
-          rows = [];
+          rows = [],
+          R0 = R,
+          seq = ++cmpSeq,
+          combos = [];
+        for (const h of ["fp", "df", "bb"])
+          for (const p of ["standing", "vb", "glaso"]) combos.push([h, p]);
+        let runs;
+        try {
+          runs = await Eng.runMany(
+            combos.map(([h, p]) =>
+              engineCase(Object.assign({}, withDefaults(state), { pvt: p, holdup: h })),
+            ),
+          );
+        } catch (e) {
+          return;
+        }
+        if (seq !== cmpSeq || R !== R0) return;
         $("cmpHV").textContent = `Liquid inventory, ${ul("vol")}`;
         $("cmpHP").textContent = `Inlet pressure, ${ul("press")}`;
         let lo = Infinity,
           hi = -Infinity,
           loL = "",
           hiL = "";
-        for (const h of ["fp", "df", "bb"])
-          for (const p of ["standing", "vb", "glaso"]) {
-            const r = E.run(engineCase(Object.assign({}, state, { pvt: p, holdup: h })));
-            if (r.noFlow) {
+        combos.forEach(([h, p], i) => {
+          const r = runs[i];
+          {
+            if (!r || r.noFlow) {
               rows.push(
                 `<tr><td class="t">${P[p]}</td><td class="t">${H[h]}</td><td class="num" colspan="4">no flow</td></tr>`,
               );
-              continue;
+              return;
             }
             if (isFinite(r.tr.total)) {
               if (r.tr.total < lo) {
@@ -7851,6 +8044,7 @@
               `<tr class="${p === state.pvt && h === state.holdup ? "cur" : ""}"><td class="t">${P[p]}</td><td class="t">${H[h]}${h === "bb" && state.payne ? " + Payne" : ""}</td><td class="num">${fx(r.tr.total / 3600, 2)}</td><td class="num">${fx(r.st.tL / 3600, 2)}</td><td class="num">${fx(ud("vol", r.st.VL), 2)}</td><td class="num">${fx(ud("press", bar(r.st.Pin)), 2)}</td></tr>`,
             );
           }
+        });
         $("cmpBody").innerHTML = rows.join("");
         R.range = { lo, hi, loL, hiL };
         const cur = R.tr.total,
@@ -7953,8 +8147,10 @@
 
       /**
        * Draws the scenario table and the comparison chart.
+       *
+       * @returns {Promise<void>} Resolves when the table and chart are drawn.
        */
-      function renderScenarios() {
+      async function renderScenarios() {
         const host = $("scnBody");
         if (!scenarios.length) {
           host.innerHTML = `<div class="scn-empty"><strong>No scenarios yet.</strong><span>Set up a case and press <em>Save as scenario</em> in the bar at the top. Change an input, save again, and the two appear side by side here.</span><button class="btn primary" type="button" id="scnFirst">Save current case as Scenario A</button></div>`;
@@ -7962,14 +8158,19 @@
           $("scnChartWrap").hidden = true;
           return;
         }
-        const runs = scenarios.map((s) => {
-          try {
-            const r = E.run(engineCase(Object.assign(clone(PRESETS.base), s.state)));
-            return r.noFlow ? null : r;
-          } catch (e) {
-            return null;
-          }
-        });
+        const seq = ++scnSeq;
+        let runs;
+        try {
+          runs = await Eng.runMany(
+            scenarios.map((s) =>
+              engineCase(withDefaults(Object.assign(clone(PRESETS.base), s.state))),
+            ),
+          );
+        } catch (e) {
+          return;
+        }
+        if (seq !== scnSeq) return;
+        runs = runs.map((r) => (r && !r.noFlow ? r : null));
         scnRuns = runs;
         const outRows = [
           ["Purge time", (r) => (r ? `${fmtH(r.tr.total)} h` : "–")],
@@ -8274,7 +8475,7 @@
             W - padR,
             22,
           );
-        const c = E.lineState(st, tr, tNow);
+        const c = Eng.lineState(st, tr, tNow);
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.strokeStyle = pipe;
@@ -8571,26 +8772,28 @@
           .map((v) => v.toPrecision(5))
           .join("|");
         if (mapCache.key !== key) {
-          const grid = [];
-          for (let j = 0; j < NY; j++) {
-            const row = [];
-            const vsl = Math.pow(
-              10,
-              Math.log10(MAPY[0]) + ((j + 0.5) / NY) * (Math.log10(MAPY[1]) - Math.log10(MAPY[0])),
-            );
-            for (let i = 0; i < NX; i++) {
-              const vsg = Math.pow(
+          // the grid comes from the engine (in the page or on the server); draw when it arrives
+          if (mapCache.pending !== key) {
+            const cell = (lim, n, k) =>
+              Math.pow(
                 10,
-                Math.log10(MAPX[0]) +
-                  ((i + 0.5) / NX) * (Math.log10(MAPX[1]) - Math.log10(MAPX[0])),
+                Math.log10(lim[0]) + ((k + 0.5) / n) * (Math.log10(lim[1]) - Math.log10(lim[0])),
               );
-              row.push(
-                PAT[E.flowPattern(vsl, vsg, D, th, ms.rhoL, ms.rhoG, ms.muL, ms.muG, sg, eD).reg].k,
-              );
-            }
-            grid.push(row);
+            const m = {
+              vsl: Array.from({ length: NY }, (_, j) => cell(MAPY, NY, j)),
+              vsg: Array.from({ length: NX }, (_, i) => cell(MAPX, NX, i)),
+              ...{ D, th, rhoL: ms.rhoL, rhoG: ms.rhoG, muL: ms.muL, muG: ms.muG, sg, eD },
+            };
+            mapCache.pending = key;
+            Eng.mapGrid(m)
+              .then((g) => {
+                if (mapCache.pending !== key) return;
+                mapCache = { key, grid: g.map((row) => row.map((reg) => PAT[reg].k)) };
+                drawMap();
+              })
+              .catch(() => (mapCache.pending = null));
           }
-          mapCache = { key, grid };
+          if (!mapCache.grid) return;
         }
         const g = mapCache.grid,
           cw = pw / NX,

@@ -8,6 +8,10 @@ multiphase flowline aligned to a test separator. Read this file before changing 
 - `Purge_Lab.html`: the whole app. The engine is a set of blocks (`PurgeLab.units`, `pvt`,
   `friction`, `holdup`, `hydraulics`, `choke`, `transport`, `model`, then `PurgeLab.engine`);
   the interface blocks follow. See the README, section Development.
+- `scripts/build.js` builds the hosted version from `Purge_Lab.html` into `dist/` (engine module
+  for the server, page without the engine); `server/worker.js` is the server (Cloudflare Worker).
+  Never edit `dist/`. The interface calls the engine only through `Eng`, whose calls return
+  promises, so the same interface works offline and hosted.
 - `docs/technical-reference.md`: every equation of the engine, numbered by section, with the
   numerical methods. Appendix B maps each equation to the function that implements it, and
   Section 13 gives the source of each equation (reference key, equation and page) and every
