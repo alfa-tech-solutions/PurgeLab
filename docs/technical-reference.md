@@ -1442,6 +1442,10 @@ t_{purge} = \max\left(t^{*}_L,\ t^{*}_G\right)
 The phase with the larger time is reported as the one that limits the purge. The time at which
 the line outlet alone reaches the threshold is also reported.
 
+The threshold goes from 1 to 99.9 %. Above about 90 % it measures the purge; at 50 % it gives
+the arrival of the middle of the front, and at a few percent the first arrival of new fluid
+(breakthrough).
+
 ### 8.4 Purge time by stable meter readings
 
 The second criterion (`purgeCrit = "stab"`) follows what an operator sees: the purge ends when

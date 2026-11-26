@@ -4974,12 +4974,12 @@
             id: "threshold",
             label: "New fluid at the outlets",
             unit: "%",
-            min: 50,
+            min: 1,
             max: 99.9,
-            slider: [80, 99.9, "lin"],
-            typ: [90, 99.5],
+            slider: [1, 99.9, "lin"],
+            typ: [5, 99.5],
             show: (s) => s.purgeCrit !== "stab" || s.rateMode === "gas",
-            help: "The line counts as purged when the liquid and gas leaving the separator are this much from the new well. 99 % is stricter.",
+            help: "The line counts as purged when the liquid and gas leaving the separator are this much from the new well. 99 % is stricter. Low values give the first arrival of new fluid instead of the purge: 50 % is the middle of the front, 5 % its breakthrough.",
           },
           {
             id: "bswOld",
@@ -6046,8 +6046,8 @@
           errs.push(["well", "Water cut must be between 0 and 100 %."]);
         if (!(s.idIn > 0) || !(s.len > 0))
           errs.push(["line", "Length and diameter must be above zero."]);
-        if (!(s.threshold >= 50 && s.threshold < 100))
-          errs.push(["sep", "Purge criterion must be between 50 and 99.9 %."]);
+        if (!(s.threshold >= 1 && s.threshold < 100))
+          errs.push(["sep", "Purge criterion must be between 1 and 99.9 %."]);
         if (s.control === "choke" && !(s.bean > 0))
           errs.push(["well", "Choke bean must be above zero."]);
         if (s.pLineMode === "meas" && !(s.pLine < s.pWh))
