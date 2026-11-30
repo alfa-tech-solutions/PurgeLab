@@ -7094,10 +7094,11 @@
         const tr = R.tr,
           ms = [{ t: 0, name: "Well aligned", d: "switch to test separator" }];
         ms.push({ t: tr.tauG, name: "New gas arrives", d: "at separator inlet" });
-        ms.push({ t: tr.tau, name: "New liquid arrives", d: "front at separator" });
+        const dry = R.st.rates.Qo + R.st.rates.Qw <= 0; // dry gas: no liquid milestones
+        if (!dry) ms.push({ t: tr.tau, name: "New liquid arrives", d: "front at separator" });
         if (tr.tPurgeG)
           ms.push({ t: tr.tPurgeG, name: "Gas outlet clean", d: `${pct(R.c.threshold)}% new gas` });
-        if (tr.tPurgeL)
+        if (tr.tPurgeL && !dry)
           ms.push({
             t: tr.tPurgeL,
             name: "Liquid outlet clean",
@@ -8475,7 +8476,15 @@
             W - padR,
             22,
           );
-        const c = Eng.lineState(st, tr, tNow);
+        // dry gas: no liquid, so the line shows the gas front (sharp, at the gas transit time)
+        const dry = st.rates.Qo + st.rates.Qw <= 0;
+        const c = dry
+          ? st.cum.map((k, j) => {
+              const tg = k.tG - (0.5 * st.segs[j].ds) / Math.max(st.out[j].uG, 1e-9);
+              return tNow >= tg ? 1 : 0;
+            })
+          : Eng.lineState(st, tr, tNow);
+        const cNew = dry ? cGas : cLiq;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         ctx.strokeStyle = pipe;
@@ -8486,7 +8495,7 @@
         ctx.stroke();
         ctx.lineCap = "butt";
         st.segs.forEach((s, j) => {
-          ctx.strokeStyle = mix(cOld, cLiq, c[j]);
+          ctx.strokeStyle = mix(cOld, cNew, c[j]);
           ctx.lineWidth = 11;
           ctx.beginPath();
           ctx.moveTo(X(s.s0), Y(s.z0));
@@ -8593,7 +8602,7 @@
         ctx.globalAlpha = 0.55;
         ctx.fillRect(sx, syc, sepW, sh * (1 - lvl));
         ctx.globalAlpha = 1;
-        ctx.fillStyle = mix(cOld, cLiq, tr.cLs[i]);
+        ctx.fillStyle = dry ? cOld : mix(cOld, cLiq, tr.cLs[i]);
         ctx.fillRect(sx, syc + sh * (1 - lvl), sepW, sh * lvl);
         ctx.restore();
         ctx.strokeStyle = ink;
@@ -8624,7 +8633,11 @@
         ctx.fillStyle = ink;
         ctx.fillText(`gas ${fx(tr.cGs[i] * 100, 0)}%`, sx + sepW / 2, syc + sh * 0.3);
         ctx.fillStyle = surf;
-        ctx.fillText(`liq ${fx(tr.cLs[i] * 100, 0)}%`, sx + sepW / 2, syc + sh * 0.82);
+        ctx.fillText(
+          dry ? "no new liquid" : `liq ${fx(tr.cLs[i] * 100, 0)}%`,
+          sx + sepW / 2,
+          syc + sh * 0.82,
+        );
 
         if (hoverJ !== null && st.out[hoverJ]) {
           const o = st.out[hoverJ],
@@ -9402,7 +9415,11 @@
        * @returns {number} Duration, s.
        */
       function tMax() {
-        return R ? Math.max(R.tr.total * 1.15, R.st.tL * 1.2) : 1;
+        if (!R) return 1;
+        // a dry gas has no liquid front (infinite liquid transit): the gas sets the window
+        const tL = isFinite(R.st.tL) ? R.st.tL : 0;
+        const tG = isFinite(R.st.tG) ? R.st.tG : 0;
+        return Math.max(R.tr.total * 1.15, tL * 1.2, tG * 1.2, 60);
       }
 
       /**
