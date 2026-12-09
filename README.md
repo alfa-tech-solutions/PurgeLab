@@ -64,6 +64,8 @@ transient simulation (OLGA, ALFAsim) and the operator's procedures.
 Purge_Lab.html      the application, complete and offline (the only file users need), and the
                     source of the hosted version
 scripts/build.js    builds the hosted version into dist/ (engine for the server, page without it)
+scripts/make-reference.js   recomputes the expected results of the tests (only for intended changes)
+test/               automated tests: engine (npm test) and page in a browser (npm run test:ui)
 server/worker.js    the server (Cloudflare Worker): serves the page and runs the engine at /api
 wrangler.toml       Cloudflare settings of the server
 README.md           this file
@@ -135,13 +137,37 @@ must match the offline page.
 Requires [Node.js](https://nodejs.org) 20 or later.
 
 ```bash
-npm install      # once, installs ESLint and Prettier
+npm install                       # once, installs the tools
+npx playwright install chromium   # once, the browser for the page tests
 npm run check    # checks the code and the formatting
 npm run fix      # fixes what can be fixed automatically
+npm test         # engine tests
+npm run test:ui  # page tests, in a headless browser
+npm run ci       # check + engine tests (what to run before every commit)
 ```
 
-`npm run check` must finish without errors; GitHub runs the same check on every push and pull
-request. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and the git hooks.
+`npm run ci` and `npm run test:ui` must finish without errors; GitHub runs both on every push and
+pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and the git hooks.
+
+### Tests
+
+- **Engine** (`test/engine.test.js`, `npm test`). The engine of the page is built as a module
+  (`dist/worker/engine.js`) and run in Node with its built-in test runner. Two kinds of tests:
+  - _Reference results._ `test/data/reference.json` holds 76 cases (oil, liquid and gas wells,
+    dry gas, every holdup model and PVT correlation, choke modes, boundary conditions A, B and C,
+    emulsion, profiles, purge criteria, the examples of the page and 40 random cases), 27 PVT
+    points and 100 flow-pattern points, each with its stored results (purge time, transit times,
+    inventory, pressures, bean, maximum rate, holdup and pattern along the line). Each is
+    computed again and must agree to a relative 1e-6. A change that is meant to move the
+    results regenerates the file with `node scripts/make-reference.js` (after `npm run build`)
+    and says in the pull request which cases moved and why.
+  - _Solver checks_, independent of stored numbers: each solver returns a point that satisfies
+    its own equation (maximum rate, Eq. 9.2; rate set by the bean, Eq. 7.15; separator pressure
+    with no choke, Eq. 6.17), and the surface rates of a gas well follow Eq. 2.7.
+- **Page** (`test/ui.test.js`, `npm run test:ui`). `Purge_Lab.html` is opened in a headless
+  Chromium (Playwright) and used by clicking: the page opens with a result, the three input
+  tabs, every example, boundary conditions A, B and C (which inputs are locked and the value
+  shown), dry gas (milestones and animation) and New study. Any JavaScript error fails the test.
 
 ### Working with the code
 

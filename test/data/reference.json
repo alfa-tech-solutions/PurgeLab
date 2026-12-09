@@ -1,0 +1,7467 @@
+{
+  "note": "Expected results of the engine. The tests compare the engine with them; regenerate with scripts/make-reference.js only when a change is meant to move them.",
+  "cases": [
+    {
+      "name": "base",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 22692.79092237808,
+        "tFrac": 22692.79092237808,
+        "tStab": 20845.098083514727,
+        "tL": 14774.012010587283,
+        "tG": 2554.8165270141926,
+        "VL": 11.238189346051165,
+        "Pin": 991371.6237636859,
+        "tauSL": 2639.9036322091665,
+        "tauSG": 533.9683989200644,
+        "sigma": 102.52959287141147,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.166552479828447,
+        "maxRate": 58.271309253343084,
+        "HL": [0.4134616069713387, 0.34216170729587303, 0.52960806439341],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "model_fp_standing",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 22692.79092237808,
+        "tFrac": 22692.79092237808,
+        "tStab": 20845.098083514727,
+        "tL": 14774.012010587283,
+        "tG": 2554.8165270141926,
+        "VL": 11.238189346051165,
+        "Pin": 991371.6237636859,
+        "tauSL": 2639.9036322091665,
+        "tauSG": 533.9683989200644,
+        "sigma": 102.52959287141147,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.166552479828447,
+        "maxRate": 58.271309253343084,
+        "HL": [0.4134616069713387, 0.34216170729587303, 0.52960806439341],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "model_fp_vb",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 22173.61906271346,
+        "tFrac": 22173.61906271346,
+        "tStab": 20364.04785184834,
+        "tL": 14345.844016866178,
+        "tG": 2657.273412024437,
+        "VL": 11.058556126564483,
+        "Pin": 1015634.4908480693,
+        "tauSL": 2609.7575211486615,
+        "tauSG": 533.2946892673162,
+        "sigma": 96.65216861811626,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.58428037338807,
+        "maxRate": 58.46578446382846,
+        "HL": [0.4206142691727006, 0.3533737183914225, 0.5299701965135456],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "model_fp_glaso",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 22416.909625866756,
+        "tFrac": 22416.909625866756,
+        "tStab": 20587.483667893724,
+        "tL": 14484.82866033355,
+        "tG": 2776.2565823295113,
+        "VL": 10.98325212202174,
+        "Pin": 1026984.7354017328,
+        "tauSL": 2645.529116933307,
+        "tauSG": 543.7239769770094,
+        "sigma": 93.64533068161994,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.65633090451982,
+        "maxRate": 59.74911646084247,
+        "HL": [0.42680167431571325, 0.36385524804001934, 0.5374152512449407],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "model_df_standing",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 21798.485466116348,
+        "tFrac": 21798.485466116348,
+        "tStab": 19963.088189269183,
+        "tL": 13884.512614864843,
+        "tG": 3209.418370808337,
+        "VL": 10.57736698559142,
+        "Pin": 1148955.9902334658,
+        "tauSL": 2639.857492730356,
+        "tauSG": 537.2747906307507,
+        "sigma": 74.54276145107401,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 33.556862123332074,
+        "maxRate": 57.234386212743274,
+        "HL": [0.46047819983616756, 0.4092759626921415, 0.31472353094089167],
+        "reg": ["TRA", "TRA", "INT"]
+      }
+    },
+    {
+      "name": "model_df_vb",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 21544.573867072875,
+        "tFrac": 21544.573867072875,
+        "tStab": 19730.555536857973,
+        "tL": 13721.062547040565,
+        "tG": 3204.2020953375636,
+        "VL": 10.59559185226858,
+        "Pin": 1147048.6331969935,
+        "tauSL": 2609.693782146715,
+        "tauSG": 536.6028717477268,
+        "sigma": 73.37569347867543,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 33.47079151902932,
+        "maxRate": 57.43088088354259,
+        "HL": [0.4614229436340799, 0.40999146971767053, 0.3150622466536531],
+        "reg": ["TRA", "INT", "INT"]
+      }
+    },
+    {
+      "name": "model_df_glaso",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 21935.638414664823,
+        "tFrac": 21935.638414664823,
+        "tStab": 20090.82089822412,
+        "tL": 14009.228424776247,
+        "tG": 3231.394059939489,
+        "VL": 10.63184110592125,
+        "Pin": 1134148.0869912966,
+        "tauSL": 2645.4899544029363,
+        "tauSG": 546.9899412822605,
+        "sigma": 73.93320705866243,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 32.737726067791755,
+        "maxRate": 58.69644897796104,
+        "HL": [0.461918678965635, 0.4112237563053821, 0.3180735867177864],
+        "reg": ["TRA", "TRA", "INT"]
+      }
+    },
+    {
+      "name": "model_bb_standing",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "bb",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 16923.298027372668,
+        "tFrac": 16923.298027372668,
+        "tStab": 15082.44484268936,
+        "tL": 9007.53097134727,
+        "tG": 3310.627690424308,
+        "VL": 6.855643254344711,
+        "Pin": 902246.6430276484,
+        "tauSL": 2639.8850716827565,
+        "tauSG": 535.2986524979774,
+        "sigma": 42.61700434263669,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 28.057959012613793,
+        "maxRate": 78.57979062502672,
+        "HL": [0.28549163202255573, 0.26241775790032057, 0.23030149636229255],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "model_bb_vb",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "bb",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 16760.3893758311,
+        "tFrac": 16760.3893758311,
+        "tStab": 14957.974201916011,
+        "tL": 8948.850186979098,
+        "tG": 3306.1737631552196,
+        "VL": 6.9021386548646655,
+        "Pin": 903814.9390747723,
+        "tauSL": 2609.731646282065,
+        "tauSG": 534.6376303757347,
+        "sigma": 42.27648098024011,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 28.071651028737506,
+        "maxRate": 78.39434178739212,
+        "HL": [0.28779804181102203, 0.26420850425235526, 0.23143346245994378],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "model_bb_glaso",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "bb",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 17017.413472721135,
+        "tFrac": 17017.413472721135,
+        "tStab": 15168.608058400814,
+        "tL": 9085.086254298605,
+        "tG": 3348.5232616642857,
+        "VL": 6.889792530886459,
+        "Pin": 893693.2998003385,
+        "tauSL": 2645.513374634909,
+        "tauSG": 545.0363444350488,
+        "sigma": 42.136070073628595,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 27.84219432135954,
+        "maxRate": 79.95032700125465,
+        "HL": [0.2864656120290134, 0.2636835768737067, 0.2322188514474678],
+        "reg": ["TRA", "INT", "INT"]
+      }
+    },
+    {
+      "name": "liquid_mode",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 45,
+        "qL": 80,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 40,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 80,
+        "pSep": 4.84,
+        "total": 18363.454127093497,
+        "tFrac": 18363.454127093497,
+        "tStab": 16901.063013445553,
+        "tL": 12005.37157803425,
+        "tG": 3422.190909088756,
+        "VL": 11.380301027542084,
+        "Pin": 1124512.8658417347,
+        "tauSL": 2121.316966856652,
+        "tauSG": 611.6871148494661,
+        "sigma": 56.04809484605727,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 33.56309239441707,
+        "maxRate": 105.00656709568926,
+        "HL": [0.49312974308723456, 0.43984493454795204, 0.34352825007116916],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "hilly",
+      "case": {
+        "rateMode": "oil",
+        "qo": 60,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 160,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 16,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1200,
+            "z": -18
+          },
+          {
+            "s": 2200,
+            "z": -35
+          },
+          {
+            "s": 3000,
+            "z": -12
+          },
+          {
+            "s": 4200,
+            "z": -28
+          },
+          {
+            "s": 5100,
+            "z": -30
+          },
+          {
+            "s": 5505.81,
+            "z": 8
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 60,
+        "pSep": 4.84,
+        "total": 14254.931801490575,
+        "tFrac": 14254.931801490575,
+        "tStab": 12892.453254155753,
+        "tL": 8329.023140172527,
+        "tG": 2968.916870127721,
+        "VL": 8.459697701175587,
+        "Pin": 1089503.9054707128,
+        "tauSL": 1979.8639170899035,
+        "tauSG": 406.12143756759065,
+        "sigma": 38.16192788506369,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 27.869106408885244,
+        "maxRate": 115.2232276340876,
+        "HL": [0.299124153590803, 0.36764673399834824, 0.2793904544075254],
+        "reg": ["STR", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "choke_sachdeva",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 20,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 24.27866819586916,
+        "pSep": 4.84,
+        "total": 50104.33163585247,
+        "tFrac": 50104.33163585247,
+        "tStab": 46712.14048181584,
+        "tL": 35442.21220513274,
+        "tG": 2911.661338942859,
+        "VL": 14.539020058405233,
+        "Pin": 608473.7071818941,
+        "tauSL": 4893.009223101448,
+        "tauSG": 989.45130677048,
+        "sigma": 321.89361933258164,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 20,
+        "maxRate": 58.271309253343084,
+        "HL": [0.5283992116759777, 0.5533110278489023, 0.5811677292305413],
+        "reg": ["STR", "STR", "STR"]
+      }
+    },
+    {
+      "name": "choke_sachdeva_big",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 40,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 50.80048398818544,
+        "pSep": 4.84,
+        "total": 18675.466776460646,
+        "tFrac": 18675.466776460646,
+        "tStab": 17068.508007323337,
+        "tL": 11677.398639935333,
+        "tG": 3063.0593769596967,
+        "VL": 10.045040601165248,
+        "Pin": 1209942.2910529946,
+        "tauSL": 2338.427883453712,
+        "tauSG": 476.37761583559194,
+        "sigma": 58.47081836961931,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 40,
+        "maxRate": 58.271309253343084,
+        "HL": [0.4430134190567838, 0.3892881145149747, 0.29027091957781237],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "choke_gilbert",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 12,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 9.175851338259125,
+        "pSep": 4.84,
+        "total": 146168.94469222106,
+        "tFrac": 146168.94469222106,
+        "tStab": 137164.03720843187,
+        "tL": 107263.55738534505,
+        "tG": 6235.69069238052,
+        "VL": 16.629283448927435,
+        "Pin": 592444.9304520092,
+        "tauSL": 12946.56918739697,
+        "tauSG": 2617.6541752900243,
+        "sigma": 1336.5551190545593,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 12,
+        "maxRate": 58.271309253343084,
+        "HL": [0.6080307358075435, 0.6330027224119257, 0.6603693995490226],
+        "reg": ["STR", "STR", "STR"]
+      }
+    },
+    {
+      "name": "choke_measured_line",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 20,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "meas",
+        "pLine": 6.5,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 24.27866819586916,
+        "pSep": 4.84,
+        "total": 50104.33163585247,
+        "tFrac": 50104.33163585247,
+        "tStab": 46712.14048181584,
+        "tL": 35442.21220513274,
+        "tG": 2911.661338942859,
+        "VL": 14.539020058405233,
+        "Pin": 608473.7071818941,
+        "tauSL": 4893.009223101448,
+        "tauSG": 989.45130677048,
+        "sigma": 321.89361933258164,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 20,
+        "maxRate": 58.271309253343084,
+        "HL": [0.5283992116759777, 0.5533110278489023, 0.5811677292305413],
+        "reg": ["STR", "STR", "STR"]
+      }
+    },
+    {
+      "name": "rate_measured_line",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "meas",
+        "pLine": 9,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 22692.79092237808,
+        "tFrac": 22692.79092237808,
+        "tStab": 20845.098083514727,
+        "tL": 14774.012010587283,
+        "tG": 2554.8165270141926,
+        "VL": 11.238189346051165,
+        "Pin": 991371.6237636859,
+        "tauSL": 2639.9036322091665,
+        "tauSG": 533.9683989200644,
+        "sigma": 102.52959287141147,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.33022771211381,
+        "maxRate": 58.271309253343084,
+        "HL": [0.4134616069713387, 0.34216170729587303, 0.52960806439341],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "stab_criterion",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 5,
+        "gorOld": 200,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 21443.64646793525,
+        "tFrac": 22692.79092237808,
+        "tStab": 21443.64646793525,
+        "tL": 14774.012010587283,
+        "tG": 2554.8165270141926,
+        "VL": 11.238189346051165,
+        "Pin": 991371.6237636859,
+        "tauSL": 2639.9036322091665,
+        "tauSG": 533.9683989200644,
+        "sigma": 102.52959287141147,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.166552479828447,
+        "maxRate": 58.271309253343084,
+        "HL": [0.4134616069713387, 0.34216170729587303, 0.52960806439341],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "stab_alike",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 30,
+        "gorOld": 80,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 0,
+        "tFrac": 22692.79092237808,
+        "tStab": 0,
+        "tL": 14774.012010587283,
+        "tG": 2554.8165270141926,
+        "VL": 11.238189346051165,
+        "Pin": 991371.6237636859,
+        "tauSL": 2639.9036322091665,
+        "tauSG": 533.9683989200644,
+        "sigma": 102.52959287141147,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.166552479828447,
+        "maxRate": 58.271309253343084,
+        "HL": [0.4134616069713387, 0.34216170729587303, 0.52960806439341],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "sep_3_stages",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 5,
+        "sepVG": 4,
+        "sepN": 3,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 28533.533391117373,
+        "tFrac": 28533.533391117373,
+        "tStab": 26405.34167410033,
+        "tL": 14774.012010587283,
+        "tG": 2554.8165270141926,
+        "VL": 11.238189346051165,
+        "Pin": 991371.6237636859,
+        "tauSL": 6599.759080522916,
+        "tauSG": 533.9683989200644,
+        "sigma": 102.52959287141147,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.166552479828447,
+        "maxRate": 58.271309253343084,
+        "HL": [0.4134616069713387, 0.34216170729587303, 0.52960806439341],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "random_0",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 50.722150802612305,
+        "qL": 168.12087059020996,
+        "bsw": 89.62929725646973,
+        "rgo": 291.7845916748047,
+        "rgl": 144.62467193603516,
+        "api": 22.317450523376465,
+        "gg": 0.8849516195058822,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "bb",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.469,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 69.69480395317078,
+        "tOut": 23.84420156478882,
+        "pSep": 6.638972520828247,
+        "pWh": 24.350481033325195,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 45.759498596191406,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 58.50665092468262,
+        "gorOld": 139.8040223121643,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 96.30216452850509,
+        "pSep": 6.638972520828247,
+        "total": 7215.739399217554,
+        "tFrac": 7215.739399217554,
+        "tStab": 9090.778250401094,
+        "tL": 1866.6393273510944,
+        "tG": 862.5777945694545,
+        "VL": 2.1144204645684797,
+        "Pin": 2383332.32776338,
+        "tauSL": 1786.7042104796756,
+        "tauSG": 199.83122430802746,
+        "sigma": 8.974461010729097,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 45.759498596191406,
+        "maxRate": 103.3407105229152,
+        "HL": [0.25134525069950125, 0.22300494525062098, 0.11074807809689664],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_1",
+      "case": {
+        "rateMode": "oil",
+        "qo": 142.80866265296936,
+        "qL": 227.69115328788757,
+        "bsw": 37.73420691490173,
+        "rgo": 191.46220207214355,
+        "rgl": 173.94164562225342,
+        "api": 22.31816279888153,
+        "gg": 0.6674933832883835,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 53.37672710418701,
+        "tOut": 35.07014274597168,
+        "pSep": 3.802410125732422,
+        "pWh": 32.440701723098755,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 33.431899070739746,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 8.885335922241211,
+        "gorOld": 206.77414119243622,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 142.80866265296936,
+        "pSep": 3.802410125732422,
+        "total": 4855.54139755124,
+        "tFrac": 5098.007613306039,
+        "tStab": 4855.54139755124,
+        "tL": 2869.451816062264,
+        "tG": 891.7766042516355,
+        "VL": 7.7927077500953486,
+        "Pin": 2011528.754184077,
+        "tauSL": 743.9080973610986,
+        "tauSG": 60.78072708748091,
+        "sigma": 21.26642434544421,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 40.09629896979989,
+        "maxRate": 292.87353710880484,
+        "HL": [0.3262892223489794, 0.27412904560191087, 0.19918711820466983],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_2",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 64.93866324424744,
+        "qL": 184.9151051044464,
+        "bsw": 22.872730493545532,
+        "rgo": 172.90837287902832,
+        "rgl": 90.07729053497314,
+        "api": 28.454776883125305,
+        "gg": 0.9032300066947937,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 63.343370258808136,
+        "tOut": 20.10986328125,
+        "pSep": 4.290085047483444,
+        "pWh": 26.222877502441406,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 31.17497158050537,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 49.06508445739746,
+        "gorOld": 239.8166584968567,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 74.42992199136421,
+        "pSep": 4.290085047483444,
+        "total": 9243.692060277754,
+        "tFrac": 10203.889530105054,
+        "tStab": 9243.692060277754,
+        "tL": 3327.5976981643676,
+        "tG": 1516.050203913714,
+        "VL": 2.9926657977267577,
+        "Pin": 2723615.0009897267,
+        "tauSL": 2297.4397556010736,
+        "tauSG": 330.4129643019817,
+        "sigma": 14.221732000292583,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": 31.17497158050537,
+        "maxRate": 74.42983879792459,
+        "HL": [0.4065998657457487, 0.357299818971894, 0.22257078571903532],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "random_3",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 72.30225682258606,
+        "qL": 137.71639227867126,
+        "bsw": 59.729565382003784,
+        "rgo": 136.7375087738037,
+        "rgl": 107.60797023773193,
+        "api": 41.855575919151306,
+        "gg": 0.680461962223053,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "bb",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 61.990970484912395,
+        "tOut": 32.9784631729126,
+        "pSep": 5.192094802856445,
+        "pWh": 47.18701362609863,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 51.81625556945801,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 45.516531467437744,
+        "gorOld": 231.90085172653198,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 152.0857250497426,
+        "pSep": 5.192094802856445,
+        "total": 3696.893024934566,
+        "tFrac": 3696.893024934566,
+        "tStab": 3296.244519769243,
+        "tL": 1689.0289867251795,
+        "tG": 899.2290573846007,
+        "VL": 3.1050080638821225,
+        "Pin": 4735208.187802614,
+        "tauSL": 1118.328561133288,
+        "tauSG": 139.17899103491837,
+        "sigma": 5.768623345839316,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 51.81625556945801,
+        "maxRate": 154.72883314633904,
+        "HL": [0.4407072266070411, 0.3761945190047062, 0.14195579658436006],
+        "reg": ["INT", "INT", "DIS"]
+      }
+    },
+    {
+      "name": "random_4",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 108.95600199699402,
+        "qL": 31.557003259658813,
+        "bsw": 84.07786756753922,
+        "rgo": 54.98268127441406,
+        "rgl": 58.64712357521057,
+        "api": 29.330614984035492,
+        "gg": 0.8613048803806305,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "bb",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50.448559522628784,
+        "tOut": 28.60442876815796,
+        "pSep": 2.071597099304199,
+        "pWh": 27.900043576955795,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 51.892191886901855,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 24.58362579345703,
+        "gorOld": 31.708173751831055,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 473.0534844810903,
+        "pSep": 2.071597099304199,
+        "total": 3131.5929404396056,
+        "tFrac": 2670.5970253495116,
+        "tStab": 3131.5929404396056,
+        "tL": 1584.0588380684414,
+        "tG": 723.030653775675,
+        "VL": 8.790244109753012,
+        "Pin": 1874841.3337983342,
+        "tauSL": 363.1014713335969,
+        "tauSG": 39.44119807592064,
+        "sigma": 8.745156928689477,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 51.892191886901855,
+        "maxRate": 723.091363315958,
+        "HL": [0.3770170900775995, 0.3187809339328713, 0.13810764992062155],
+        "reg": ["INT", "INT", "DIS"]
+      }
+    },
+    {
+      "name": "random_5",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 102.05040454864502,
+        "qL": 181.41330242156982,
+        "bsw": 60.47969341278076,
+        "rgo": 215.24517059326172,
+        "rgl": 141.14614486694336,
+        "api": 40.95645475387573,
+        "gg": 0.8246568393707275,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "df",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 52.12320566177368,
+        "tOut": 26.41514301300049,
+        "pSep": 7.480554580688477,
+        "pWh": 29.221811294555664,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 16.74961280822754,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 56.0476016998291,
+        "gorOld": 185.4366946220398,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 181.41330242156982,
+        "pSep": 7.480554580688477,
+        "total": 3346.7507620279225,
+        "tFrac": 4142.822545228739,
+        "tStab": 3346.7507620279225,
+        "tL": 2451.6927703443594,
+        "tG": 946.8169686563565,
+        "VL": 5.283188386523125,
+        "Pin": 2756432.170267942,
+        "tauSL": 942.8470064174148,
+        "tauSG": 119.68326542803881,
+        "sigma": 12.116103516824971,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 39.3025902336017,
+        "maxRate": 205.91425303982365,
+        "HL": [0.3197644450511987, 0.27867585947905316, 0.2164009763172482],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_6",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 52.97322154045105,
+        "qL": 129.41829323768616,
+        "bsw": 43.08066487312317,
+        "rgo": 74.34632301330566,
+        "rgl": 187.43971943855286,
+        "api": 26.620882034301758,
+        "gg": 0.6223849487304688,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "df",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 36.086465716362,
+        "tOut": 22.470239996910095,
+        "pSep": 8.159663200378418,
+        "pWh": 43.41559886932373,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 2,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 30.840633630752563,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 7.625560760498047,
+        "gorOld": 295.8144325017929,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 129.41829323768616,
+        "pSep": 8.159663200378418,
+        "total": 4512.168830331998,
+        "tFrac": 4512.168830331998,
+        "tStab": 4412.3911412091775,
+        "tL": 1388.5397500553588,
+        "tG": 690.1835139394288,
+        "VL": 2.155044902846259,
+        "Pin": 5775502.068919026,
+        "tauSL": 1319.633082552492,
+        "tauSG": 154.49283275075175,
+        "sigma": 6.409065002493223,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": null,
+        "maxRate": 90.81576582616634,
+        "HL": [0.3847625500481586, 0.3426292448778496, 0.21288818860582892],
+        "reg": ["INT", "INT", "DIS"]
+      }
+    },
+    {
+      "name": "random_7",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 38.760643005371094,
+        "qL": 72.38413602113724,
+        "bsw": 52.37280249595642,
+        "rgo": 409.61100578308105,
+        "rgl": 60.70772171020508,
+        "api": 36.30374002456665,
+        "gg": 0.7115133953094482,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 56.28071308135986,
+        "tOut": 33.90072822570801,
+        "pSep": 7.468280792236328,
+        "pWh": 25.867557525634766,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 2,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 17.18945336341858,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 29.233245849609375,
+        "gorOld": 239.54017639160156,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 72.38413602113724,
+        "pSep": 7.468280792236328,
+        "total": 12575.310133326777,
+        "tFrac": 12575.310133326777,
+        "tStab": 11792.319125025298,
+        "tL": 6996.337865321385,
+        "tG": 1865.4777993855823,
+        "VL": 5.972005274592502,
+        "Pin": 1087469.4141427747,
+        "tauSL": 2355.971592080345,
+        "tauSG": 665.282342310006,
+        "sigma": 45.38635130457706,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 20.726185184880926,
+        "maxRate": 316.92308182862973,
+        "HL": [0.3950990487496079, 0.3556152946408744, 0.3416573250781742],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "random_8",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 56.851749420166016,
+        "qL": 118.45661163330078,
+        "bsw": 39.021549224853516,
+        "rgo": 256.1968994140625,
+        "rgl": 72.57591247558594,
+        "api": 41.32448959350586,
+        "gg": 0.8993325424194336,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.469,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 32.13279724121094,
+        "tOut": 28.06819975376129,
+        "pSep": 5.192378044128418,
+        "pWh": 52.49518871307373,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 27.124831199645996,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 23.58713150024414,
+        "gorOld": 316.273455619812,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 118.45661163330078,
+        "pSep": 5.192378044128418,
+        "total": 5144.246039533022,
+        "tFrac": 5627.273836672272,
+        "tStab": 5144.246039533022,
+        "tL": 3031.8922945785826,
+        "tG": 1357.6603990206154,
+        "VL": 4.275048946627198,
+        "Pin": 2130059.8783935173,
+        "tauSL": 1437.3152346775778,
+        "tauSG": 257.7155488943522,
+        "sigma": 13.016884930010091,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 18.033662838934855,
+        "maxRate": 373.38871909934755,
+        "HL": [0.42741032256409106, 0.35228205041271576, 0.23522964028475335],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_9",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 122.56361722946167,
+        "qL": 126.76079034805298,
+        "bsw": 60.237629413604736,
+        "rgo": 378.10556411743164,
+        "rgl": 71.4565372467041,
+        "api": 37.581180810928345,
+        "gg": 0.7995324087142944,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "df",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 67.25946545600891,
+        "tOut": 20.502798557281494,
+        "pSep": 7.249699801206589,
+        "pWh": 26.524930000305176,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 33.02299213409424,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 9.864933490753174,
+        "gorOld": 97.3412024974823,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 171.84449655340995,
+        "pSep": 7.249699801206589,
+        "total": 6585.836971265897,
+        "tFrac": 6585.836971265897,
+        "tStab": 6662.416470931779,
+        "tL": 4801.743838425703,
+        "tG": 1340.078572609511,
+        "VL": 9.770872687689437,
+        "Pin": 1293767.3314310897,
+        "tauSL": 998.3163488285668,
+        "tauSG": 238.01983865464834,
+        "sigma": 33.73529707080834,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 33.02299213409424,
+        "maxRate": 601.9992473209053,
+        "HL": [0.3691582499352384, 0.34045414628473925, 0.3047404338419549],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_10",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 45.40172100067139,
+        "qL": 90.79731464385986,
+        "bsw": 77.2425127029419,
+        "rgo": 330.2357864379883,
+        "rgl": 149.44330215454102,
+        "api": 35.5848126411438,
+        "gg": 0.6796524715423584,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "bb",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 37.70890265703201,
+        "tOut": 21.70244812965393,
+        "pSep": 3.9579856395721436,
+        "pWh": 28.79490852355957,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 25.02937626838684,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 14.936723709106445,
+        "gorOld": 42.57137954235077,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 90.79731464385986,
+        "pSep": 3.9579856395721436,
+        "total": 8681.404272624559,
+        "tFrac": 6875.840143372535,
+        "tStab": 8681.404272624559,
+        "tL": 1196.3824451434803,
+        "tG": 668.9118526742145,
+        "VL": 1.2700820617189847,
+        "Pin": 2989435.7819154933,
+        "tauSL": 1894.7622452781409,
+        "tauSG": 138.17264074329947,
+        "sigma": 5.333854080144803,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": null,
+        "maxRate": 90.52947394974836,
+        "HL": [0.21085727814036592, 0.24200121590558643, 0.09766841250325427],
+        "reg": ["INT", "INT", "DIS"]
+      }
+    },
+    {
+      "name": "random_11",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 79.79135990142822,
+        "qL": 169.18099880218506,
+        "bsw": 51.31417751312256,
+        "rgo": 66.0775375366211,
+        "rgl": 171.86171174049377,
+        "api": 28.928937792778015,
+        "gg": 0.8118480038642883,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 57.616941928863525,
+        "tOut": 35.512356758117676,
+        "pSep": 5.384698867797852,
+        "pWh": 16.74607276916504,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 2,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 21.384450912475586,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 74.3062973022461,
+        "gorOld": 151.99273109436035,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 28.69890813673855,
+        "pSep": 5.384698867797852,
+        "total": 21116.796083484453,
+        "tFrac": 23107.95799706363,
+        "tStab": 21116.796083484453,
+        "tL": 9102.797459409643,
+        "tG": 1473.864615099091,
+        "VL": 3.1061231256743844,
+        "Pin": 756847.696327405,
+        "tauSL": 5912.181882566247,
+        "tauSG": 425.0517839353274,
+        "sigma": 94.39381140259692,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 21.384450912475586,
+        "maxRate": 102.25049081080189,
+        "HL": [0.1938076991778752, 0.20600062138751543, 0.17581734781351607],
+        "reg": ["ANN", "ANN", "STR"]
+      }
+    },
+    {
+      "name": "random_12",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 106.14681720733643,
+        "qL": 129.2082166671753,
+        "bsw": 61.737284660339355,
+        "rgo": 231.50951385498047,
+        "rgl": 110.75597763061523,
+        "api": 35.53300428390503,
+        "gg": 0.8352758121490478,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 72.66733825206757,
+        "tOut": 29.89140033721924,
+        "pSep": 4.607873916625977,
+        "pWh": 15.173349380493164,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 35.4576416015625,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 57.702178955078125,
+        "gorOld": 279.9275207519531,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 40.284488867921965,
+        "pSep": 4.607873916625977,
+        "total": 7784.143262657743,
+        "tFrac": 11609.110210687842,
+        "tStab": 7784.143262657743,
+        "tL": 3937.574426362001,
+        "tG": 1123.524383524358,
+        "VL": 1.8837592430155652,
+        "Pin": 1618660.6697885147,
+        "tauSL": 4247.789790764756,
+        "tauSG": 431.55352129533395,
+        "sigma": 21.30488306679748,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": 35.4576416015625,
+        "maxRate": 40.28446274893318,
+        "HL": [0.2914799626665062, 0.24394724080419616, 0.19720993728310252],
+        "reg": ["SLG", "SLG", "ANN"]
+      }
+    },
+    {
+      "name": "random_13",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 105.46110153198242,
+        "qL": 43.39385986328125,
+        "bsw": 71.46932870149612,
+        "rgo": 162.3001766204834,
+        "rgl": 143.4491491317749,
+        "api": 30.399157881736755,
+        "gg": 0.8919027161598205,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 37.667697966098785,
+        "tOut": 39.85831618309021,
+        "pSep": 5.2281494140625,
+        "pWh": 32.77915954589844,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 37.191569328308105,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 62.14775085449219,
+        "gorOld": 143.97886276245117,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 43.39385986328125,
+        "pSep": 5.2281494140625,
+        "total": 10713.196918194906,
+        "tFrac": 15320.779491062629,
+        "tStab": 10713.196918194906,
+        "tL": 3539.1173199628824,
+        "tG": 1010.1723523514481,
+        "VL": 1.8043886434424066,
+        "Pin": 1940957.4153868842,
+        "tauSL": 3929.8778715911285,
+        "tauSG": 335.24317449321507,
+        "sigma": 19.759461322503427,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 17.432340909964655,
+        "maxRate": 84.45089885850183,
+        "HL": [0.29049729018179604, 0.23443077192112827, 0.18248992949469678],
+        "reg": ["SLG", "SLG", "ANN"]
+      }
+    },
+    {
+      "name": "random_14",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 13.57425332069397,
+        "qL": 16.464220583438873,
+        "bsw": 75.91285016387701,
+        "rgo": 185.50908088684082,
+        "rgl": 182.2846269607544,
+        "api": 34.291454434394836,
+        "gg": 0.6989323687553406,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 63.027184009552,
+        "tOut": 21.584458351135254,
+        "pSep": 4.218172311782837,
+        "pWh": 25.44649600982666,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 23.339772939682007,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 38.71830224990845,
+        "gorOld": 304.8458504676819,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 16.464220583438873,
+        "pSep": 4.218172311782837,
+        "total": 60980.134964800505,
+        "tFrac": 60980.134964800505,
+        "tStab": 65008.615383459604,
+        "tL": 29651.873481999046,
+        "tG": 1868.0777591551055,
+        "VL": 5.729912129747322,
+        "Pin": 536655.4079786579,
+        "tauSL": 10458.270473378478,
+        "tauSG": 591.8539073152833,
+        "sigma": 397.7130390691334,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 12.791123911113262,
+        "maxRate": 152.56457089725149,
+        "HL": [0.28985464770057884, 0.299158457768282, 0.3556562245062224],
+        "reg": ["STR", "STR", "STR"]
+      }
+    },
+    {
+      "name": "random_15",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 106.86940431594849,
+        "qL": 112.86468267440796,
+        "bsw": 1.18727445602417,
+        "rgo": 74.3212041258812,
+        "rgl": 49.83454704284668,
+        "api": 35.43151620030403,
+        "gg": 0.866001374721527,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 68.69774490594864,
+        "tOut": 20.334279537200928,
+        "pSep": 4.157153338193893,
+        "pWh": 27.49824047088623,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 15.089289665222168,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 6.541900634765625,
+        "gorOld": 186.52314126491547,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 112.86468267440796,
+        "pSep": 4.157153338193893,
+        "total": 3507.567756870039,
+        "tFrac": 4628.040790314635,
+        "tStab": 3507.567756870039,
+        "tL": 1914.5747890327048,
+        "tG": 1055.7601063309207,
+        "VL": 2.615755137578011,
+        "Pin": 2221238.23564449,
+        "tauSL": 1514.8500370898744,
+        "tauSG": 362.04456489429145,
+        "sigma": 7.9759750999806265,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 25.51486717729392,
+        "maxRate": 154.7270139936483,
+        "HL": [0.47345616973791904, 0.4189152740309169, 0.2558760686988715],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "random_16",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 33.36022973060608,
+        "qL": 25.711523592472076,
+        "bsw": 20.329754948616028,
+        "rgo": 388.49998235702515,
+        "rgl": 166.60529136657715,
+        "api": 26.83573889732361,
+        "gg": 0.9084348154067994,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 54.462300539016724,
+        "tOut": 29.03078317642212,
+        "pSep": 5.788578987121582,
+        "pWh": 40.876851081848145,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 47.15653610229492,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 28.991050720214844,
+        "gorOld": 173.7216281890869,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 25.711523592472076,
+        "pSep": 5.788578987121582,
+        "total": 34965.81192700473,
+        "tFrac": 45117.1766800061,
+        "tStab": 34965.81192700473,
+        "tL": 25255.095955734763,
+        "tG": 1672.0300387172308,
+        "VL": 7.690847123283651,
+        "Pin": 793429.2622422592,
+        "tauSL": 6633.440951326804,
+        "tauSG": 542.5297461778634,
+        "sigma": 436.67055938559565,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 12.278238746612718,
+        "maxRate": 260.80248761276687,
+        "HL": [0.35731304276097914, 0.4304717403958891, 0.2754692572977593],
+        "reg": ["STR", "STR", "SLG"]
+      }
+    },
+    {
+      "name": "random_17",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 52.38925099372864,
+        "qL": 127.85301566123962,
+        "bsw": 72.5051200389862,
+        "rgo": 213.6746120452881,
+        "rgl": 90.71916103363037,
+        "api": 38.52777707576752,
+        "gg": 0.908853418827057,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "df",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 57.92007327079773,
+        "tOut": 38.337037563323975,
+        "pSep": 9.70630931854248,
+        "pWh": 53.48617076873779,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 23.68463706970215,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 67.30032205581665,
+        "gorOld": 112.51451253890991,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 152.4897580800838,
+        "pSep": 9.70630931854248,
+        "total": 8033.870563756269,
+        "tFrac": 8033.870563756269,
+        "tStab": 6119.663137012898,
+        "tL": 4696.211627606855,
+        "tG": 1209.0207363311913,
+        "VL": 8.474657350480953,
+        "Pin": 1413276.4266879552,
+        "tauSL": 1115.0675174415778,
+        "tauSG": 260.3738008650676,
+        "sigma": 35.773399920280546,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 23.68463706970215,
+        "maxRate": 1271.2024949915246,
+        "HL": [0.35969378647133055, 0.3488984458228659, 0.31679648601140087],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_18",
+      "case": {
+        "rateMode": "oil",
+        "qo": 129.41116273403168,
+        "qL": 51.967809200286865,
+        "bsw": 0.6369307637214661,
+        "rgo": 321.22954696416855,
+        "rgl": 69.70287322998047,
+        "api": 40.44837284088135,
+        "gg": 0.6842800331115723,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "df",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.469,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 40.30327081680298,
+        "tOut": 27.88239061832428,
+        "pSep": 7.746373176574707,
+        "pWh": 34.04655933380127,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 2,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 49.10358142852783,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 59.24138069152832,
+        "gorOld": 59.81475591659546,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 91.80562174093959,
+        "pSep": 7.746373176574707,
+        "total": 6308.415991496295,
+        "tFrac": 6308.415991496295,
+        "tStab": 6725.884696815902,
+        "tL": 1955.2293303392105,
+        "tG": 563.1473951677724,
+        "VL": 2.1706242555146713,
+        "Pin": 3505983.033375706,
+        "tauSL": 1835.9093491380775,
+        "tauSG": 108.67060930734318,
+        "sigma": 12.6252013815909,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": 49.10358142852783,
+        "maxRate": 91.80554306937512,
+        "HL": [0.25642315111564307, 0.23825343340943406, 0.1907818488961095],
+        "reg": ["INT", "INT", "DIS"]
+      }
+    },
+    {
+      "name": "random_19",
+      "case": {
+        "rateMode": "oil",
+        "qo": 71.45734310150146,
+        "qL": 17.838845252990723,
+        "bsw": 86.35412961244583,
+        "rgo": 224.6241283416748,
+        "rgl": 169.93850231170654,
+        "api": 38.42963206768036,
+        "gg": 0.7571154904365539,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "df",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 37.88847208023071,
+        "tOut": 20.1166969537735,
+        "pSep": 5.01369234919548,
+        "pWh": 30.385608673095703,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 34.87522792816162,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 0.43288230895996094,
+        "gorOld": 282.1071631461382,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 71.45734310150146,
+        "pSep": 5.01369234919548,
+        "total": 3265.54467385596,
+        "tFrac": 2676.8791254379025,
+        "tStab": 3265.54467385596,
+        "tL": 1690.7850814815201,
+        "tG": 882.5193587920254,
+        "VL": 10.32700557714579,
+        "Pin": 1517838.7690131785,
+        "tauSL": 328.8938166115365,
+        "tauSG": 137.0638793760794,
+        "sigma": 8.956615511428284,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 43.39485573338595,
+        "maxRate": 163.66262721663352,
+        "HL": [0.48382131819921315, 0.43246248892056194, 0.31086637119799054],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_20",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 8.86379361152649,
+        "qL": 99.75658472627401,
+        "bsw": 30.448426008224487,
+        "rgo": 48.136587142944336,
+        "rgl": 37.256184816360474,
+        "api": 26.17405730485916,
+        "gg": 0.9129900825023651,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "bb",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 33.686583042144775,
+        "tOut": 35.58620989322662,
+        "pSep": 5.5782060623168945,
+        "pWh": 32.59079456329346,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 2,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 24.53136157989502,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 50.504047870635986,
+        "gorOld": 177.96395301818848,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 171.79868269221248,
+        "pSep": 5.5782060623168945,
+        "total": 7078.111780901002,
+        "tFrac": 7078.111780901002,
+        "tStab": 6652.274161562243,
+        "tL": 4743.406072024573,
+        "tG": 2108.3141536512594,
+        "VL": 9.626199536906038,
+        "Pin": 969121.131223976,
+        "tauSL": 986.0463728646446,
+        "tauSG": 357.5323891436617,
+        "sigma": 32.18773143097069,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 24.53136157989502,
+        "maxRate": 883.8862045184956,
+        "HL": [0.3729695887988954, 0.33510530400071314, 0.2992068016178614],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_21",
+      "case": {
+        "rateMode": "oil",
+        "qo": 53.02678022533655,
+        "qL": 88.20713520050049,
+        "bsw": 76.15074634552002,
+        "rgo": 110.71063995361328,
+        "rgl": 46.26032471656799,
+        "api": 32.173029363155365,
+        "gg": 0.8608967733383178,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 70.59277921915054,
+        "tOut": 22.100841999053955,
+        "pSep": 7.316972017288208,
+        "pWh": 46.579933166503906,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 47.556674003601074,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 68.88980150222778,
+        "gorOld": 115.24768352508545,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 53.02678022533655,
+        "pSep": 7.316972017288208,
+        "total": 2802.172829048652,
+        "tFrac": 2802.172829048652,
+        "tStab": 2469.4947762848856,
+        "tL": 1419.2350083888277,
+        "tG": 984.6590580895487,
+        "VL": 3.7286989974271116,
+        "Pin": 3309710.7647658363,
+        "tauSL": 772.5529640099362,
+        "tauSG": 573.2589743812772,
+        "sigma": 4.863884242055505,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 21.07254080994809,
+        "maxRate": 75.40237715989912,
+        "HL": [0.6597350126010154, 0.5936419655373297, 0.39248515147416807],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_22",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 133.05155515670776,
+        "qL": 195.64373254776,
+        "bsw": 1.8566250801086426,
+        "rgo": 376.2211140990257,
+        "rgl": 209.58081245422363,
+        "api": 37.09034848213196,
+        "gg": 0.7087444257736206,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.469,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 74.84794735908508,
+        "tOut": 27.083265781402588,
+        "pSep": 7.6658830642700195,
+        "pWh": 24.046635627746582,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 28.705188751220703,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 21.712684631347656,
+        "gorOld": 107.13675498962402,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 195.64373254776,
+        "pSep": 7.6658830642700195,
+        "total": 2684.944369492322,
+        "tFrac": 2684.944369492322,
+        "tStab": 2475.183090625734,
+        "tL": 1123.6824016357127,
+        "tG": 483.5328775616845,
+        "VL": 2.7217714596315226,
+        "Pin": 4871859.738046384,
+        "tauSL": 867.9786084891948,
+        "tauSG": 87.03856923538886,
+        "sigma": 5.600825814298632,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": null,
+        "maxRate": 88.19806076719306,
+        "HL": [0.336703079568629, 0.3021228784008698, 0.2039217552661842],
+        "reg": ["SLG", "SLG", "ANN"]
+      }
+    },
+    {
+      "name": "random_23",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 54.34699535369873,
+        "qL": 39.585957527160645,
+        "bsw": 60.892455875873566,
+        "rgo": 351.1858654022217,
+        "rgl": 109.93598461151123,
+        "api": 35.861148715019226,
+        "gg": 0.6228322339057922,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 70.83836078643799,
+        "tOut": 23.457918167114258,
+        "pSep": 7.349262475967407,
+        "pWh": 33.68262767791748,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 48.99148178100586,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 9.884834289550781,
+        "gorOld": 228.06934297084808,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 351.30976600838375,
+        "pSep": 7.349262475967407,
+        "total": 2829.5502006068373,
+        "tFrac": 2784.6367053591093,
+        "tStab": 2829.5502006068373,
+        "tL": 1909.709448875466,
+        "tG": 737.7520723499814,
+        "VL": 7.94889641445859,
+        "Pin": 2312860.671193323,
+        "tauSL": 488.9233434557014,
+        "tauSG": 76.30493983925064,
+        "sigma": 11.48487139608769,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 48.99148178100586,
+        "maxRate": 599.8237777489032,
+        "HL": [0.3132800911021104, 0.27775884243429405, 0.22676881924375192],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_24",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 103.27683568000793,
+        "qL": 98.74925971031189,
+        "bsw": 26.20615839958191,
+        "rgo": 405.8842372894287,
+        "rgl": 137.04217433929443,
+        "api": 35.67004430294037,
+        "gg": 0.8374428582191467,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 61.320321559906006,
+        "tOut": 27.863497734069824,
+        "pSep": 5.427648544311523,
+        "pWh": 50.74934959411621,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 18.542959213256836,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 37.03203201293945,
+        "gorOld": 178.526930809021,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 98.74925971031189,
+        "pSep": 5.427648544311523,
+        "total": 9458.47937090817,
+        "tFrac": 11718.7248217949,
+        "tStab": 9458.47937090817,
+        "tL": 6542.763875117151,
+        "tG": 1167.9495229715296,
+        "VL": 7.688434083303837,
+        "Pin": 1166201.718879762,
+        "tauSL": 1728.0318002663719,
+        "tauSG": 163.38430594727646,
+        "sigma": 60.80112188934453,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 21.09246061215407,
+        "maxRate": 921.2330003911271,
+        "HL": [0.3032619532110369, 0.2698185493050206, 0.21891369404053995],
+        "reg": ["TRA", "TRA", "INT"]
+      }
+    },
+    {
+      "name": "random_25",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 141.60263419151306,
+        "qL": 239.1562855243683,
+        "bsw": 22.937275171279907,
+        "rgo": 332.3016834259033,
+        "rgl": 159.82521533966064,
+        "api": 19.590564846992493,
+        "gg": 0.7018094223737716,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "df",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 56.247669756412506,
+        "tOut": 28.770768642425537,
+        "pSep": 4.9138593673706055,
+        "pWh": 23.397822380065918,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 39.70905613899231,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 51.246464252471924,
+        "gorOld": 311.06532096862793,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 239.1562855243683,
+        "pSep": 4.9138593673706055,
+        "total": 2439.821777803204,
+        "tFrac": 2439.821777803204,
+        "tStab": 2359.2616247625324,
+        "tL": 1178.5727240188455,
+        "tG": 748.5367289526754,
+        "VL": 3.4736446956123355,
+        "Pin": 10187183.326605573,
+        "tauSL": 700.2905611340055,
+        "tauSG": 363.68984624659697,
+        "sigma": 4.418187566418536,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": null,
+        "maxRate": 37.09796786674639,
+        "HL": [0.5471959911697741, 0.4790068131887476, 0.33830716865505683],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_26",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 53.143935203552246,
+        "qL": 95.68823337554932,
+        "bsw": 34.933648109436035,
+        "rgo": 163.2382583618164,
+        "rgl": 94.75770950317383,
+        "api": 39.00435495376587,
+        "gg": 0.6544645977020264,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 57.24710702896118,
+        "tOut": 35.44224262237549,
+        "pSep": 6.312097549438477,
+        "pWh": 53.662729263305664,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 15.370219469070435,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 63.32394599914551,
+        "gorOld": 118.55355978012085,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 95.68823337554932,
+        "pSep": 6.312097549438477,
+        "total": 7061.323043202071,
+        "tFrac": 7061.323043202071,
+        "tStab": 6850.9857610641375,
+        "tL": 3868.264130474169,
+        "tG": 924.9624974633537,
+        "VL": 4.381123605549377,
+        "Pin": 1134501.8061867207,
+        "tauSL": 1778.6077021361643,
+        "tauSG": 274.1787663268452,
+        "sigma": 29.102837691546394,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 18.35274005994583,
+        "maxRate": 642.0674996123591,
+        "HL": [0.35332120209348045, 0.2805240972319726, 0.22687570188348916],
+        "reg": ["STR", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "random_27",
+      "case": {
+        "rateMode": "oil",
+        "qo": 103.9801824092865,
+        "qL": 79.2155659198761,
+        "bsw": 66.19937539100647,
+        "rgo": 257.5732898712158,
+        "rgl": 198.8465166091919,
+        "api": 23.423763394355774,
+        "gg": 0.8113362473249435,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 65.87597608566284,
+        "tOut": 35.91386318206787,
+        "pSep": 5.302488327026367,
+        "pWh": 51.540937423706055,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 33.10346794128418,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 60.90147018432617,
+        "gorOld": 297.4400568008423,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 101.79313211191162,
+        "pSep": 5.302488327026367,
+        "total": 2936.7782390605284,
+        "tFrac": 4015.693473509454,
+        "tStab": 2936.7782390605284,
+        "tL": 2319.5886662823514,
+        "tG": 879.3736475089098,
+        "VL": 8.29130438962229,
+        "Pin": 1946761.8672861236,
+        "tauSL": 566.1396820343837,
+        "tauSG": 80.85603085028333,
+        "sigma": 14.899188487100943,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 33.10346794128418,
+        "maxRate": 355.6937805999094,
+        "HL": [0.33709370366954783, 0.29141279156852784, 0.22203164297873312],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "random_28",
+      "case": {
+        "rateMode": "oil",
+        "qo": 76.12971663009375,
+        "qL": 133.06556105613708,
+        "bsw": 3.5737216472625732,
+        "rgo": 238.40568780899048,
+        "rgl": 55.96695899963379,
+        "api": 20.798373252153397,
+        "gg": 0.8594197523593903,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "bb",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 49.5448100566864,
+        "tOut": 23.27321767807007,
+        "pSep": 5.181575059890747,
+        "pWh": 43.506364822387695,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 22.289697647094727,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 43.54318618774414,
+        "gorOld": 82.68580913543701,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 76.12971663009375,
+        "pSep": 5.181575059890747,
+        "total": 9894.908501567339,
+        "tFrac": 9894.908501567339,
+        "tStab": 9894.908501567339,
+        "tL": 3387.7199619036614,
+        "tG": 953.0556739206573,
+        "VL": 3.172326285832865,
+        "Pin": 1790774.6542875357,
+        "tauSL": 2170.6839001943044,
+        "tauSG": 123.01372262408627,
+        "sigma": 36.37915981540438,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 23.60467565748921,
+        "maxRate": 206.41190330105832,
+        "HL": [0.19774917485317636, 0.1701627766967914, 0.1150586741755021],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_29",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 94.29669260978699,
+        "qL": 131.63272500038147,
+        "bsw": 28.37340474128723,
+        "rgo": 129.18335914611816,
+        "rgl": 69.02693271636963,
+        "api": 32.763036370277405,
+        "gg": 0.88508868932724,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 58.2440185546875,
+        "tOut": 22.06432342529297,
+        "pSep": 6.168609857559204,
+        "pWh": 16.369528770446777,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 14.338910102844238,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 25.648615062236786,
+        "gorOld": 233.68266105651855,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 131.63272500038147,
+        "pSep": 6.168609857559204,
+        "total": 8091.539877540896,
+        "tFrac": 8091.539877540896,
+        "tStab": 4602.063305351385,
+        "tL": 4196.703349171185,
+        "tG": 1526.3206623661206,
+        "VL": 6.572106708652871,
+        "Pin": 1651644.583524697,
+        "tauSL": 1301.072127742189,
+        "tauSG": 287.4578515072858,
+        "sigma": 22.362283447837257,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 36.65476865326734,
+        "maxRate": 143.5070963353633,
+        "HL": [0.39717543700328806, 0.3534894898056399, 0.24956673412225006],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_30",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 121.78264737129211,
+        "qL": 52.801469564437866,
+        "bsw": 62.194367945194244,
+        "rgo": 378.4963798522949,
+        "rgl": 32.16029167175293,
+        "api": 29.678380519151688,
+        "gg": 0.7975405287742614,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 66.36568188667297,
+        "tOut": 22.70570993423462,
+        "pSep": 2.390385866165161,
+        "pWh": 28.72915506362915,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 2,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 40.908514976501465,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 59.5609188079834,
+        "gorOld": 295.56512117385864,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 52.801469564437866,
+        "pSep": 2.390385866165161,
+        "total": 28660.340255237832,
+        "tFrac": 34857.170580694656,
+        "tStab": 28660.340255237832,
+        "tL": 27140.39044584678,
+        "tG": 3155.404310367047,
+        "VL": 16.873074655029306,
+        "Pin": 480528.53760392865,
+        "tauSL": 3259.1927506619086,
+        "tauSG": 690.6185683655791,
+        "sigma": 270.3598498923,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 13.46327084003746,
+        "maxRate": 918.3886396817699,
+        "HL": [0.5311006669245351, 0.516797198683635, 0.48134459392483386],
+        "reg": ["TRA", "TRA", "TRA"]
+      }
+    },
+    {
+      "name": "random_31",
+      "case": {
+        "rateMode": "oil",
+        "qo": 85.20862191915512,
+        "qL": 40.38281202316284,
+        "bsw": 1.2711337208747864,
+        "rgo": 61.86408370733261,
+        "rgl": 104.49997842311859,
+        "api": 23.260446667671204,
+        "gg": 0.8394171875715255,
+        "gw": 1.03,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 58.66284400224686,
+        "tOut": 28.614602088928223,
+        "pSep": 7.896501541137695,
+        "pWh": 49.05743598937988,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 14.785310745239258,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 24.11088228225708,
+        "gorOld": 63.26826095581055,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 85.20862191915512,
+        "pSep": 7.896501541137695,
+        "total": 6447.069810899745,
+        "tFrac": 6447.069810899745,
+        "tStab": 6094.245094880356,
+        "tL": 2902.3650143731415,
+        "tG": 1461.1718223886223,
+        "VL": 3.0072742795260177,
+        "Pin": 2610193.786001889,
+        "tauSL": 1972.61913927882,
+        "tauSG": 620.0595221863879,
+        "sigma": 13.409916484179275,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 15.833516245653971,
+        "maxRate": 187.91323895583173,
+        "HL": [0.4826618726144566, 0.4044646684015535, 0.2795797007112012],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "random_32",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 45.78543782234192,
+        "qL": 28.257945775985718,
+        "bsw": 2.2266116738319397,
+        "rgo": 138.97346824407578,
+        "rgl": 188.93164157867432,
+        "api": 29.868014931678772,
+        "gg": 0.6799436163902283,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.469,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 77.64397144317627,
+        "tOut": 27.95598030090332,
+        "pSep": 6.386646270751953,
+        "pWh": 25.98611831665039,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 13.853423118591309,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 20.117168426513672,
+        "gorOld": 198.3410882949829,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 28.257945775985718,
+        "pSep": 6.386646270751953,
+        "total": 15723.366926150382,
+        "tFrac": 17343.3501852083,
+        "tStab": 15723.366926150382,
+        "tL": 6620.743753218869,
+        "tG": 1165.3035056691783,
+        "VL": 2.2990738057383795,
+        "Pin": 1402462.2084928635,
+        "tauSL": 5964.134856662756,
+        "tauSG": 478.67669286940037,
+        "sigma": 62.764714960565996,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 17.0101063101514,
+        "maxRate": 85.47387236455066,
+        "HL": [0.2718886257396903, 0.25477362769595635, 0.19951185714232],
+        "reg": ["TRA", "TRA", "INT"]
+      }
+    },
+    {
+      "name": "random_33",
+      "case": {
+        "rateMode": "oil",
+        "qo": 48.63456964492798,
+        "qL": 196.98853254318237,
+        "bsw": 18.569447994232178,
+        "rgo": 254.97954607009888,
+        "rgl": 85.7681131362915,
+        "api": 34.34794771671295,
+        "gg": 0.6782699179649353,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "bb",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 32.14233100414276,
+        "tOut": 29.163193106651306,
+        "pSep": 4.427496910095215,
+        "pWh": 52.40254878997803,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 2,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 19.834601402282715,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "stab",
+        "bswOld": 76.5713119506836,
+        "gorOld": 282.1143436431885,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 48.63456964492798,
+        "pSep": 4.427496910095215,
+        "total": 9537.19701912894,
+        "tFrac": 8887.460969163953,
+        "tStab": 9537.19701912894,
+        "tL": 2152.157103471445,
+        "tG": 735.9480851285455,
+        "VL": 1.531790762883797,
+        "Pin": 2579357.4457803806,
+        "tauSL": 2847.7158707372137,
+        "tauSG": 152.02087710013248,
+        "sigma": 10.705128779809758,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 17.621544903853852,
+        "maxRate": 105.9478356805933,
+        "HL": [0.25710110418812293, 0.21126150148546485, 0.08964417865312709],
+        "reg": ["INT", "INT", "DIS"]
+      }
+    },
+    {
+      "name": "random_34",
+      "case": {
+        "rateMode": "oil",
+        "qo": 103.6371323466301,
+        "qL": 122.64964938163757,
+        "bsw": 67.15559363365173,
+        "rgo": 294.48954582214355,
+        "rgl": 13.931879997253418,
+        "api": 32.81010681018233,
+        "gg": 0.8613760304450988,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "df",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.469,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 45.00868201255798,
+        "tOut": 23.286120891571045,
+        "pSep": 2.304702043533325,
+        "pWh": 46.108620166778564,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 2000,
+            "z": 15
+          },
+          {
+            "s": 3500,
+            "z": 5
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 48.75717830657959,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 1.7145442962646484,
+        "gorOld": 64.3361098319292,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 103.6371323466301,
+        "pSep": 2.304702043533325,
+        "total": 4469.411002587468,
+        "tFrac": 4469.411002587468,
+        "tStab": 3675.4574401063865,
+        "tL": 1210.9717508673448,
+        "tG": 728.1727171725307,
+        "VL": 4.546395483074701,
+        "Pin": 5376145.956095077,
+        "tauSL": 525.6267284313158,
+        "tauSG": 1247.5233330248338,
+        "sigma": 4.597788710827173,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": null,
+        "maxRate": 87.99894095000471,
+        "HL": [0.503734455536289, 0.423389709108246, 0.6299367189784151],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "random_35",
+      "case": {
+        "rateMode": "oil",
+        "qo": 22.48875379562378,
+        "qL": 142.53886252641678,
+        "bsw": 37.03015923500061,
+        "rgo": 156.00544929504395,
+        "rgl": 160.0788927078247,
+        "api": 24.975629925727844,
+        "gg": 0.8182284426689148,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 2.469,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 55.4782110452652,
+        "tOut": 21.511125564575195,
+        "pSep": 9.047230005264282,
+        "pWh": 24.153056144714355,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 4000,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 5,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 47.76428472995758,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 20.073699951171875,
+        "gorOld": 328.77891540527344,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 22.48875379562378,
+        "pSep": 9.047230005264282,
+        "total": 19821.86724458567,
+        "tFrac": 19821.86724458567,
+        "tStab": 18435.152252166095,
+        "tL": 11207.08270582229,
+        "tG": 2454.2465037334346,
+        "VL": 4.754349421807472,
+        "Pin": 1553407.4779925232,
+        "tauSL": 4784.624773516145,
+        "tauSG": 1026.0282041701842,
+        "sigma": 92.57259028008791,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 16.567913168931607,
+        "maxRate": 55.812265529581616,
+        "HL": [0.5163380109988023, 0.37531472108772546, 0.3241898822490812],
+        "reg": ["STR", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "random_36",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 148.9732551574707,
+        "qL": 157.57442474365234,
+        "bsw": 81.62172317504883,
+        "rgo": 317.052001953125,
+        "rgl": 166.5227508544922,
+        "api": 37.658756256103516,
+        "gg": 0.6361939620971679,
+        "gw": 1.03,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.067,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 58.52720767259598,
+        "tOut": 25.596365928649902,
+        "pSep": 9.54554557800293,
+        "pWh": 20.843076705932617,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 2,
+        "threshold": 95,
+        "control": "choke",
+        "bean": 49.5120210647583,
+        "chokeModel": "gilbert",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 36.86215400695801,
+        "gorOld": 143.31170797348022,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 44.848747722684045,
+        "pSep": 9.54554557800293,
+        "total": 12071.807080173841,
+        "tFrac": 12071.807080173841,
+        "tStab": 13979.527888180588,
+        "tL": 3003.441903478211,
+        "tG": 893.9014523912681,
+        "VL": 1.587084058965919,
+        "Pin": 2185631.624758129,
+        "tauSL": 3824.877532742438,
+        "tauSG": 482.71447250854567,
+        "sigma": 16.9323716402375,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 49.5120210647583,
+        "maxRate": 44.84878226216442,
+        "HL": [0.26582673434706605, 0.24286888875967827, 0.23194508283516124],
+        "reg": ["SLG", "SLG", "ANN"]
+      }
+    },
+    {
+      "name": "random_37",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 149.67071890830994,
+        "qL": 210.7177174091339,
+        "bsw": 36.92973732948303,
+        "rgo": 95.24724006652832,
+        "rgl": 88.79555821418762,
+        "api": 33.95526933670044,
+        "gg": 0.6335613918304444,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 40,
+        "tIn": 61.3327431678772,
+        "tOut": 21.36894702911377,
+        "pSep": 8.489847421646118,
+        "pWh": 52.55239963531494,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 35.29343795776367,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 40.174522399902344,
+        "gorOld": 63.32505226135254,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 210.7177174091339,
+        "pSep": 8.489847421646118,
+        "total": 5767.297625240633,
+        "tFrac": 5767.297625240633,
+        "tStab": 3730.960374248777,
+        "tL": 3334.3532740833043,
+        "tG": 905.5766309069027,
+        "VL": 8.29156247879622,
+        "Pin": 1337460.263237442,
+        "tauSL": 812.540255957196,
+        "tauSG": 183.58012911456058,
+        "sigma": 26.485740137497128,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 27.57255989391143,
+        "maxRate": 1268.5362200485238,
+        "HL": [0.3721196196442019, 0.3106426938144473, 0.267125385852488],
+        "reg": ["STR", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "random_38",
+      "case": {
+        "rateMode": "oil",
+        "qo": 150.9336593747139,
+        "qL": 57.72469401359558,
+        "bsw": 56.507183611392975,
+        "rgo": 229.71918106079102,
+        "rgl": 144.75022315979004,
+        "api": 33.49769043922424,
+        "gg": 0.7636980962753296,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "df",
+        "payne": false,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 63.68614315986633,
+        "tOut": 28.866102695465088,
+        "pSep": 5.2725725173950195,
+        "pWh": 51.56738758087158,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 14.125630378723145,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 65.95896244049072,
+        "gorOld": 170.49139022827148,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 150.9336593747139,
+        "pSep": 5.2725725173950195,
+        "total": 2636.2298188940854,
+        "tFrac": 2636.2298188940854,
+        "tStab": 1923.5482668046081,
+        "tL": 1159.4826553224016,
+        "tG": 579.9843814807311,
+        "VL": 4.776211971466761,
+        "Pin": 3452747.6025349507,
+        "tauSL": 492.9114638780262,
+        "tauSG": 72.72764298873685,
+        "sigma": 5.765263881648446,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 38.37996429786885,
+        "maxRate": 246.8730157321233,
+        "HL": [0.38339557775432287, 0.34444928352873627, 0.22409119720280846],
+        "reg": ["INT", "INT", "DIS"]
+      }
+    },
+    {
+      "name": "random_39",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 6.28173828125,
+        "qL": 149.10055812448263,
+        "bsw": 82.21558570861816,
+        "rgo": 358.0657196044922,
+        "rgl": 107.7273941040039,
+        "api": 23.986571311950684,
+        "gg": 0.7162084859609604,
+        "gw": 1.03,
+        "pvt": "glaso",
+        "holdup": "bb",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 80,
+        "tIn": 50.233362913131714,
+        "tOut": 32.90349721908569,
+        "pSep": 8.030512809753418,
+        "pWh": 38.65363597869873,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1500,
+            "z": -10
+          },
+          {
+            "s": 3000,
+            "z": 6
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "sepN": 1,
+        "threshold": 95,
+        "control": "rate",
+        "bean": 48.94976449012756,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 75.63093423843384,
+        "gorOld": 201.3924765586853,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 149.10055812448263,
+        "pSep": 8.030512809753418,
+        "total": 5052.029505829877,
+        "tFrac": 5052.029505829877,
+        "tStab": 3853.2428434295675,
+        "tL": 1610.7936026099694,
+        "tG": 827.389222344113,
+        "VL": 2.814318828433359,
+        "Pin": 1824184.7168366471,
+        "tauSL": 1149.3329716705405,
+        "tauSG": 188.29918347235773,
+        "sigma": 9.328406942452432,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.145182777001125,
+        "maxRate": 366.21054098089843,
+        "HL": [0.18981456675731642, 0.2335238103260259, 0.1854840668897701],
+        "reg": ["INT", "INT", "INT"]
+      }
+    },
+    {
+      "name": "example_base",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 22692.79092237808,
+        "tFrac": 22692.79092237808,
+        "tStab": 20845.098083514727,
+        "tL": 14774.012010587283,
+        "tG": 2554.8165270141926,
+        "VL": 11.238189346051165,
+        "Pin": 991371.6237636859,
+        "tauSL": 2639.9036322091665,
+        "tauSG": 533.9683989200644,
+        "sigma": 102.52959287141147,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 29.166552479828447,
+        "maxRate": 58.271309253343084,
+        "HL": [0.4134616069713387, 0.34216170729587303, 0.52960806439341],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "example_low",
+      "case": {
+        "rateMode": "oil",
+        "qo": 8,
+        "qL": 20,
+        "bsw": 60,
+        "rgo": 60,
+        "rgl": 24,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 28,
+        "gg": 0.72,
+        "gw": 1.04,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 2.469,
+        "roughMm": 0.046,
+        "nSeg": 100,
+        "tIn": 45,
+        "tOut": 32,
+        "pSep": 3.5,
+        "pWh": 8,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 800,
+            "z": 4
+          },
+          {
+            "s": 1600,
+            "z": -2
+          },
+          {
+            "s": 2500,
+            "z": 3
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 1.5,
+        "sepVG": 3,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 8,
+        "pSep": 3.5,
+        "total": 34235.790821193004,
+        "tFrac": 34235.790821193004,
+        "tStab": 35643.363122860086,
+        "tL": 14999.448989366245,
+        "tG": 3636.875875114065,
+        "VL": 3.518639034736665,
+        "Pin": 553829.615180188,
+        "tauSL": 6419.461117717357,
+        "tauSG": 2379.291413826816,
+        "sigma": 161.74234104688955,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 15.182046981987337,
+        "maxRate": 33.184200576671586,
+        "HL": [0.595349910733568, 0.20116538737721204, 0.5557955868170096],
+        "reg": ["SLG", "STR", "SLG"]
+      }
+    },
+    {
+      "name": "example_hilly",
+      "case": {
+        "rateMode": "oil",
+        "qo": 60,
+        "qL": 86,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 160,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 16,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1200,
+            "z": -18
+          },
+          {
+            "s": 2200,
+            "z": -35
+          },
+          {
+            "s": 3000,
+            "z": -12
+          },
+          {
+            "s": 4200,
+            "z": -28
+          },
+          {
+            "s": 5100,
+            "z": -30
+          },
+          {
+            "s": 5505.81,
+            "z": 8
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 60,
+        "pSep": 4.84,
+        "total": 14254.931801490575,
+        "tFrac": 14254.931801490575,
+        "tStab": 12892.453254155753,
+        "tL": 8329.023140172527,
+        "tG": 2968.916870127721,
+        "VL": 8.459697701175587,
+        "Pin": 1089503.9054707128,
+        "tauSL": 1979.8639170899035,
+        "tauSG": 406.12143756759065,
+        "sigma": 38.16192788506369,
+        "feasible": true,
+        "unstable": false,
+        "slug": true,
+        "bean": 27.869106408885244,
+        "maxRate": 115.2232276340876,
+        "HL": [0.299124153590803, 0.36764673399834824, 0.2793904544075254],
+        "reg": ["STR", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "example_gas",
+      "case": {
+        "rateMode": "oil",
+        "qo": 40,
+        "qL": 57,
+        "bsw": 30,
+        "rgo": 350,
+        "rgl": 245,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 38,
+        "gg": 0.75,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "vb",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 20,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 55,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 20,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 40,
+        "pSep": 4.84,
+        "total": 14774.066808731994,
+        "tFrac": 14774.066808731994,
+        "tStab": 12723.219259810976,
+        "tL": 5923.665557691937,
+        "tG": 965.9696203473571,
+        "VL": 4.044950248317606,
+        "Pin": 935435.0186416113,
+        "tauSL": 2951.80770205997,
+        "tauSG": 134.69876547794382,
+        "sigma": 43.142955323447616,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 30.057943667600686,
+        "maxRate": 60.86020028168964,
+        "HL": [0.1704713990137212, 0.15517779801216403, 0.13228285549229948],
+        "reg": ["STR", "STR", "STR"]
+      }
+    },
+    {
+      "name": "example_water",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 18,
+        "qL": 120,
+        "bsw": 85,
+        "rgo": 133,
+        "rgl": 20,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 24,
+        "gg": 0.68,
+        "gw": 1.06,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 30,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 60,
+        "tOut": 45,
+        "pSep": 4,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1900,
+            "z": 6
+          },
+          {
+            "s": 3800,
+            "z": 2
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 120,
+        "pSep": 4,
+        "total": 10256.862845042819,
+        "tFrac": 10256.862845042819,
+        "tStab": 12474.894117387801,
+        "tL": 6003.337884710036,
+        "tG": 2236.9518685850867,
+        "VL": 8.491011123031292,
+        "Pin": 929164.0438578812,
+        "tauSL": 1420.166439840601,
+        "tauSG": 663.9464351124293,
+        "sigma": 30.14053040015624,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 32.61639068865169,
+        "maxRate": 205.10464472436314,
+        "HL": [0.5269775206787338, 0.47022205981315024, 0.3911789118030814],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "example_gaswell",
+      "case": {
+        "rateMode": "gas",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 27,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 55,
+        "gg": 0.68,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 15,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 60,
+        "tOut": 35,
+        "pSep": 20,
+        "pWh": 70,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 6,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 250000,
+        "pSep": 20,
+        "total": 39240.38778041657,
+        "tFrac": 39240.38778041657,
+        "tStab": 29085.527044909402,
+        "tL": 3571.5477539179733,
+        "tG": 431.08113474648474,
+        "VL": 0.6144795237980902,
+        "Pin": 3738347.6979359053,
+        "tauSL": 11909.360490845525,
+        "tauSG": 42.45017020128328,
+        "sigma": 32.246655732543545,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 44.8355157726828,
+        "maxRate": 557159.1652737034,
+        "HL": [0.01571621602264488, 0.01341309776531411, 0.01218540703406579],
+        "reg": ["ANN", "ANN", "ANN"]
+      }
+    },
+    {
+      "name": "gas_glr_choke",
+      "case": {
+        "rateMode": "gas",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 27,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 55,
+        "gg": 0.68,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 15,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 60,
+        "tOut": 35,
+        "pSep": 20,
+        "pWh": 70,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 6,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "choke",
+        "bean": 20,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 49745.71298336595,
+        "pSep": 20,
+        "total": 189083.8350516444,
+        "tFrac": 189083.8350516444,
+        "tStab": 137963.4496793757,
+        "tL": 9868.927559361067,
+        "tG": 1560.9293318254297,
+        "VL": 0.33267111831021745,
+        "Pin": 2214463.5654172357,
+        "tauSL": 59860.3665239148,
+        "tauSG": 212.4172664853937,
+        "sigma": 85.63796591297847,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 20,
+        "maxRate": 557159.1652737034,
+        "HL": [0.0071449131660121755, 0.007408818014123064, 0.007291171368189109],
+        "reg": ["STR", "STR", "STR"]
+      }
+    },
+    {
+      "name": "gas_dry",
+      "case": {
+        "rateMode": "gas",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 27,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "dry",
+        "glrGas": 18000,
+        "api": 55,
+        "gg": 0.68,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 15,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 60,
+        "tOut": 35,
+        "pSep": 20,
+        "pWh": 70,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 6,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 250000,
+        "pSep": 20,
+        "total": 568.165876410296,
+        "tFrac": 568.165876410296,
+        "tStab": 869.6416475667796,
+        "tL": "Infinity",
+        "tG": 441.1931717652065,
+        "VL": 0,
+        "Pin": 3766335.1303591216,
+        "tauSL": 0,
+        "tauSG": 42.42002438136953,
+        "sigma": 0,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 44.244615141156224,
+        "maxRate": 554343.1548564155,
+        "HL": [0, 0, 0],
+        "reg": ["GAS", "GAS", "GAS"]
+      }
+    },
+    {
+      "name": "gas_dry_choke",
+      "case": {
+        "rateMode": "gas",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 27,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "dry",
+        "glrGas": 18000,
+        "api": 55,
+        "gg": 0.68,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 15,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 60,
+        "tOut": 35,
+        "pSep": 20,
+        "pWh": 70,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 6,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "choke",
+        "bean": 16,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 32693.32791195472,
+        "pSep": 20,
+        "total": 3316.1622019980277,
+        "tFrac": 3316.1622019980277,
+        "tStab": 5360.1759730571575,
+        "tL": "Infinity",
+        "tG": 2350.8095643477523,
+        "VL": 0,
+        "Pin": 2144032.2060291483,
+        "tauSL": 0,
+        "tauSG": 322.88853568299555,
+        "sigma": 0,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 16,
+        "maxRate": 554343.1548564155,
+        "HL": [0, 0, 0],
+        "reg": ["GAS", "GAS", "GAS"]
+      }
+    },
+    {
+      "name": "emulsion_auto",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "emulsion": "auto",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 21905.26645324939,
+        "tFrac": 21905.26645324939,
+        "tStab": 20079.827582145277,
+        "tL": 13991.198520427413,
+        "tG": 3386.0379850961117,
+        "VL": 10.662149508622694,
+        "Pin": 1236295.3263684986,
+        "tauSL": 2639.8408117301738,
+        "tauSG": 538.4697737069725,
+        "sigma": 98.95629904335688,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 40.773190092390145,
+        "maxRate": 48.20317647923046,
+        "HL": [0.4694157148554198, 0.41328647891599024, 0.3061512141886993],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "emulsion_user",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "emulsion": "user",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "rate",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 4.84,
+        "total": 21905.26645324939,
+        "tFrac": 21905.26645324939,
+        "tStab": 20079.827582145277,
+        "tL": 13991.198520427413,
+        "tG": 3386.0379850961117,
+        "VL": 10.662149508622694,
+        "Pin": 1236295.3263684986,
+        "tauSL": 2639.8408117301738,
+        "tauSG": 538.4697737069725,
+        "sigma": 98.95629904335688,
+        "feasible": true,
+        "unstable": false,
+        "slug": false,
+        "bean": 40.773190092390145,
+        "maxRate": 48.20317647923046,
+        "HL": [0.4694157148554198, 0.41328647891599024, 0.3061512141886993],
+        "reg": ["SLG", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "bc_c_base",
+      "case": {
+        "rateMode": "oil",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "wellhead",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 45,
+        "pSep": 8.320592642572313,
+        "total": 24031.145860918543,
+        "tFrac": 24031.145860918543,
+        "tStab": 22217.98508087176,
+        "tL": 16137.686748599552,
+        "tG": 3601.8723722125037,
+        "VL": 12.303037813852983,
+        "Pin": 1301325.0000088112,
+        "tauSL": 2635.084260610411,
+        "tauSG": 873.2997679294106,
+        "sigma": 87.72152023528072,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": null,
+        "maxRate": null,
+        "HL": [0.4829707627870278, 0.4461043242904812, 0.5865948521593187],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "bc_c_hilly",
+      "case": {
+        "rateMode": "oil",
+        "qo": 60,
+        "qL": 86,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 160,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 16,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 1200,
+            "z": -18
+          },
+          {
+            "s": 2200,
+            "z": -35
+          },
+          {
+            "s": 3000,
+            "z": -12
+          },
+          {
+            "s": 4200,
+            "z": -28
+          },
+          {
+            "s": 5100,
+            "z": -30
+          },
+          {
+            "s": 5505.81,
+            "z": 8
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "wellhead",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 60,
+        "pSep": 12.297122085894431,
+        "total": 15985.754690341468,
+        "tFrac": 15985.754690341468,
+        "tStab": 14618.187237063701,
+        "tL": 10079.752727715091,
+        "tG": 4687.685460321775,
+        "VL": 10.27156909232961,
+        "Pin": 1701325.0000000547,
+        "tauSL": 1971.779914163546,
+        "tauSG": 970.0244319050959,
+        "sigma": 44.38954998601246,
+        "feasible": false,
+        "unstable": false,
+        "slug": true,
+        "bean": null,
+        "maxRate": null,
+        "HL": [0.2989621890705564, 0.49413888409343554, 0.4596933690260201],
+        "reg": ["STR", "SLG", "SLG"]
+      }
+    },
+    {
+      "name": "bc_c_gas",
+      "case": {
+        "rateMode": "gas",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 27,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 55,
+        "gg": 0.68,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 15,
+        "idIn": 4.026,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 60,
+        "tOut": 35,
+        "pSep": 20,
+        "pWh": 70,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 6,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "wellhead",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 250000,
+        "pSep": 62.32477645361953,
+        "total": 38069.12766844775,
+        "tFrac": 38069.12766844775,
+        "tStab": 28773.86632482987,
+        "tL": 5450.159627385183,
+        "tG": 1040.5568337291957,
+        "VL": 1.0123977126016175,
+        "Pin": 7101325.000000005,
+        "tauSL": 10894.287232354842,
+        "tauSG": 140.71472135054566,
+        "sigma": 38.4500827640365,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": null,
+        "maxRate": null,
+        "HL": [0.02312154561349021, 0.02243781645154145, 0.021194534067341175],
+        "reg": ["ANN", "ANN", "ANN"]
+      }
+    },
+    {
+      "name": "bc_c_liquid",
+      "case": {
+        "rateMode": "liquid",
+        "qo": 45,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "wellhead",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": false,
+        "rate": 64,
+        "pSep": 8.463464069489119,
+        "total": 24346.116664866022,
+        "tFrac": 24346.116664866022,
+        "tStab": 22513.319118185096,
+        "tL": 16406.420103186185,
+        "tG": 3593.164709852813,
+        "VL": 12.4521431359107,
+        "Pin": 1301325.0000160686,
+        "tauSL": 2646.641175559512,
+        "tauSG": 891.5838969814536,
+        "sigma": 89.9929266883398,
+        "feasible": false,
+        "unstable": false,
+        "slug": false,
+        "bean": null,
+        "maxRate": null,
+        "HL": [0.48376443734318697, 0.4471745404087427, 0.5881696508390621],
+        "reg": ["SLG", "SLG", "STR"]
+      }
+    },
+    {
+      "name": "bc_c_no_flow",
+      "case": {
+        "rateMode": "oil",
+        "qo": 2000,
+        "qL": 64,
+        "bsw": 30,
+        "rgo": 80,
+        "rgl": 56,
+        "qg": 250000,
+        "dryGas": "wet",
+        "glrGas": 18000,
+        "api": 30,
+        "gg": 0.7,
+        "gw": 1.03,
+        "emulsion": "none",
+        "invWc": 60,
+        "pvt": "standing",
+        "holdup": "fp",
+        "payne": true,
+        "sigma": 25,
+        "idIn": 3.068,
+        "roughMm": 0.046,
+        "nSeg": 120,
+        "tIn": 50,
+        "tOut": 40,
+        "pSep": 4.84,
+        "pWh": 12,
+        "profile": [
+          {
+            "s": 0,
+            "z": 0
+          },
+          {
+            "s": 5505.81,
+            "z": 0
+          }
+        ],
+        "dispMult": 1,
+        "sepVL": 2,
+        "sepVG": 4,
+        "threshold": 95,
+        "sepN": 1,
+        "control": "wellhead",
+        "bean": 24,
+        "chokeModel": "sachdeva",
+        "chokeCd": 0.75,
+        "gilbertK": 1,
+        "kGas": 1.26,
+        "pLineMode": "calc",
+        "pLine": 10,
+        "purgeCrit": "frac",
+        "bswOld": 10,
+        "gorOld": 150,
+        "tolBsw": 2,
+        "tolGor": 5
+      },
+      "expect": {
+        "noFlow": true
+      }
+    }
+  ],
+  "pvt": {
+    "fluid": {
+      "api": 32,
+      "gg": 0.75,
+      "gw": 1.03,
+      "rsb": 450
+    },
+    "points": [
+      {
+        "corr": "standing",
+        "p": 200000,
+        "T": 290,
+        "expect": {
+          "Rs": 1.2974265122301956,
+          "Bo": 1.0005946674082522,
+          "Bg": 0.5057103590673795,
+          "Z": 0.9937406258448445,
+          "rhoO": 865.253702556916,
+          "rhoG": 1.813570983810166,
+          "rhoW": 1028.5190765735208,
+          "Bw": 1.000438420090351,
+          "muO": 85.86723870420019,
+          "muG": 0.010272153665522792,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "standing",
+        "p": 200000,
+        "T": 330,
+        "expect": {
+          "Rs": 1.081793262433065,
+          "Bo": 1.0343172433844048,
+          "Bg": 0.5766890579227637,
+          "Z": 0.9958569628581864,
+          "rhoO": 836.8519661898766,
+          "rhoG": 1.5903572658728213,
+          "rhoW": 1010.9397282826636,
+          "Bw": 1.0178351599139994,
+          "muO": 5.21534253476743,
+          "muG": 0.011722566742064093,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "standing",
+        "p": 200000,
+        "T": 370,
+        "expect": {
+          "Rs": 0.9019984188807285,
+          "Bo": 1.071925924852663,
+          "Bg": 0.6474346387965755,
+          "Z": 0.9971566731531751,
+          "rhoO": 807.3370136278847,
+          "rhoG": 1.4165779500484625,
+          "rhoW": 988.5000083226672,
+          "Bw": 1.0409408106591767,
+          "muO": 2.044584510806815,
+          "muG": 0.013134406139651507,
+          "muW": 0.2997392663462694
+        }
+      },
+      {
+        "corr": "standing",
+        "p": 1000000,
+        "T": 290,
+        "expect": {
+          "Rs": 5.128942187900762,
+          "Bo": 1.0077579112478807,
+          "Bg": 0.09857241067807675,
+          "Z": 0.9684932028969543,
+          "rhoO": 862.5913659542947,
+          "rhoG": 9.304242709575925,
+          "rhoW": 1028.5813462009194,
+          "Bw": 1.0003778542168942,
+          "muO": 64.6074714341272,
+          "muG": 0.010400434485418891,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "standing",
+        "p": 1000000,
+        "T": 330,
+        "expect": {
+          "Rs": 4.276508187536802,
+          "Bo": 1.0411245348014213,
+          "Bg": 0.1134251275498185,
+          "Z": 0.9793423464668267,
+          "rhoO": 834.1953543802288,
+          "rhoG": 8.085877029443882,
+          "rhoW": 1011.0176847912437,
+          "Bw": 1.017756677730581,
+          "muO": 4.528631862815023,
+          "muG": 0.01181728421844565,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "standing",
+        "p": 1000000,
+        "T": 370,
+        "expect": {
+          "Rs": 3.5657493510478933,
+          "Bo": 1.0780666367369263,
+          "Bg": 0.12802854319510018,
+          "Z": 0.9859259031797494,
+          "rhoO": 805.0051550920996,
+          "rhoG": 7.1635715796531825,
+          "rhoW": 988.5926144791167,
+          "Bw": 1.0408433007990434,
+          "muO": 1.8663017716164225,
+          "muG": 0.013207979269134694,
+          "muW": 0.2997392663462694
+        }
+      },
+      {
+        "corr": "standing",
+        "p": 4000000,
+        "T": 290,
+        "expect": {
+          "Rs": 23.615443742168708,
+          "Bo": 1.0457084242787533,
+          "Bg": 0.022174691216481645,
+          "Z": 0.8714827027874525,
+          "rhoO": 847.5046859756358,
+          "rhoG": 41.359837864851144,
+          "rhoW": 1028.8731993118047,
+          "Bw": 1.0000940841770007,
+          "muO": 25.732342264036717,
+          "muG": 0.01128073717508994,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "standing",
+        "p": 4000000,
+        "T": 330,
+        "expect": {
+          "Rs": 19.69053945547285,
+          "Bo": 1.0755360919633274,
+          "Bg": 0.026608865307901904,
+          "Z": 0.9189917313873752,
+          "rhoO": 820.6531506875014,
+          "rhoG": 34.46752136192972,
+          "rhoW": 1011.3704363421494,
+          "Bw": 1.0174016987499688,
+          "muO": 2.8038712548919658,
+          "muG": 0.01246076795717619,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "standing",
+        "p": 4000000,
+        "T": 370,
+        "expect": {
+          "Rs": 16.41795717584629,
+          "Bo": 1.108527686493136,
+          "Bg": 0.03072272076798876,
+          "Z": 0.9463616617166292,
+          "rhoO": 793.5208351423926,
+          "rhoG": 29.852226967229623,
+          "rhoW": 989.0019735168279,
+          "Bw": 1.0404124840530382,
+          "muO": 1.3506640163690944,
+          "muG": 0.013712464946820288,
+          "muW": 0.2997392663462694
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 200000,
+        "T": 290,
+        "expect": {
+          "Rs": 0.5609000689232204,
+          "Bo": 1.0025646554375807,
+          "Bg": 0.5057103590673795,
+          "Z": 0.9937406258448445,
+          "rhoO": 862.8795626123753,
+          "rhoG": 1.813570983810166,
+          "rhoW": 1028.5190765735208,
+          "Bw": 1.000438420090351,
+          "muO": 91.25471391132221,
+          "muG": 0.010272153665522792,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 200000,
+        "T": 330,
+        "expect": {
+          "Rs": 0.46962354995721994,
+          "Bo": 1.03612808844858,
+          "Bg": 0.5766890579227637,
+          "Z": 0.9958569628581864,
+          "rhoO": 834.8473745087887,
+          "rhoG": 1.5903572658728213,
+          "rhoW": 1010.9397282826636,
+          "Bw": 1.0178351599139994,
+          "muO": 5.372407449909156,
+          "muG": 0.011722566742064093,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 200000,
+        "T": 370,
+        "expect": {
+          "Rs": 0.4085864446898597,
+          "Bo": 1.069768017209397,
+          "Bg": 0.6474346387965755,
+          "Z": 0.9971566731531751,
+          "rhoO": 808.5424175533453,
+          "rhoG": 1.4165779500484625,
+          "rhoW": 988.5000083226672,
+          "Bw": 1.0409408106591767,
+          "muO": 2.082320561850271,
+          "muG": 0.013134406139651507,
+          "muW": 0.2997392663462694
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 1000000,
+        "T": 290,
+        "expect": {
+          "Rs": 3.789334016718548,
+          "Bo": 1.0110320772833934,
+          "Bg": 0.09857241067807675,
+          "Z": 0.9684932028969543,
+          "rhoO": 858.5823696224795,
+          "rhoG": 9.304242709575925,
+          "rhoW": 1028.5813462009194,
+          "Bw": 1.0003778542168942,
+          "muO": 70.96718826790699,
+          "muG": 0.010400434485418891,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 1000000,
+        "T": 330,
+        "expect": {
+          "Rs": 3.172687242348358,
+          "Bo": 1.0432799222466815,
+          "Bg": 0.1134251275498185,
+          "Z": 0.9793423464668267,
+          "rhoO": 831.5012935927953,
+          "rhoG": 8.085877029443882,
+          "rhoW": 1011.0176847912437,
+          "Bw": 1.017756677730581,
+          "muO": 4.7437025110703255,
+          "muG": 0.01181728421844565,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 1000000,
+        "T": 370,
+        "expect": {
+          "Rs": 2.760332186454615,
+          "Bo": 1.0760445579236462,
+          "Bg": 0.12802854319510018,
+          "Z": 0.9859259031797494,
+          "rhoO": 805.83123069961,
+          "rhoG": 7.1635715796531825,
+          "rhoW": 988.5926144791167,
+          "Bw": 1.0408433007990434,
+          "muO": 1.916133854115858,
+          "muG": 0.013207979269134694,
+          "muW": 0.2997392663462694
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 4000000,
+        "T": 290,
+        "expect": {
+          "Rs": 19.64301273590243,
+          "Bo": 1.052612542516385,
+          "Bg": 0.022174691216481645,
+          "Z": 0.8714827027874525,
+          "rhoO": 838.4837211091416,
+          "rhoG": 41.359837864851144,
+          "rhoW": 1028.8731993118047,
+          "Bw": 1.0000940841770007,
+          "muO": 30.067032039330567,
+          "muG": 0.01128073717508994,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 4000000,
+        "T": 330,
+        "expect": {
+          "Rs": 16.446461471467806,
+          "Bo": 1.0784000074401643,
+          "Bg": 0.026608865307901904,
+          "Z": 0.9189917313873752,
+          "rhoO": 815.7139830640344,
+          "rhoG": 34.46752136192972,
+          "rhoW": 1011.3704363421494,
+          "Bw": 1.0174016987499688,
+          "muO": 3.0424774980489624,
+          "muG": 0.01246076795717619,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "vb",
+        "p": 4000000,
+        "T": 370,
+        "expect": {
+          "Rs": 14.308910234522791,
+          "Bo": 1.1068663933895797,
+          "Bg": 0.03072272076798876,
+          "Z": 0.9463616617166292,
+          "rhoO": 792.9637950364663,
+          "rhoG": 29.852226967229623,
+          "rhoW": 989.0019735168279,
+          "Bw": 1.0404124840530382,
+          "muO": 1.410909814771268,
+          "muG": 0.013712464946820288,
+          "muW": 0.2997392663462694
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 200000,
+        "T": 290,
+        "expect": {
+          "Rs": 2.3124279437398823,
+          "Bo": 1.007501284810783,
+          "Bg": 0.5057103590673795,
+          "Z": 0.9937406258448445,
+          "rhoO": 860.246449422381,
+          "rhoG": 1.813570983810166,
+          "rhoW": 1028.5190765735208,
+          "Bw": 1.000438420090351,
+          "muO": 79.23899923695463,
+          "muG": 0.010272153665522792,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 200000,
+        "T": 330,
+        "expect": {
+          "Rs": 1.9668722829433374,
+          "Bo": 1.0247516322085035,
+          "Bg": 0.5766890579227637,
+          "Z": 0.9958569628581864,
+          "rhoO": 845.4559749434659,
+          "rhoG": 1.5903572658728213,
+          "rhoW": 1010.9397282826636,
+          "Bw": 1.0178351599139994,
+          "muO": 5.004317139815695,
+          "muG": 0.011722566742064093,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 200000,
+        "T": 370,
+        "expect": {
+          "Rs": 1.796750986428595,
+          "Bo": 1.0483319612249018,
+          "Bg": 0.6474346387965755,
+          "Z": 0.9971566731531751,
+          "rhoO": 826.2900999357126,
+          "rhoG": 1.4165779500484625,
+          "rhoW": 988.5000083226672,
+          "Bw": 1.0409408106591767,
+          "muO": 1.9802070443519384,
+          "muG": 0.013134406139651507,
+          "muW": 0.2997392663462694
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 1000000,
+        "T": 290,
+        "expect": {
+          "Rs": 7.256720220949455,
+          "Bo": 1.0131605216214332,
+          "Bg": 0.09857241067807675,
+          "Z": 0.9684932028969543,
+          "rhoO": 859.9183230982737,
+          "rhoG": 9.304242709575925,
+          "rhoW": 1028.5813462009194,
+          "Bw": 1.0003778542168942,
+          "muO": 56.2436016814829,
+          "muG": 0.010400434485418891,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 1000000,
+        "T": 330,
+        "expect": {
+          "Rs": 6.172318539178431,
+          "Bo": 1.0317071742015063,
+          "Bg": 0.1134251275498185,
+          "Z": 0.9793423464668267,
+          "rhoO": 843.4956046057782,
+          "rhoG": 8.085877029443882,
+          "rhoW": 1011.0176847912437,
+          "Bw": 1.017756677730581,
+          "muO": 4.203006833598781,
+          "muG": 0.01181728421844565,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 1000000,
+        "T": 370,
+        "expect": {
+          "Rs": 5.63845427076967,
+          "Bo": 1.0560309121560936,
+          "Bg": 0.12802854319510018,
+          "Z": 0.9859259031797494,
+          "rhoO": 823.6034471979747,
+          "rhoG": 7.1635715796531825,
+          "rhoW": 988.5926144791167,
+          "Bw": 1.0408433007990434,
+          "muO": 1.7513912388054318,
+          "muG": 0.013207979269134694,
+          "muW": 0.2997392663462694
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 4000000,
+        "T": 290,
+        "expect": {
+          "Rs": 22.88452858795207,
+          "Bo": 1.0375943852891407,
+          "Bg": 0.022174691216481645,
+          "Z": 0.8714827027874525,
+          "rhoO": 853.4859678632376,
+          "rhoG": 41.359837864851144,
+          "rhoW": 1028.8731993118047,
+          "Bw": 1.0000940841770007,
+          "muO": 26.447700474846048,
+          "muG": 0.01128073717508994,
+          "muW": 1.1713308403886629
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 4000000,
+        "T": 330,
+        "expect": {
+          "Rs": 19.4647989398845,
+          "Bo": 1.0569375986433054,
+          "Bg": 0.026608865307901904,
+          "Z": 0.9189917313873752,
+          "rhoO": 834.8979063016849,
+          "rhoG": 34.46752136192972,
+          "rhoW": 1011.3704363421494,
+          "Bw": 1.0174016987499688,
+          "muO": 2.8191733984320906,
+          "muG": 0.01246076795717619,
+          "muW": 0.5346741725955341
+        }
+      },
+      {
+        "corr": "glaso",
+        "p": 4000000,
+        "T": 370,
+        "expect": {
+          "Rs": 17.781224027182695,
+          "Bo": 1.0822995134906928,
+          "Bg": 0.03072272076798876,
+          "Z": 0.9463616617166292,
+          "rhoO": 813.9063776651035,
+          "rhoG": 29.852226967229623,
+          "rhoW": 989.0019735168279,
+          "Bw": 1.0404124840530382,
+          "muO": 1.3149752813378761,
+          "muG": 0.013712464946820288,
+          "muW": 0.2997392663462694
+        }
+      }
+    ]
+  },
+  "flowPattern": {
+    "fixed": {
+      "d": 0.078,
+      "rhoL": 850,
+      "rhoG": 20,
+      "muL": 2,
+      "muG": 0.012,
+      "sigma": 0.025,
+      "eD": 0.0006
+    },
+    "points": [
+      {
+        "vsl": 0.001,
+        "vsg": 0.05,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.004719624427616887,
+          "dPf": 3.8352157344286386,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.05,
+        "th": 0,
+        "expect": {
+          "HL": 0.32490667086922403,
+          "dPf": 0.031038646568181547,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.05,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.9052936668320583,
+          "dPf": 0.48598508503757387,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.05,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.9183079960520798,
+          "dPf": 0.4929252392043565,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.05,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.8636413263444466,
+          "dPf": 0.46377313238874823,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.004702642940143316,
+          "dPf": 4.48106868275671,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.5,
+        "th": 0,
+        "expect": {
+          "HL": 0.05192703097099664,
+          "dPf": 0.7767239080875593,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.4947590362770581,
+          "dPf": 19.313410030279577,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.5404158631548023,
+          "dPf": 21.026773753477414,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 0.5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.4466901261804984,
+          "dPf": 17.509502577329826,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.0018273153006944228,
+          "dPf": 67.66456488032337,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 5,
+        "th": 0,
+        "expect": {
+          "HL": 0.0019276913126551399,
+          "dPf": 66.68130677152776,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.0019503027287475145,
+          "dPf": 66.4753963918701,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.003224922680698646,
+          "dPf": 59.87096252102509,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.2014544382346224,
+          "dPf": 580.295975701117,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 20,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.004006403668254066,
+          "dPf": 655.3621553582458,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 20,
+        "th": 0,
+        "expect": {
+          "HL": 0.004015215669055544,
+          "dPf": 652.4887282751558,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 20,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.004016991786094341,
+          "dPf": 651.9118587140485,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 20,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.004058834019720197,
+          "dPf": 638.5401132725364,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.001,
+        "vsg": 20,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.004108820322792566,
+          "dPf": 623.0981593323617,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.05,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.013839156678893369,
+          "dPf": 10.998187175135236,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.05,
+        "th": 0,
+        "expect": {
+          "HL": 0.6070693387709967,
+          "dPf": 0.11811268601142096,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.05,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.906776171994932,
+          "dPf": 0.572677248102856,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.05,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.919434924210809,
+          "dPf": 0.5806190546212507,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.05,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.8674787501713386,
+          "dPf": 0.5480229602652847,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.013731362299050557,
+          "dPf": 11.772502640670593,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.5,
+        "th": 0,
+        "expect": {
+          "HL": 0.16769012108304296,
+          "dPf": 1.0518471754737937,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.4993133169700077,
+          "dPf": 20.109532526916652,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.5442908509922187,
+          "dPf": 21.851501861803204,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 0.5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.45314453861270687,
+          "dPf": 18.321402861210316,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.00822939111617475,
+          "dPf": 81.70238115485706,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 5,
+        "th": 0,
+        "expect": {
+          "HL": 0.008933811667863376,
+          "dPf": 77.36180111842722,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.009106037650663186,
+          "dPf": 76.4443149467925,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.1852877134366513,
+          "dPf": 540.2570854737164,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.20280878619810638,
+          "dPf": 585.8207409843797,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 20,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.010946423609795607,
+          "dPf": 877.9024626312332,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 20,
+        "th": 0,
+        "expect": {
+          "HL": 0.010989790854820651,
+          "dPf": 870.9874826132298,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 20,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.010998568601322842,
+          "dPf": 869.5978005883302,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 20,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.011209062169522747,
+          "dPf": 837.2443254993298,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.01,
+        "vsg": 20,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.011470499718628317,
+          "dPf": 799.5140340539602,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.05,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.07793564133834316,
+          "dPf": 61.77318270514835,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.05,
+        "th": 0,
+        "expect": {
+          "HL": 0.918072992323234,
+          "dPf": 4.317953213693934,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.05,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.9188392133305557,
+          "dPf": 4.3214848905728935,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.05,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.9287285028809041,
+          "dPf": 4.367066731431683,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.05,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.8963541135707598,
+          "dPf": 4.2178461752330145,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.0773081375624504,
+          "dPf": 63.165779366692284,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.5,
+        "th": 0,
+        "expect": {
+          "HL": 0.5501133683837001,
+          "dPf": 4.960098609995895,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.5405960537680098,
+          "dPf": 28.98537493221644,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.5796038197553146,
+          "dPf": 31.001944193310067,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 0.5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.5102001921166897,
+          "dPf": 27.41400024705071,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.05432232182247721,
+          "dPf": 159.60188630809645,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 5,
+        "th": 0,
+        "expect": {
+          "HL": 0.06351560975118936,
+          "dPf": 136.3070118541239,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.09015641772545184,
+          "dPf": 238.76249156458172,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.19927692443540268,
+          "dPf": 596.655188238925,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.21610223039729692,
+          "dPf": 641.9242066727734,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 20,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.03536538289658715,
+          "dPf": 1551.6818045661876,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 20,
+        "th": 0,
+        "expect": {
+          "HL": 0.03557584803787952,
+          "dPf": 1533.3767494917065,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 20,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.03561859574862274,
+          "dPf": 1529.698389331885,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 20,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.036659043483652114,
+          "dPf": 1444.0995690337475,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 0.1,
+        "vsg": 20,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.03799416012640018,
+          "dPf": 1344.3913176515239,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.05,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.40685916841700176,
+          "dPf": 317.8248222896566,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.05,
+        "th": 0,
+        "expect": {
+          "HL": 0.9581439745090079,
+          "dPf": 138.38555324020834,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.05,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.9582365653002077,
+          "dPf": 138.39864321628497,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.05,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.9603149499778345,
+          "dPf": 138.69247378429145,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.05,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.9645573890007676,
+          "dPf": 139.29224636585118,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.4018139059439288,
+          "dPf": 324.77302031352144,
+          "reg": "STR"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.5,
+        "th": 0,
+        "expect": {
+          "HL": 0.7460634228766643,
+          "dPf": 207.98312508459725,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.7467343223351806,
+          "dPf": 208.1650072636551,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.7606825054996506,
+          "dPf": 211.94638603053625,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 0.5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.7584134043865558,
+          "dPf": 211.33122862543675,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.30320675870804037,
+          "dPf": 1197.2054894237942,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 5,
+        "th": 0,
+        "expect": {
+          "HL": 0.30555555555555547,
+          "dPf": 1205.8347789556105,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.30602367233529193,
+          "dPf": 1207.5546016788198,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.3165628425924999,
+          "dPf": 1246.2746130607125,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.3280274617361888,
+          "dPf": 1288.394568766689,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 20,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.1553980526863161,
+          "dPf": 5469.4889152622945,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 20,
+        "th": 0,
+        "expect": {
+          "HL": 0.15624600114069515,
+          "dPf": 5410.284073848305,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 20,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.1564174562851562,
+          "dPf": 5398.429736627101,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 20,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.16050819555645585,
+          "dPf": 5126.765655515548,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 1,
+        "vsg": 20,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.16551741926406735,
+          "dPf": 4821.148166098044,
+          "reg": "ANN"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.05,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.9836065573770492,
+          "dPf": 1019.9038299527051,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.05,
+        "th": 0,
+        "expect": {
+          "HL": 0.9836065573770492,
+          "dPf": 1019.9038299527051,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.05,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.9836065573770492,
+          "dPf": 1019.9038299527051,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.05,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.9836065573770492,
+          "dPf": 1019.9038299527051,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.05,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.9836065573770492,
+          "dPf": 1019.9038299527051,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.8571428571428572,
+          "dPf": 1156.095360442958,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.5,
+        "th": 0,
+        "expect": {
+          "HL": 0.8571428571428572,
+          "dPf": 1156.095360442958,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.8571428571428572,
+          "dPf": 1156.095360442958,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.8571428571428572,
+          "dPf": 1156.095360442958,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 0.5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.8571428571428572,
+          "dPf": 1156.095360442958,
+          "reg": "DB"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 5,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.47809579179432005,
+          "dPf": 3206.045567341144,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 5,
+        "th": 0,
+        "expect": {
+          "HL": 0.47916666666666663,
+          "dPf": 3212.8980490813337,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 5,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.4793803655623603,
+          "dPf": 3214.2654989921675,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 5,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.48421572489178777,
+          "dPf": 3245.2067497764174,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 5,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.48952872978765505,
+          "dPf": 3279.2044277750865,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 20,
+        "th": -0.1,
+        "expect": {
+          "HL": 0.27495362353205666,
+          "dPf": 15081.805932397961,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 20,
+        "th": 0,
+        "expect": {
+          "HL": 0.2753623188405796,
+          "dPf": 15102.451333403982,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 20,
+        "th": 0.02,
+        "expect": {
+          "HL": 0.2754440800501201,
+          "dPf": 15106.581532381722,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 20,
+        "th": 0.5,
+        "expect": {
+          "HL": 0.27731243557497887,
+          "dPf": 15200.962228332617,
+          "reg": "SLG"
+        }
+      },
+      {
+        "vsl": 3,
+        "vsg": 20,
+        "th": 1.5707963267948966,
+        "expect": {
+          "HL": 0.27940670283369196,
+          "dPf": 15306.75493610487,
+          "reg": "SLG"
+        }
+      }
+    ]
+  }
+}
