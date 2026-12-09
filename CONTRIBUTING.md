@@ -60,6 +60,7 @@ npm run fix      # auto-fix lint issues and format code
 npm run check    # lint and formatting checks
 npm test         # engine tests: reference results and solver checks
 npm run test:ui  # page tests in a headless browser (once: npx playwright install chromium)
+npm run docs:pdf # remakes docs/technical-reference.pdf after the Markdown changes
 ```
 
 A change that moves the reference results on purpose regenerates them with

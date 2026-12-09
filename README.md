@@ -41,7 +41,8 @@ needed. It can be shared by e-mail or chat and opened on a phone.
 ## Model
 
 The full description of every equation and numerical method, numbered so the code can cite
-them, is in [docs/technical-reference.md](docs/technical-reference.md). The **Method** section at
+them, is in [docs/technical-reference.md](docs/technical-reference.md) (also as a PDF,
+[docs/technical-reference.pdf](docs/technical-reference.pdf)). The **Method** section at
 the bottom of the page shows a summary. In short:
 
 | Part             | Model                                                                                                                                       |
@@ -67,7 +68,8 @@ test/               automated tests: engine (npm test) and page in a browser (np
 server/worker.js    the server (Cloudflare Worker): serves the page and runs the engine at /api
 wrangler.toml       Cloudflare settings of the server
 README.md           this file
-docs/technical-reference.md   every equation and numerical method, numbered
+docs/technical-reference.md   every equation and numerical method, numbered (the source)
+docs/technical-reference.pdf  the same, as a PDF made by scripts/docs-pdf.js (npm run docs:pdf)
 references/README.md          index of the cited papers and books (PDFs kept locally)
 CLAUDE.md           instructions for Claude Code working in this repository
 eslint.config.js    lint rules for the JavaScript in the page
@@ -141,7 +143,8 @@ npm run check    # checks the code and the formatting
 npm run fix      # fixes what can be fixed automatically
 npm test         # engine tests
 npm run test:ui  # page tests, in a headless browser
-npm run ci       # check + engine tests (what to run before every commit)
+npm run docs:pdf # makes docs/technical-reference.pdf from the Markdown (after editing it)
+npm run ci       # check + engine tests + PDF in step with the Markdown (before every commit)
 ```
 
 `npm run ci` and `npm run test:ui` must finish without errors; GitHub runs both on every push and
