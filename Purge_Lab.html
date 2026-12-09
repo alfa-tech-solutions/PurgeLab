@@ -934,7 +934,7 @@
       }
       @media (max-width: 560px) {
         .schem canvas {
-          height: 240px;
+          height: 280px;
         }
       }
       .player {
@@ -1979,7 +1979,8 @@
                   liquid that already belongs to the new well; the strip below shows the flow
                   pattern. Point at the line to read local conditions. Above the line, the pressures
                   and temperatures at its two ends (Pwh, Twh, Plim, the line pressure just behind
-                  the choke, Psep, Tsep), each marked as an input, calculated or measured for the
+                  the choke, Psep, Tsep) and the choke data (bean, pressure drop, critical or
+                  subcritical flow, model), each marked as an input, calculated or measured for the
                   boundary condition of the case; before Play, a box explains how they were set.
                 </p>
               </div>
@@ -8615,7 +8616,7 @@
               ? "flat profile"
               : `elev. ${fx(ud("len", Math.min(...zs)), 0)} to ${uf("len", Math.max(...zs), 0)}`,
             W - padR,
-            narrow ? 62 : 50,
+            66,
           );
         drawBoundaryValues(ctx, W, narrow, { ink, muted });
         // dry gas: no liquid, so the line shows the gas front (sharp, at the gas transit time)
@@ -8831,18 +8832,35 @@
       }
 
       /**
-       * Pressures and temperatures at the two ends of the line, each with where it comes from in
-       * the boundary condition of the case: an input, calculated by the tool, or measured.
+       * Pressures and temperatures at the two ends of the line and the choke data, each with where
+       * it comes from in the boundary condition of the case: an input, calculated by the tool, or
+       * measured.
        *
-       * @returns {{wh: Array, sep: Array}} [name, value, source] at the wellhead and at the
-       *   separator.
+       * @returns {{wh: Array, choke: Array, sep: Array}} [name, value, source] at the wellhead, at
+       *   the choke and at the separator.
        */
       function boundaryValues() {
         const c = R.c,
           ch = R.ch,
           noChoke = c.control === "wellhead";
         const plimSrc = noChoke ? "= Pwh" : c.pLineMode === "meas" ? "measured" : "calculated";
+        const model = c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva";
+        let choke;
+        if (noChoke) choke = [["", "none", "case C"]];
+        else if (!ch.bean) choke = [["Bean", "none passes the rate", "calculated"]];
+        else
+          choke = [
+            [
+              "Bean",
+              dBean(ch.bean, c.control === "choke" ? 0 : 1),
+              c.control === "choke" ? "input" : "calculated",
+            ],
+            ["ΔP", dP(c.pWh - bar(ch.P2), 2), "calculated"],
+            ...(ch.op ? [["Flow", ch.op.critical ? "critical" : "subcritical", "calculated"]] : []),
+            ["Model", model, "input"],
+          ];
         return {
+          choke,
           wh: [
             ["Pwh", dP(c.pWh, 1), "input"],
             ["Twh", uf("temp", c.tIn, 0), "input"],
@@ -8905,10 +8923,15 @@
         if (narrow) {
           row("Wellhead", bv.wh.slice(0, 2), 8, 16, false);
           row("Line", bv.wh.slice(2), 8, 31, false);
-          row("Separator", bv.sep, 8, 46, false);
+          // the choke data take two rows on a narrow screen
+          row("Choke", bv.choke.slice(0, 2), 8, 46, false);
+          const more = bv.choke.length > 2;
+          if (more) row("     ", bv.choke.slice(2), 8, 61, false);
+          row("Separator", bv.sep, 8, more ? 76 : 61, false);
         } else {
           row("Wellhead", bv.wh, 8, 18, false);
-          row("Separator", bv.sep, W - 8, 34, true);
+          row("Choke", bv.choke, 8, 34, false);
+          row("Separator", bv.sep, W - 8, 50, true);
         }
       }
 
@@ -8929,6 +8952,9 @@
           ch = R.ch,
           tw = `Temperature: linear from Twh ${uf("temp", c.tIn, 0)} at the wellhead to Tsep ${uf("temp", c.tOut, 0)} at the separator.`;
         const plim = dP(bar(ch.P2), 2);
+        const chokeLine = ch.op
+          ? `Choke (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}): pressure drop ${dP(c.pWh - bar(ch.P2), 2)} from Pwh to Plim, ${ch.op.critical ? "critical" : "subcritical"} flow.`
+          : "";
         const lines =
           c.control === "wellhead"
             ? [
@@ -8942,6 +8968,7 @@
                   "Case B · choke + wellhead",
                   `Given: bean ${dBean(c.bean, 0)}, Pwh ${dP(c.pWh, 1)} and Psep ${dP(c.pSep, 2)}.`,
                   `The rate is solved so that the choke and the line agree: ${dRateOf(c, c[rateKeyOf(c)], 1)}, with Plim ${plim} (${c.pLineMode === "meas" ? "measured" : "calculated"}), the line pressure just behind the choke.`,
+                  chokeLine,
                   tw,
                 ]
               : [
@@ -8953,9 +8980,11 @@
                   ch.bean
                     ? `The choke takes Pwh down to Plim with a bean of about ${dBean(ch.bean, 1)}.`
                     : "No bean can pass this rate: the line needs more than the wellhead pressure.",
+                  chokeLine,
                   tw,
                 ];
         lines.push("Press Play to follow the new fluid along the line.");
+        const shown = lines.filter((l) => l);
         const maxW = col.narrow ? x1 - x0 : Math.min(x1 - x0 - 20, 560);
         const wrap = (t, font) => {
           ctx.font = font;
@@ -8974,14 +9003,15 @@
         const fTitle = `600 ${col.narrow ? 11 : 12}px "IBM Plex Sans", sans-serif`,
           fBody = `${col.narrow ? 10.5 : 11.5}px "IBM Plex Sans", sans-serif`;
         const rows = [];
-        lines.forEach((l, k) =>
+        shown.forEach((l, k) =>
           wrap(l, k ? fBody : fTitle).forEach((t) => rows.push([t, k ? fBody : fTitle])),
         );
         const lh = col.narrow ? 14 : 16,
           bh = rows.length * lh + 16,
           bw = maxW,
           bx = (x0 + x1) / 2 - bw / 2,
-          by = Math.max(4, Math.min((y0 + y1) / 2 - bh / 2, col.H - bh - 4));
+          // below the boundary values written at the top (Plim, choke and separator rows)
+          by = Math.max(col.narrow ? 84 : 58, Math.min((y0 + y1) / 2 - bh / 2, col.H - bh - 4));
         ctx.fillStyle = col.surf;
         ctx.globalAlpha = 0.94;
         roundRect(ctx, bx, by, bw, bh, 6);
