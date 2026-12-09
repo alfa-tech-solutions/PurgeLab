@@ -293,6 +293,12 @@
         border-color: var(--accent);
         font-weight: 600;
       }
+      .btn.case {
+        background: var(--info-bg);
+        color: var(--info);
+        border-color: var(--info);
+        font-weight: 600;
+      }
       .btn.ghost {
         background: transparent;
       }
@@ -312,6 +318,19 @@
       @media (max-width: 760px) {
         .hdr-right {
           align-items: flex-start;
+        }
+      }
+      @media (max-width: 1100px) {
+        .sb-item.hide-md {
+          display: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .sb-item.hide-xs {
+          display: none;
+        }
+        .status #sbPill {
+          display: none;
         }
       }
       @media (max-width: 640px) {
@@ -1170,6 +1189,29 @@
       .toast.on {
         opacity: 1;
       }
+      .namebox {
+        border: 1px solid var(--rule);
+        border-radius: var(--r);
+        background: var(--surface);
+        color: var(--ink);
+        padding: 18px;
+        width: min(420px, calc(100vw - 32px));
+      }
+      .namebox::backdrop {
+        background: rgba(0, 0, 0, 0.35);
+      }
+      .namebox h3 {
+        margin: 0 0 12px;
+      }
+      .namebox input {
+        width: 100%;
+        box-sizing: border-box;
+        margin: 6px 0 4px;
+      }
+      .namebox .rowbtns {
+        justify-content: flex-end;
+        margin-top: 14px;
+      }
       .foot {
         color: var(--muted);
         font-size: 12px;
@@ -1366,6 +1408,39 @@
         canvas.fm {
           height: 300px;
         }
+      }
+      .mapalong {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .mapalong .bar {
+        display: flex;
+        height: 12px;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .mapalong .ticks {
+        grid-column: 2;
+        position: relative;
+        height: 14px;
+        font-family: var(--f-mono);
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+      .mapalong .ticks span {
+        position: absolute;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      .mapalong .ticks span:first-child {
+        transform: none;
+      }
+      .mapalong .ticks span:last-child {
+        transform: translateX(-100%);
       }
       .maptip {
         position: absolute;
@@ -1672,18 +1747,30 @@
           <span class="l">Purge time</span><span class="v" id="sbTotal">–</span>
         </div>
         <span class="pill info" id="sbPill">Calculating</span>
-        <div class="sb-item">
+        <div class="sb-item hide-xs">
           <span class="l">Start test at</span><span class="v" id="sbStart">–</span>
         </div>
-        <div class="sb-item hide-sm">
+        <div class="sb-item hide-sm hide-md">
           <span class="l">Inlet / wellhead</span><span class="v" id="sbP">–</span>
         </div>
-        <div class="sb-item hide-sm">
+        <div class="sb-item hide-sm hide-md">
           <span class="l">Max rate</span><span class="v" id="sbMax">–</span>
         </div>
         <span class="sb-spacer"></span>
+        <button class="btn case" type="button" id="caseOpen" title="Open a case file (.json)">
+          <span class="hide-sm">Open case</span><span class="show-sm">Open</span>
+        </button>
+        <button
+          class="btn case"
+          type="button"
+          id="caseSave"
+          title="Save this case as a file (.json)"
+        >
+          <span class="hide-sm">Save case</span><span class="show-sm">Save</span>
+        </button>
+        <input type="file" id="caseFile" accept=".json,application/json" hidden />
         <button class="btn primary" type="button" id="sbSave">
-          <span class="hide-sm">Save as scenario</span><span class="show-sm">Save</span>
+          <span class="hide-sm">Save as scenario</span><span class="show-sm">Scenario</span>
         </button>
       </div>
     </div>
@@ -1963,10 +2050,7 @@
             <div class="chipdetail" id="chipDetail" aria-live="polite" hidden></div>
             <div class="sumact">
               <button class="btn primary" type="button" id="repOpen">Report</button
-              ><button class="btn" type="button" id="copySum">Copy summary</button
-              ><button class="btn" type="button" id="caseSave">Save case (.json)</button
-              ><button class="btn" type="button" id="caseOpen">Open case</button
-              ><input type="file" id="caseFile" accept=".json,application/json" hidden />
+              ><button class="btn" type="button" id="copySum">Copy summary</button>
             </div>
           </section>
 
@@ -2053,6 +2137,7 @@
               ></canvas>
               <div class="maptip" id="mapTip" hidden></div>
             </div>
+            <div class="mapalong" id="mapAlong" aria-label="Flow pattern along the line"></div>
             <p class="foot" id="mapNote"></p>
           </section>
 
@@ -2690,6 +2775,16 @@
       </div>
     </div>
     <div class="toast" id="toast" role="status"></div>
+    <dialog class="namebox" id="saveDlg" aria-labelledby="saveDlgH">
+      <h3 id="saveDlgH">Save case</h3>
+      <label for="caseName">Case name</label>
+      <input type="text" id="caseName" maxlength="120" spellcheck="false" />
+      <p class="hint">Saved as <span id="caseNameFile"></span></p>
+      <div class="rowbtns">
+        <button class="btn" type="button" id="saveDlgCancel">Cancel</button>
+        <button class="btn primary" type="button" id="saveDlgOk">Save</button>
+      </div>
+    </dialog>
 
     <div
       class="report"
@@ -9256,19 +9351,35 @@
           ctx.textAlign = "center";
           ctx.fillText(t, x, y + 4);
         });
-        // operating path along the line
-        const pts = R.st.out
-          .map((o) => [o.vsg, o.vsl])
-          .filter((p) => p[0] > MAPX[0] && p[0] < MAPX[1] && p[1] > MAPY[0] && p[1] < MAPY[1]);
-        ctx.strokeStyle = ink;
-        ctx.lineWidth = 2.5;
+        // operating path along the line: one piece per segment, coloured by the pattern the
+        // engine found in that segment (as in the strip of the animation), and clipped to the
+        // plot instead of dropping points, so no part of the line is lost
+        const out = R.st.out,
+          L = R.st.L;
+        const pts = out.map((o) => [o.vsg, o.vsl]);
+        const keyOf = (o) => (PAT[o.reg] ? PAT[o.reg].k : "db");
+        ctx.save();
         ctx.beginPath();
-        pts.forEach((p, i) => {
-          const x = lx(p[0]),
-            y = ly(p[1]);
-          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        });
+        ctx.rect(padL, padT, pw, ph);
+        ctx.clip();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        pts.forEach((p, i) =>
+          i ? ctx.lineTo(lx(p[0]), ly(p[1])) : ctx.moveTo(lx(p[0]), ly(p[1])),
+        );
         ctx.stroke();
+        ctx.lineWidth = 3;
+        for (let j = 0; j < pts.length - 1; j++) {
+          ctx.strokeStyle = patColor(keyOf(out[j]));
+          ctx.beginPath();
+          ctx.moveTo(lx(pts[j][0]), ly(pts[j][1]));
+          ctx.lineTo(lx(pts[j + 1][0]), ly(pts[j + 1][1]));
+          ctx.stroke();
+        }
+        ctx.restore();
+        const inPlot = (p) => p[0] > MAPX[0] && p[0] < MAPX[1] && p[1] > MAPY[0] && p[1] < MAPY[1];
         const mark = (p, lab, right) => {
           if (!p) return;
           const x = lx(p[0]),
@@ -9285,8 +9396,8 @@
           ctx.textAlign = right ? "left" : "right";
           ctx.fillText(lab, x + (right ? 10 : -10), y - 8);
         };
-        mark(pts[0], "Wellhead", false);
-        mark(pts[pts.length - 1], "Separator", true);
+        mark(inPlot(pts[0]) && pts[0], "Wellhead", false);
+        mark(inPlot(pts[pts.length - 1]) && pts[pts.length - 1], "Separator", true);
         if (hoverJ !== null && R.st.out[hoverJ]) {
           const o = R.st.out[hoverJ];
           const x = lx(o.vsg),
@@ -9297,8 +9408,45 @@
           ctx.fill();
         }
         mapGeo = { padL, padT, pw, ph, lx, ly };
+        renderMapAlong(out, keyOf, L);
+        // share of the line length in each pattern, the same numbers as the strip
+        const len = {};
+        out.forEach((o) => (len[keyOf(o)] = (len[keyOf(o)] || 0) + o.seg.ds));
+        const share = Object.entries(len)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => `${PATN[k] || k} ${fx((100 * v) / L, 0)} %`)
+          .join(", ");
         $("mapNote").textContent =
-          `Map drawn for the fluid at mid-line (${dP(bar(ms.P), 1)}, ${uf("temp", ms.T - 273.15, 0)}), ${fx(R.c.idIn, 3)} in pipe, ${fx((th * 180) / Math.PI, 1)}° inclination. The dark line is the path of the flow from wellhead to separator: gas expands as pressure falls, so v_SG grows along the line.`;
+          `Background regions drawn for the fluid at mid-line (${dP(bar(ms.P), 1)}, ${uf("temp", ms.T - 273.15, 0)}), ${fx(R.c.idIn, 3)} in pipe, ${fx((th * 180) / Math.PI, 1)}° inclination. The line is the path of the flow from wellhead to separator (gas expands as pressure falls, so v_SG grows along it), coloured by the pattern computed in each segment with its own pressure, temperature and slope, as in the strip of the animation: ${share} of the length. The bar below the map shows the same patterns to scale along the length, as in the animation: the axes of the map are logarithmic, so equal lengths of pipe do not look equal on the path. Where local conditions differ from the mid-line ones, the path colour can differ from the region behind it.`;
+      }
+
+      /**
+       * Draws, under the map, the flow pattern along the line to scale with the length, from
+       * wellhead to separator, with the same distance marks as the animation axis.
+       *
+       * @param {object[]} out - Flowing state of each segment, wellhead first.
+       * @param {(o: object) => string} keyOf - Pattern key of a segment.
+       * @param {number} L - Line length, m.
+       */
+      function renderMapAlong(out, keyOf, L) {
+        const runs = [];
+        out.forEach((o) => {
+          const k = keyOf(o),
+            r = runs[runs.length - 1];
+          if (r && r.k === k) r.ds += o.seg.ds;
+          else runs.push({ k, ds: o.seg.ds });
+        });
+        const bar = runs
+          .map(
+            (r) =>
+              `<span style="flex:${r.ds} 0 0;background:${patColor(r.k)}" title="${esc(PATN[r.k] || r.k)}, ${esc(uf("len", r.ds, 0))}"></span>`,
+          )
+          .join("");
+        const ticks = [0, 0.25, 0.5, 0.75, 1]
+          .map((f) => `<span style="left:${100 * f}%">${esc(uf("len", f * L, 0))}</span>`)
+          .join("");
+        $("mapAlong").innerHTML =
+          `<b>Wellhead</b><div class="bar">${bar}</div><b>Separator</b><div class="ticks">${ticks}</div>`;
       }
 
       /**
@@ -9990,6 +10138,56 @@
       const CASE_FORMAT = "purge-lab-case";
 
       /**
+       * File name of a case: the name typed, without characters that file systems reject, and
+       * with the .json extension.
+       *
+       * @param {string} name - Case name.
+       * @returns {string} File name, or empty when the name has no usable character.
+       */
+      function caseFileName(name) {
+        const base = name
+          .replace(/\.json$/i, "")
+          .replace(/[\\/:*?"<>|]+/g, "-")
+          .replace(/\s+/g, " ")
+          .trim()
+          .replace(/^\.+/, "");
+        return base ? `${base}.json` : "";
+      }
+
+      /**
+       * Shows the file name the case will be saved as, and enables Save when there is one.
+       */
+      function showCaseFileName() {
+        const f = caseFileName($("caseName").value);
+        $("caseNameFile").textContent = f || "(type a name)";
+        $("saveDlgOk").disabled = !f;
+      }
+
+      /**
+       * Asks for the name of the case, then saves it as a file. The name is kept in the case
+       * (state.caseName), so the box starts with the name of the case opened or last saved, or
+       * else a name with the date and time.
+       */
+      function askCaseName() {
+        const box = $("caseName");
+        box.value = state.caseName || `purge-case_${stamp()}`;
+        showCaseFileName();
+        $("saveDlg").showModal();
+        box.select();
+      }
+
+      /**
+       * Saves the case under the name typed in the save box.
+       */
+      function saveNamedCase() {
+        const f = caseFileName($("caseName").value);
+        if (!f) return;
+        state.caseName = f.replace(/\.json$/, "");
+        $("saveDlg").close();
+        saveFile(f, caseJSON());
+      }
+
+      /**
        * The current case and scenarios as a case file.
        *
        * @returns {string} JSON text.
@@ -10045,7 +10243,9 @@
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         try {
-          loadCaseObject(JSON.parse(await f.text()));
+          const o = JSON.parse(await f.text());
+          loadCaseObject(o);
+          if (!state.caseName) state.caseName = f.name.replace(/\.json$/i, "");
           toast(`Opened ${f.name}`);
         } catch (err) {
           toast("That file is not a case saved by this tool.");
@@ -10443,7 +10643,16 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
           setRail(document.querySelector(".rail").classList.contains("collapsed")),
         );
         $("copySum").addEventListener("click", copySummary);
-        $("caseSave").onclick = () => saveFile(`purge-case_${stamp()}.json`, caseJSON());
+        $("caseSave").onclick = askCaseName;
+        $("saveDlgOk").onclick = saveNamedCase;
+        $("saveDlgCancel").onclick = () => $("saveDlg").close();
+        $("caseName").oninput = showCaseFileName;
+        $("caseName").onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveNamedCase();
+          }
+        };
         $("caseOpen").onclick = () => $("caseFile").click();
         $("caseFile").onchange = openCaseFile;
         $("repOpen").onclick = openReport;
