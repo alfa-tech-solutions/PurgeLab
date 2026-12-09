@@ -1,4 +1,4 @@
-// ESLint configuration for Purge_Lab.html and the build and server scripts. Rules follow the Google JavaScript style guide and the
+// ESLint configuration for Purge_Lab.html, the build and server scripts and the tests. Rules follow the Google JavaScript style guide and the
 // SmartFlow conventions: line length 100 (as in its ruff.toml), every function documented with
 // JSDoc, everything in English. Formatting is left to Prettier. The two third-party libraries in
 // the page are <script> blocks without a type attribute and are not checked; our code is in
@@ -54,8 +54,8 @@ export default [
     rules: RULES,
   },
   {
-    // build script (Node) and Cloudflare Worker (server): ES modules
-    files: ["scripts/**/*.js", "server/**/*.js"],
+    // build scripts and tests (Node) and Cloudflare Worker (server): ES modules
+    files: ["scripts/**/*.js", "server/**/*.js", "test/**/*.js"],
     plugins: { jsdoc },
     languageOptions: {
       ecmaVersion: 2022,
