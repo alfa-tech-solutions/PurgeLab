@@ -64,6 +64,7 @@ Purge_Lab.html      the application, complete and offline (the only file users n
 scripts/build.js    builds the hosted version into dist/ (engine for the server, page without it)
 server/worker.js    the server (Cloudflare Worker): serves the page and runs the engine at /api
 wrangler.toml       Cloudflare settings of the server
+case_study/         case files (.json) of the examples, opened with Open case; new studies go here
 README.md           this file
 docs/technical-reference.md   every equation and numerical method, numbered
 references/README.md          index of the cited papers and books (PDFs kept locally)
