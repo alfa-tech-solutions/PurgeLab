@@ -29,6 +29,13 @@ needed. It can be shared by e-mail or chat and opened on a phone.
   each with a short explanation.
 - **Studies**: sensitivity sweep of any input, comparison of models and correlations, and saved
   scenarios.
+- **Heat transfer** (advanced option): temperature calculated along the line from the wellhead
+  temperature, with the ambient temperature, the outer heat transfer coefficient and the pipe
+  wall (steady wall model of ALFAsim). The wall is part of the pipe: layers from the inside out
+  (carbon steel, polypropylene) from a library of materials with
+  conductivity, heat capacity and density, to which new materials can be added.
+- **Pipe sections**: the line can change diameter, material and roughness along its length;
+  choosing a material sets its typical roughness (Moody, 1944).
 - **Elevation profile**: drag points on the chart, type them, or paste one or two columns from
   Excel.
 - **Outputs**: animated schematic of the line and separator, charts of new-fluid fraction, meter

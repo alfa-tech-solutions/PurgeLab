@@ -129,6 +129,21 @@ D = 0.0254\,D_{\mathrm{in}}, \qquad A = \frac{\pi D^2}{4}, \qquad
 \qquad\text{(2.2)}
 ```
 
+**Pipe sections.** The line can be made of several sections with different diameters, materials
+and roughness. The first section starts at the wellhead and has the diameter and roughness of
+the Flow tab; each further section starts at a given distance and runs to the start of the next
+one, or to the separator. Eq. (2.2) gives $`D`$, $`A`$ and $`\varepsilon/D`$ of each section,
+and every segment of Section 6.1 takes those of the section it belongs to. Choosing a material
+sets a typical absolute roughness, which can then be changed; only the roughness enters the
+calculation:
+
+| Material                    | $`\varepsilon`$, mm | $`\varepsilon`$, ft (`MO44`) |
+| --------------------------- | ------------------- | ---------------------------- |
+| Carbon steel, commercial    | 0.046               | 0.00015                      |
+| Galvanized iron             | 0.15                | 0.0005                       |
+| Cast iron                   | 0.26                | 0.00085                      |
+| Drawn tubing (and plastics) | 0.0015              | 0.000005                     |
+
 ### 2.2 Surface rates
 
 The well stream is described at standard conditions (15.56 °C and 101.325 kPa) by one rate plus
@@ -1029,6 +1044,13 @@ into $`N`$ equal segments (`nSeg`):
 \qquad\text{(6.1)}
 ```
 
+When the line has several pipe sections (Section 2.1), the start of each section that does not
+fall on a point $`s_j`$ is added to the grid, so that no segment spans two sections: a segment
+cut there becomes two shorter ones, and the line has $`N`$ plus that number of segments. Each
+segment then has its own length $`\Delta s_j = s_{j+1} - s_j`$ and the diameter, area and
+relative roughness of its section, which Sections 6.3 to 6.6 use in place of a single
+$`D`$, $`A`$ and $`\varepsilon/D`$. With one section the grid is exactly Eq. (6.1).
+
 The elevation at any distance is interpolated linearly between the profile points:
 
 ```math
@@ -1048,8 +1070,9 @@ segments, not the profile points, set the resolution of the terrain.
 
 ### 6.2 Temperature
 
-There is no heat-transfer model. The temperature varies linearly from the wellhead temperature
-to the separator temperature and is evaluated at the segment mid-point $`s_{m,j}`$:
+By default there is no heat-transfer model: the temperature varies linearly from the wellhead
+temperature to the separator temperature and is evaluated at the segment mid-point
+$`s_{m,j}`$ (with the advanced heat-transfer option, Section 6.8 replaces Eq. 6.4):
 
 ```math
 T_j = T_{wh} + \left(T_{sep} - T_{wh}\right)\frac{s_{m,j}}{L}, \qquad s_{m,j} = \tfrac{1}{2}(s_j + s_{j+1})
@@ -1140,9 +1163,12 @@ The march also integrates the quantities that set the purge.
 **Inventories:**
 
 ```math
-V_L = \sum_j A\,\Delta s\,H_{L,j}, \qquad V_G = \sum_j A\,\Delta s\,(1 - H_{L,j})
+V_L = \sum_j A_j\,\Delta s_j\,H_{L,j}, \qquad V_G = \sum_j A_j\,\Delta s_j\,(1 - H_{L,j})
 \qquad\text{(6.12)}
 ```
+
+with $`A_j`$ the cross-section of the section of segment $`j`$; the pipe volume is
+$`\sum_j A_j\,\Delta s_j`$.
 
 **Mean transit times.** The new liquid crosses each segment at the in-situ liquid velocity of
 Eq. (5.4):
@@ -1207,6 +1233,94 @@ P_{in}(p_{sep}) = p_{wh}
 
 The rest of the calculation (transport, checks) then uses this separator pressure. Section 10.6
 gives the solver.
+
+### 6.8 Heat transfer along the line (advanced option)
+
+With this option the temperature is calculated from the wellhead temperature with the heat
+exchanged through the pipe wall, and the separator temperature becomes a result. The wall model
+is the steady wall model of ALFAsim (`ES25`, Eqs. 8 to 12): the heat flux through the wall is
+the overall coefficient, referred to the inner wall, times the difference between the fluid and
+the surroundings.
+
+**Energy balance.** The steady mixture energy equation (`ES25`, Eq. 7), with the enthalpy
+$`dh = c_p\,dT`$ and without the kinetic-energy and Joule-Thomson terms, is, along the line:
+
+```math
+\dot m\,\bar c_p\,\frac{dT}{ds} = -U\,\pi D\,\left(T - T_{amb}\right) - \dot m\,g\sin\theta
+\qquad\text{(6.18)}
+```
+
+with $`\dot m`$ the mass flow of the mixture, $`\bar c_p`$ its heat capacity, $`D`$ the internal
+diameter of the section, $`T_{amb}`$ the ambient temperature and $`\theta`$ the inclination.
+
+**Overall coefficient.** The resistances of the inner film, of the $`n`$ wall layers (radii
+$`r_w = r_0 < r_1 < \dots < r_n`$, conductivities $`k_i`$) and of the outer film add, all
+referred to the inner wall:
+
+```math
+\frac{1}{U} = \frac{1}{h_i} + \sum_{i=1}^{n}\frac{r_w\,\ln\left(r_i/r_{i-1}\right)}{k_i}
++ \frac{r_w}{r_n}\,\frac{1}{h_{env}}
+\qquad\text{(6.19)}
+```
+
+The outer coefficient $`h_{env}`$ is an input; $`h_{env} = 0`$ makes the line adiabatic. Only
+the conductivity and the thickness of each layer enter the steady calculation; the heat capacity
+and density of the materials matter only for transient conduction (`ES25`, Eq. 14) and are shown
+for reference. The wall is defined in the Flow tab with the pipe (2.1 Profile): layers from the
+inner surface outwards, each a material and a thickness, from a library of flowline materials
+(carbon steel, polypropylene) to which the user can add materials
+with their conductivity, heat capacity and density.
+
+**Heat capacity of the flow.** From the surface rates (Section 2.2), with the dissolved gas
+counted with the gas:
+
+```math
+\dot m\,\bar c_p = Q_o\,\rho_{o,sc}\,c_{p,o} + Q_w\,\gamma_w\rho_{w,sc}\,c_{p,w}
++ Q_g\,\gamma_g\rho_{air,sc}\,c_{p,g}, \qquad
+c_{p,g} = \frac{\kappa}{\kappa - 1}\,\frac{R}{M_{air}\gamma_g}
+\qquad\text{(6.20)}
+```
+
+with $`\rho_{o,sc} = 141.5/(131.5 + \mathrm{API})\,\rho_{w,sc}`$, $`c_{p,o}`$ and $`c_{p,w}`$ of
+Appendix A, and $`\kappa`$ the gas heat capacity ratio of the choke model.
+
+**Inner film coefficient.** ALFAsim does not give the correlation it uses (`ES25` cites Hasan &
+Kabir, 1994, and Bejan, 2004). The code uses Dittus-Boelter (`IN07`, Eq. 8.60) on the no-slip
+mixture of the segment:
+
+```math
+\mathrm{Nu} = 0.023\,\mathrm{Re}^{0.8}\mathrm{Pr}^{n}, \qquad
+\mathrm{Re} = \frac{\rho_{ns} v_m D}{\mu_{ns}}, \quad \mathrm{Pr} = \frac{\bar c_p\,\mu_{ns}}{k_{ns}},
+\qquad h_i = \frac{\mathrm{Nu}\,k_{ns}}{D}
+\qquad\text{(6.21)}
+```
+
+with $`n = 0.3`$ when the fluid is cooled and 0.4 when it is heated. Below Re = 2300 the
+laminar value Nu = 3.66 (`IN07`, Eq. 8.55) is used, with a linear blend to Dittus-Boelter at
+Re = 10 000. The no-slip properties weight the liquid and gas by $`\lambda_L`$:
+$`\mu_{ns} = \lambda_L\mu_L + (1 - \lambda_L)\mu_G`$ and
+$`k_{ns} = \lambda_L k_L + (1 - \lambda_L) k_G`$, with $`k_L`$ weighted by the oil and water
+flow fractions, $`k_o = 0.1385 + 5\times10^{-5}\,T[°\mathrm{C}]`$ W/(m·K) (`ES25`, Eq. 132),
+$`k_w = 0.613`$ W/(m·K) (`IN07`, Table A.6, 300 K) and $`k_G = 0.03`$ W/(m·K).
+
+**Solution over a segment.** With $`U`$, $`\dot m\bar c_p`$ and the inclination constant in
+segment $`j`$, Eq. (6.18) has the exact solution
+
+```math
+T(s_j + x) = T_{amb}^{*} + \left(T(s_j) - T_{amb}^{*}\right)e^{-\beta x}, \qquad
+\beta = \frac{U\,\pi D}{\dot m\,\bar c_p}, \qquad
+T_{amb}^{*} = T_{amb} - \frac{g\sin\theta}{\bar c_p\,\beta}
+\qquad\text{(6.22)}
+```
+
+(with $`\beta = 0`$, $`T`$ falls only by $`g\sin\theta\,x/\bar c_p`$). It is marched from the
+wellhead temperature to the separator; the temperature at the mid-point of each segment replaces
+Eq. (6.4) and the temperature at the end is the separator temperature.
+
+**Coupling with the pressure march.** The film coefficient and the PVT depend on the pressure,
+which is marched from the separator, while the temperature is marched from the wellhead. The
+line is therefore marched once with the linear profile, the temperature is calculated with that
+flow, and the line is marched again with this temperature. Each run costs one more march.
 
 ## 7. Wellhead choke
 
@@ -1950,7 +2064,15 @@ rate the separator liquid washout (Eq. 8.3) is slow and usually sets the purge t
 **Fluid.** Black-oil correlations; no gas dissolved in the water; constant surface tension
 (input); oil and water without slip; undersaturated oil at its bubble-point properties.
 
-**Thermal.** Linear temperature between wellhead and separator; no heat-transfer calculation.
+**Thermal.** By default, linear temperature between wellhead and separator. With the
+heat-transfer option (Section 6.8): steady wall conduction with constant ambient temperature and
+outer coefficient along the line, constant heat capacities, no Joule-Thomson effect in the line
+or the choke, and one update of the temperature (march, temperature, march again).
+
+**Pipe sections.** A change of diameter only changes the pipe of the segments on each side
+(Section 6.1): the local loss of an expansion or a contraction and the change of kinetic energy
+across it are not modelled. They are small next to the friction of a flowline but can matter
+for a large change of diameter at high velocity.
 
 **Hydraulics.** The closures and their simplifications are those of Section 5: no droplet
 entrainment in annular flow, slug friction on the unit average with the slip density, the
@@ -1965,46 +2087,49 @@ critical flow of Gilbert's field data or the mechanistic assumptions of Sachdeva
 The key in the first column names the file in the project's `references/` folder (Appendix C) and
 is the identifier the code comments use.
 
-| Key     | Reference                                                                                                                                                                                                | Used in                                            |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `AB17`  | Al-Safran, E.M., Brill, J.P. (2017). Applied Multiphase Flow in Pipes and Flow Assurance: Oil and Gas Production. SPE.                                                                                   | Eqs. 3.24, 3.27, 5.37 to 5.42, 7.11                |
-| `AH87`  | Andritsos, N., Hanratty, T.J. (1987). Influence of interfacial waves in stratified gas-liquid flows. AIChE J. 33(3), 444–454.                                                                            | Eqs. 5.11, 5.12                                    |
-| `AS64`  | Abramowitz, M., Stegun, I.A. (1964). Handbook of Mathematical Functions. National Bureau of Standards, formula 7.1.26.                                                                                   | Eq. 10.5                                           |
-| `BA86`  | Barnea, D. (1986). Transition from annular flow and from dispersed bubble flow, unified models for the whole range of pipe inclinations. Int. J. Multiphase Flow 12(5), 733–744.                         | Eqs. 5.21 to 5.24, 5.28                            |
-| `BA87`  | Barnea, D. (1987). A unified model for predicting flow-pattern transitions for the whole range of pipe inclinations. Int. J. Multiphase Flow 13(1), 1–12.                                                | Eqs. 5.16 to 5.19, 5.28                            |
-| `BB73`  | Beggs, H.D., Brill, J.P. (1973). A study of two-phase flow in inclined pipes. JPT 25(5), 607–617.                                                                                                        | Eqs. 5.36, 5.38 to 5.40, 5.43 to 5.45, 6.8 to 6.10 |
-| `BE84`  | Bendiksen, K.H. (1984). An experimental investigation of the motion of long bubbles in inclined tubes. Int. J. Multiphase Flow 10(4), 467–483.                                                           | Eqs. 5.5, 5.29                                     |
-| `BE91`  | Bendiksen, K.H., Malnes, D., Moe, R., Nuland, S. (1991). The dynamic two-fluid model OLGA: theory and application. SPE Production Engineering 6(2), 171–180.                                             | Section 11                                         |
-| `BR52`  | Brinkman, H.C. (1952). The viscosity of concentrated suspensions and solutions. J. Chem. Phys. 20(4), 571.                                                                                               | Eq. 3.32                                           |
-| `BR75`  | Beggs, H.D., Robinson, J.R. (1975). Estimating the viscosity of crude oil systems. JPT 27(9), 1140–1141.                                                                                                 | Eqs. 3.25, 3.26                                    |
-| `BU02`  | Brauner, N., Ullmann, A. (2002). Modeling of phase inversion phenomenon in two-phase pipe flows. Int. J. Multiphase Flow 28(7), 1177–1204.                                                               | Eq. 3.33                                           |
-| `DAK75` | Dranchuk, P.M., Abou-Kassem, J.H. (1975). Calculation of Z factors for natural gases using equations of state. J. Can. Pet. Technol. 14(3), 34–36.                                                       | Eqs. 3.14 to 3.17                                  |
-| `DJ71`  | Dowell, M., Jarratt, P. (1971). A modified regula falsi method for computing the root of an equation. BIT 11, 168–174.                                                                                   | Eq. 10.3                                           |
-| `EB18`  | El-Banbi, A., Alzahabi, A., El-Maraghi, A. (2018). PVT Property Correlations: Selection and Estimation. Gulf Professional Publishing.                                                                    | Eqs. 3.3, 3.8                                      |
-| `GI54`  | Gilbert, W.E. (1954). Flowing and gas-lift well performance. API Drilling and Production Practice, 126–157.                                                                                              | Eq. 7.11 (via `AB17`)                              |
-| `GL80`  | Glasø, Ø. (1980). Generalized pressure-volume-temperature correlations. JPT 32(5), 785–795.                                                                                                              | Eqs. 3.5, 3.6, 3.10, 3.11                          |
-| `GNA78` | Gregory, G.A., Nicholson, M.K., Aziz, K. (1978). Correlation of the liquid volume fraction in the slug for horizontal gas-liquid slug flow. Int. J. Multiphase Flow 4(1), 33–39.                         | Eq. 5.30                                           |
-| `HA83`  | Haaland, S.E. (1983). Simple and explicit formulas for the friction factor in turbulent pipe flow. J. Fluids Eng. 105(1), 89–90.                                                                         | Eq. 4.2                                            |
-| `LE99`  | Levenspiel, O. (1999). Chemical Reaction Engineering, 3rd ed. Wiley, ch. 14.                                                                                                                             | Eqs. 8.4, 8.5                                      |
-| `LGE66` | Lee, A.L., Gonzalez, M.H., Eakin, B.E. (1966). The viscosity of natural gases. JPT 18(8), 997–1000.                                                                                                      | Eqs. 3.28 to 3.30                                  |
-| `LM49`  | Lockhart, R.W., Martinelli, R.C. (1949). Proposed correlation of data for isothermal two-phase, two-component flow in pipes. Chem. Eng. Prog. 45(1), 39–48.                                              | Eq. 5.27 (via `SH06`)                              |
-| `MC90`  | McCain, W.D. (1990). The Properties of Petroleum Fluids, 2nd ed. PennWell.                                                                                                                               | Eq. 3.23                                           |
-| `MC91`  | McCain, W.D. (1991). Reservoir-fluid property correlations: state of the art. SPE Reservoir Engineering 6(2), 266–272.                                                                                   | Eqs. 3.21 to 3.23                                  |
-| `PA79`  | Payne, G.A., Palmer, C.M., Brill, J.P., Beggs, H.D. (1979). Evaluation of inclined-pipe, two-phase liquid holdup and pressure-loss correlations using experimental data. JPT 31(9), 1198–1208.           | Eqs. 5.42, 5.43                                    |
-| `SA86`  | Sachdeva, R., Schmidt, Z., Brill, J.P., Blais, R.M. (1986). Two-phase flow through chokes. SPE 15657.                                                                                                    | Eqs. 7.5 to 7.10                                   |
-| `SH06`  | Shoham, O. (2006). Mechanistic Modeling of Gas-Liquid Two-Phase Flow in Pipes. SPE.                                                                                                                      | Eqs. 5.27, 5.37, 5.40, 5.41                        |
-| `ST47`  | Standing, M.B. (1947). A pressure-volume-temperature correlation for mixtures of California oils and gases. API Drilling and Production Practice, 275–286.                                               | Eqs. 3.3, 3.8 (origin)                             |
-| `ST81`  | Standing, M.B. (1981). Volumetric and Phase Behavior of Oil Field Hydrocarbon Systems, 9th printing. SPE.                                                                                                | Eqs. 3.3, 3.8 (via `EB18`)                         |
-| `SU85`  | Sutton, R.P. (1985). Compressibility factors for high-molecular-weight reservoir gases. SPE 14265.                                                                                                       | Eqs. 3.12, 3.13                                    |
-| `TA54`  | Taylor, G.I. (1954). The dispersion of matter in turbulent flow through a pipe. Proc. R. Soc. Lond. A 223, 446–468.                                                                                      | Eq. 6.14                                           |
-| `TB90`  | Taitel, Y., Barnea, D. (1990). Two-phase slug flow. Advances in Heat Transfer 20, 83–132.                                                                                                                | Eq. 5.32                                           |
-| `TD76`  | Taitel, Y., Dukler, A.E. (1976). A model for predicting flow regime transitions in horizontal and near horizontal gas-liquid flow. AIChE J. 22(1), 47–55.                                                | Eqs. 5.6 to 5.10, 5.13, 5.14, 5.26                 |
-| `TSB89` | Taitel, Y., Shoham, O., Brill, J.P. (1989). Simplified transient solution and simulation of two-phase flow in pipelines. Chem. Eng. Sci. 44(6), 1353–1359.                                               | Section 11                                         |
-| `VB80`  | Vasquez, M., Beggs, H.D. (1980). Correlations for fluid physical property prediction. JPT 32(6), 968–970.                                                                                                | Eqs. 3.4, 3.9                                      |
-| `VW50`  | van Wingen, N. (1950). Viscosity of air, water, natural gas, crude oil and its associated gases at oil-field temperatures and pressures. In Secondary Recovery of Oil in the United States, 2nd ed. API. | Eq. 3.27 (via `AB17`)                              |
-| `WA69`  | Wallis, G.B. (1969). One-Dimensional Two-Phase Flow. McGraw-Hill.                                                                                                                                        | Eq. 5.23                                           |
-| `XSB90` | Xiao, J.J., Shoham, O., Brill, J.P. (1990). A comprehensive mechanistic model for two-phase flow in pipelines. SPE 20631.                                                                                | Section 5.3, Eqs. 5.29, 5.31, 5.32                 |
-| `ZF65`  | Zuber, N., Findlay, J.A. (1965). Average volumetric concentration in two-phase flow systems. J. Heat Transfer 87(4), 453–468.                                                                            | Eq. 5.34                                           |
+| Key     | Reference                                                                                                                                                                                                            | Used in                                            |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `AB17`  | Al-Safran, E.M., Brill, J.P. (2017). Applied Multiphase Flow in Pipes and Flow Assurance: Oil and Gas Production. SPE.                                                                                               | Eqs. 3.24, 3.27, 5.37 to 5.42, 7.11                |
+| `AH87`  | Andritsos, N., Hanratty, T.J. (1987). Influence of interfacial waves in stratified gas-liquid flows. AIChE J. 33(3), 444–454.                                                                                        | Eqs. 5.11, 5.12                                    |
+| `AS64`  | Abramowitz, M., Stegun, I.A. (1964). Handbook of Mathematical Functions. National Bureau of Standards, formula 7.1.26.                                                                                               | Eq. 10.5                                           |
+| `BA86`  | Barnea, D. (1986). Transition from annular flow and from dispersed bubble flow, unified models for the whole range of pipe inclinations. Int. J. Multiphase Flow 12(5), 733–744.                                     | Eqs. 5.21 to 5.24, 5.28                            |
+| `BA87`  | Barnea, D. (1987). A unified model for predicting flow-pattern transitions for the whole range of pipe inclinations. Int. J. Multiphase Flow 13(1), 1–12.                                                            | Eqs. 5.16 to 5.19, 5.28                            |
+| `BB73`  | Beggs, H.D., Brill, J.P. (1973). A study of two-phase flow in inclined pipes. JPT 25(5), 607–617.                                                                                                                    | Eqs. 5.36, 5.38 to 5.40, 5.43 to 5.45, 6.8 to 6.10 |
+| `BE84`  | Bendiksen, K.H. (1984). An experimental investigation of the motion of long bubbles in inclined tubes. Int. J. Multiphase Flow 10(4), 467–483.                                                                       | Eqs. 5.5, 5.29                                     |
+| `BE91`  | Bendiksen, K.H., Malnes, D., Moe, R., Nuland, S. (1991). The dynamic two-fluid model OLGA: theory and application. SPE Production Engineering 6(2), 171–180.                                                         | Section 11                                         |
+| `BR52`  | Brinkman, H.C. (1952). The viscosity of concentrated suspensions and solutions. J. Chem. Phys. 20(4), 571.                                                                                                           | Eq. 3.32                                           |
+| `BR75`  | Beggs, H.D., Robinson, J.R. (1975). Estimating the viscosity of crude oil systems. JPT 27(9), 1140–1141.                                                                                                             | Eqs. 3.25, 3.26                                    |
+| `BU02`  | Brauner, N., Ullmann, A. (2002). Modeling of phase inversion phenomenon in two-phase pipe flows. Int. J. Multiphase Flow 28(7), 1177–1204.                                                                           | Eq. 3.33                                           |
+| `DAK75` | Dranchuk, P.M., Abou-Kassem, J.H. (1975). Calculation of Z factors for natural gases using equations of state. J. Can. Pet. Technol. 14(3), 34–36.                                                                   | Eqs. 3.14 to 3.17                                  |
+| `DJ71`  | Dowell, M., Jarratt, P. (1971). A modified regula falsi method for computing the root of an equation. BIT 11, 168–174.                                                                                               | Eq. 10.3                                           |
+| `EB18`  | El-Banbi, A., Alzahabi, A., El-Maraghi, A. (2018). PVT Property Correlations: Selection and Estimation. Gulf Professional Publishing.                                                                                | Eqs. 3.3, 3.8                                      |
+| `GI54`  | Gilbert, W.E. (1954). Flowing and gas-lift well performance. API Drilling and Production Practice, 126–157.                                                                                                          | Eq. 7.11 (via `AB17`)                              |
+| `GL80`  | Glasø, Ø. (1980). Generalized pressure-volume-temperature correlations. JPT 32(5), 785–795.                                                                                                                          | Eqs. 3.5, 3.6, 3.10, 3.11                          |
+| `GNA78` | Gregory, G.A., Nicholson, M.K., Aziz, K. (1978). Correlation of the liquid volume fraction in the slug for horizontal gas-liquid slug flow. Int. J. Multiphase Flow 4(1), 33–39.                                     | Eq. 5.30                                           |
+| `ES25`  | ESSS (2025). ALFAsim 2025.1 Technical Manual: Hydrodynamic Model (Energy Equation, Wall Heat Transfer Term) and Fluid and PVT Models. https://docs.esss.com/alfasim/v2025_1_0/en/modules/technical-manual/index.html | Section 6.8, Eqs. 6.18, 6.19, 6.21                 |
+| `HA83`  | Haaland, S.E. (1983). Simple and explicit formulas for the friction factor in turbulent pipe flow. J. Fluids Eng. 105(1), 89–90.                                                                                     | Eq. 4.2                                            |
+| `IN07`  | Incropera, F.P., DeWitt, D.P., Bergman, T.L., Lavine, A.S. (2007). Fundamentals of Heat and Mass Transfer, 6th ed. Wiley.                                                                                            | Eq. 6.21, carbon steel, outer coefficients         |
+| `LE99`  | Levenspiel, O. (1999). Chemical Reaction Engineering, 3rd ed. Wiley, ch. 14.                                                                                                                                         | Eqs. 8.4, 8.5                                      |
+| `LGE66` | Lee, A.L., Gonzalez, M.H., Eakin, B.E. (1966). The viscosity of natural gases. JPT 18(8), 997–1000.                                                                                                                  | Eqs. 3.28 to 3.30                                  |
+| `LM49`  | Lockhart, R.W., Martinelli, R.C. (1949). Proposed correlation of data for isothermal two-phase, two-component flow in pipes. Chem. Eng. Prog. 45(1), 39–48.                                                          | Eq. 5.27 (via `SH06`)                              |
+| `MC90`  | McCain, W.D. (1990). The Properties of Petroleum Fluids, 2nd ed. PennWell.                                                                                                                                           | Eq. 3.23                                           |
+| `MC91`  | McCain, W.D. (1991). Reservoir-fluid property correlations: state of the art. SPE Reservoir Engineering 6(2), 266–272.                                                                                               | Eqs. 3.21 to 3.23                                  |
+| `MO44`  | Moody, L.F. (1944). Friction factors for pipe flow. Trans. ASME 66(8), 671–684.                                                                                                                                      | Section 2.1 (roughness of the materials)           |
+| `PA79`  | Payne, G.A., Palmer, C.M., Brill, J.P., Beggs, H.D. (1979). Evaluation of inclined-pipe, two-phase liquid holdup and pressure-loss correlations using experimental data. JPT 31(9), 1198–1208.                       | Eqs. 5.42, 5.43                                    |
+| `SA86`  | Sachdeva, R., Schmidt, Z., Brill, J.P., Blais, R.M. (1986). Two-phase flow through chokes. SPE 15657.                                                                                                                | Eqs. 7.5 to 7.10                                   |
+| `SH06`  | Shoham, O. (2006). Mechanistic Modeling of Gas-Liquid Two-Phase Flow in Pipes. SPE.                                                                                                                                  | Eqs. 5.27, 5.37, 5.40, 5.41                        |
+| `ST47`  | Standing, M.B. (1947). A pressure-volume-temperature correlation for mixtures of California oils and gases. API Drilling and Production Practice, 275–286.                                                           | Eqs. 3.3, 3.8 (origin)                             |
+| `ST81`  | Standing, M.B. (1981). Volumetric and Phase Behavior of Oil Field Hydrocarbon Systems, 9th printing. SPE.                                                                                                            | Eqs. 3.3, 3.8 (via `EB18`)                         |
+| `SU85`  | Sutton, R.P. (1985). Compressibility factors for high-molecular-weight reservoir gases. SPE 14265.                                                                                                                   | Eqs. 3.12, 3.13                                    |
+| `TA54`  | Taylor, G.I. (1954). The dispersion of matter in turbulent flow through a pipe. Proc. R. Soc. Lond. A 223, 446–468.                                                                                                  | Eq. 6.14                                           |
+| `TB90`  | Taitel, Y., Barnea, D. (1990). Two-phase slug flow. Advances in Heat Transfer 20, 83–132.                                                                                                                            | Eq. 5.32                                           |
+| `TD76`  | Taitel, Y., Dukler, A.E. (1976). A model for predicting flow regime transitions in horizontal and near horizontal gas-liquid flow. AIChE J. 22(1), 47–55.                                                            | Eqs. 5.6 to 5.10, 5.13, 5.14, 5.26                 |
+| `TSB89` | Taitel, Y., Shoham, O., Brill, J.P. (1989). Simplified transient solution and simulation of two-phase flow in pipelines. Chem. Eng. Sci. 44(6), 1353–1359.                                                           | Section 11                                         |
+| `VB80`  | Vasquez, M., Beggs, H.D. (1980). Correlations for fluid physical property prediction. JPT 32(6), 968–970.                                                                                                            | Eqs. 3.4, 3.9                                      |
+| `VW50`  | van Wingen, N. (1950). Viscosity of air, water, natural gas, crude oil and its associated gases at oil-field temperatures and pressures. In Secondary Recovery of Oil in the United States, 2nd ed. API.             | Eq. 3.27 (via `AB17`)                              |
+| `WA69`  | Wallis, G.B. (1969). One-Dimensional Two-Phase Flow. McGraw-Hill.                                                                                                                                                    | Eq. 5.23                                           |
+| `XSB90` | Xiao, J.J., Shoham, O., Brill, J.P. (1990). A comprehensive mechanistic model for two-phase flow in pipelines. SPE 20631.                                                                                            | Section 5.3, Eqs. 5.29, 5.31, 5.32                 |
+| `ZF65`  | Zuber, N., Findlay, J.A. (1965). Average volumetric concentration in two-phase flow systems. J. Heat Transfer 87(4), 453–468.                                                                                        | Eq. 5.34                                           |
 
 ## 13. Sources of each equation
 
@@ -2029,6 +2154,7 @@ Status:
 | Doc Eq.          | Quantity                                   | Key     | Location in the source                                                       | Via                                      | Status                  |
 | ---------------- | ------------------------------------------ | ------- | ---------------------------------------------------------------------------- | ---------------------------------------- | ----------------------- |
 | 2.1 to 2.7       | Pressures, geometry, surface rates         | –       | –                                                                            | –                                        | Own                     |
+| 2.1 (table)      | Absolute roughness of the pipe materials   | `MO44`  | Fig. 1 (values in ft)                                                        | –                                        | To check                |
 | 3.1, 3.2         | Unit conversions, oil specific gravity     | –       | standard definitions                                                         | –                                        | Own                     |
 | 3.3              | $`R_s`$, Standing                          | `ST81`  | equation form of the `ST47` chart                                            | `EB18`, App. A, item 19 (PDF p. 268)     | Note (13.2.1)           |
 | 3.4              | $`R_s`$, Vasquez & Beggs                   | `VB80`  | Eq. (2), p. 969                                                              | –                                        | Note (13.2.13)          |
@@ -2090,6 +2216,11 @@ Status:
 | 6.9, 6.10        | Gradient with acceleration term            | `BB73`  | Eq. (1), p. 608; Eq. (A-15), p. 617                                          | –                                        | Checked                 |
 | 6.11             | Mid-point march                            | –       | explicit mid-point rule                                                      | –                                        | Own                     |
 | 6.12, 6.13, 6.16 | Inventories, transit times, pressure drops | –       | –                                                                            | –                                        | Own                     |
+| 6.18             | Energy balance with wall heat exchange     | `ES25`  | Hydrodynamic Model, Eq. 7 (steady, no kinetic and JT terms)                  | –                                        | Own simplification      |
+| 6.19             | Overall coefficient, wall layers           | `ES25`  | Hydrodynamic Model, Eqs. 8 to 12                                             | –                                        | Checked (see 13.2)      |
+| 6.20             | Heat capacity of the flow                  | –       | ideal gas $`c_p`$, Appendix A                                                | –                                        | Own                     |
+| 6.21             | Inner film coefficient                     | `IN07`  | Eqs. 8.55, 8.60; $`k_o`$: `ES25` Fluid and PVT, Eq. 132                      | –                                        | To check                |
+| 6.22             | Exact solution over a segment              | –       | linear ODE                                                                   | –                                        | Own                     |
 | 6.17             | Separator pressure with no choke           | –       | –                                                                            | –                                        | Own                     |
 | 6.14             | Axial dispersion coefficient               | `TA54`  | Eq. (4.19), p. 453                                                           | –                                        | Checked                 |
 | 6.15             | Variance of the transit time               | –       | sum of segment variances                                                     | –                                        | Own                     |
@@ -2155,6 +2286,20 @@ Status:
     The full form, its equation number and page are to be checked in the paper, which is not
     yet in the `references/` folder; the equal-density form is quoted in the DOE/NETL report
     DE-FC26-03NT15403 (2008), section "Phase inversion".
+17. **Roughness of the materials (Section 2.1).** The values are those of the Moody (1944)
+    diagram, converted from feet; they are typical of new pipe. The figure and the page are to be
+    checked in the paper, which is not yet in the `references/` folder. Old, corroded or scaled
+    pipe is rougher: enter the roughness directly.
+18. **Wall layers (6.19).** ALFAsim (`ES25`, Eq. 12) prints the layer resistance as
+    $`r_w/(k\ln(r_{i+1}/r_i))`$; the code uses the conduction resistance of a cylindrical layer,
+    $`r_w\ln(r_{i+1}/r_i)/k`$, referred to the inner wall, which is what the overall coefficient
+    of Eq. 11 needs (the printed form decreases as the layer gets thicker).
+19. **Inner film and fluid properties (6.20, 6.21).** ALFAsim computes the enthalpy from the PVT
+    and does not give its inner film correlation; the code uses constant heat capacities,
+    Dittus-Boelter on the no-slip mixture and a constant gas conductivity. The properties of
+    carbon steel (`IN07` Table A.1) and the outer coefficients (`IN07` Table 1.1) are to be
+    checked in the book, which is not yet in the `references/` folder; polypropylene has a
+    typical value of pipeline coatings, to be replaced by the ALFAsim material library.
 
 ## Appendix A. Constants
 
@@ -2173,8 +2318,11 @@ Status:
 | Pa per psi                                        | 6894.757           | in `psia`                 |
 | Largest laminar Reynolds number                   | 2300               | `RE_LAMINAR`              |
 | Fully turbulent Reynolds number                   | 4000               | `RE_TURBULENT`            |
-| Oil heat capacity (choke)                         | 2000 J/(kg·K)      | `CP_OIL`                  |
-| Water heat capacity (choke)                       | 4180 J/(kg·K)      | `CP_WATER`                |
+| Oil heat capacity (choke, energy balance)         | 2000 J/(kg·K)      | `CP_OIL`                  |
+| Water heat capacity (choke, energy balance)       | 4180 J/(kg·K)      | `CP_WATER`                |
+| Water thermal conductivity                        | 0.613 W/(m·K)      | `K_WATER`                 |
+| Gas thermal conductivity                          | 0.03 W/(m·K)       | `K_GAS`                   |
+| Inner film: laminar up to, Dittus-Boelter from    | Re 2300, Re 10 000 | `RE_LAMINAR_HT`, `RE_DB`  |
 | Gilbert critical pressure ratio                   | 0.588              | `GILBERT_Y_CRIT`          |
 | Time steps of the transport                       | 1500               | `N_STEPS`                 |
 | Gas density at atmospheric conditions in Eq. 5.12 | 1.2 kg/m³          | in `stratified`           |
@@ -2186,7 +2334,7 @@ Block and function names refer to the engine blocks of `Purge_Lab.html` (`PurgeL
 | Equations                          | Block                           | Function                                             |
 | ---------------------------------- | ------------------------------- | ---------------------------------------------------- |
 | 2.1                                | `units`                         | `bargToPa`                                           |
-| 2.2                                | `hydraulics`                    | `steady`                                             |
+| 2.2                                | `hydraulics`                    | `pipeSections`                                       |
 | 2.3 to 2.7                         | `hydraulics`                    | `surfaceRates` (2.6: also `steady`, `upstreamState`) |
 | 3.1                                | `units`                         | `psia`, `degF`, `degR`                               |
 | 3.2, 3.7, 3.12, 3.13, 3.18 to 3.30 | `pvt`                           | `pvt`                                                |
@@ -2205,8 +2353,9 @@ Block and function names refer to the engine blocks of `Purge_Lab.html` (`PurgeL
 | 5.21 to 5.25                       | `holdup`                        | `annular`                                            |
 | 5.34, 5.35                         | `holdup`                        | `driftFlux`                                          |
 | 5.36 to 5.45                       | `holdup`                        | `beggsBrill`                                         |
-| 6.1 to 6.3                         | `hydraulics`                    | `buildSegments`                                      |
+| 6.1 to 6.3 (and sections)          | `hydraulics`                    | `buildSegments`                                      |
 | 6.4 to 6.16                        | `hydraulics`                    | `steady`                                             |
+| 6.18 to 6.22                       | `hydraulics`                    | `temperatureProfile`, `steady`                       |
 | 6.17                               | `hydraulics`                    | `separatorPressure`                                  |
 | 7.1 to 7.4                         | `choke`                         | `upstreamState`                                      |
 | 7.5, 7.6, 7.10 to 7.12             | `choke`                         | `chokeRate`                                          |
@@ -2251,12 +2400,15 @@ links.
 | `GI54`  | not in the folder yet                                                               | –          |
 | `GL80`  | `1980-article-glaso-generalized-pvt-correlations.pdf`                               | (to add)   |
 | `GNA78` | `1978-article-gregory-liquid-volume-fraction-slug-horizontal-flow.pdf`              | (to add)   |
+| `ES25`  | online (link in Section 12)                                                         | –          |
 | `HA83`  | `1983-article-haaland-explicit-friction-factor-turbulent-pipe-flow.pdf`             | (to add)   |
+| `IN07`  | not in the folder yet                                                               | –          |
 | `LE99`  | not in the folder yet                                                               | –          |
 | `LGE66` | `1966-article-lee-gonzalez-eakin-viscosity-natural-gases.pdf`                       | (to add)   |
 | `LM49`  | not in the folder yet                                                               | –          |
 | `MC90`  | `1990-book-mccain-properties-petroleum-fluids.pdf`                                  | (to add)   |
 | `MC91`  | `1991-article-mccain-reservoir-fluid-property-correlations-state-of-the-art.pdf`    | (to add)   |
+| `MO44`  | not in the folder yet                                                               | –          |
 | `PA79`  | `1979-article-payne-inclined-pipe-holdup-pressure-loss-correlations.pdf`            | (to add)   |
 | `SA86`  | `1986-article-sachdeva-two-phase-flow-through-chokes.pdf`                           | (to add)   |
 | `SH06`  | `2006-book-shoham-mechanistic-modeling-gas-liquid-flow-pipes.pdf`                   | (to add)   |
