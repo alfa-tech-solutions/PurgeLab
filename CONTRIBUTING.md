@@ -50,19 +50,21 @@ Descriptions are Markdown, easy to scan rather than long prose. Write each parag
 npm run ci
 ```
 
-This runs every check that blocks a PR in CI: ESLint (lint) and Prettier (formatting) on the whole
-repository. The git hooks also run Ruff on the Python helper scripts in `scripts/`.
+This runs ESLint (lint), Prettier (formatting), the build and the engine tests. The git hooks
+also run Ruff on the Python helper scripts in `scripts/`.
 
 Individually:
 
 ```sh
 npm run fix      # auto-fix lint issues and format code
 npm run check    # lint and formatting checks
+npm test         # engine tests: reference results and solver checks
+npm run test:ui  # page tests in a headless browser (once: npx playwright install chromium)
 ```
 
-To test a change, open `Purge_Lab.html` in a browser and run the examples at the top of the page
-(Base line 5.5 km, Low-rate well, Hilly terrain, Gas-rich well, High water cut, Gas well). Check that the
-results did not change where they should not, and that the browser console (F12) shows no errors.
+A change that moves the reference results on purpose regenerates them with
+`node scripts/make-reference.js` and lists in the pull request the cases that moved and why. A
+new feature comes with its test in `test/` (see "Tests" in the README).
 
 ## Dependencies
 
@@ -89,7 +91,8 @@ results did not change where they should not, and that the browser console (F12)
 ## CI checks
 
 Pull requests run [`checks-and-linters.yml`](.github/workflows/checks-and-linters.yml): lint and
-formatting checks on the whole repository. They are reproducible locally with `npm run ci`.
+formatting checks on the whole repository, the engine tests and the page tests. They are
+reproducible locally with `npm run ci` and `npm run test:ui`.
 
 ## References
 
