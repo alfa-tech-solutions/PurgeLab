@@ -69,6 +69,7 @@ scripts/make-reference.js   recomputes the expected results of the tests (only f
 test/               automated tests: engine (npm test) and page in a browser (npm run test:ui)
 server/worker.js    the server (Cloudflare Worker): serves the page and runs the engine at /api
 wrangler.toml       Cloudflare settings of the server
+case_study/         case files (.json) of the examples, opened with Open case; new studies go here
 README.md           this file
 docs/technical-reference.md   every equation and numerical method, numbered
 references/README.md          index of the cited papers and books (PDFs kept locally)
