@@ -4708,6 +4708,22 @@
        */
 
       /**
+       * Tolerance below which a computed quantity is treated as zero, instead of comparing it
+       * with 0 exactly. One value for the whole code.
+       */
+      const ZERO_TOL = 1e-5;
+
+      /**
+       * Whether the well produces no liquid (dry gas): liquid rate below ZERO_TOL Sm3/d.
+       *
+       * @param {object} st - Steady state of the line (its surface rates are in Sm3/s).
+       * @returns {boolean} True for a dry gas.
+       */
+      function isDry(st) {
+        return (st.rates.Qo + st.rates.Qw) * 86400 < ZERO_TOL;
+      }
+
+      /**
        * Access to the calculation engine. The offline page carries the engine (PurgeLab.engine)
        * and calls it directly. The hosted page has no engine: window.PURGELAB_API is the address
        * of the server, which runs the same engine and answers with the results. Every call
@@ -7207,7 +7223,7 @@
         const tr = R.tr,
           ms = [{ t: 0, name: "Well aligned", d: "switch to test separator" }];
         ms.push({ t: tr.tauG, name: "New gas arrives", d: "at separator inlet" });
-        const dry = R.st.rates.Qo + R.st.rates.Qw <= 0; // dry gas: no liquid milestones
+        const dry = isDry(R.st); // dry gas: no liquid milestones
         if (!dry) ms.push({ t: tr.tau, name: "New liquid arrives", d: "front at separator" });
         if (tr.tPurgeG)
           ms.push({ t: tr.tPurgeG, name: "Gas outlet clean", d: `${pct(R.c.threshold)}% new gas` });
@@ -8599,7 +8615,7 @@
             22,
           );
         // dry gas: no liquid, so the line shows the gas front (sharp, at the gas transit time)
-        const dry = st.rates.Qo + st.rates.Qw <= 0;
+        const dry = isDry(st);
         const c = dry
           ? st.cum.map((k, j) => {
               const tg = k.tG - (0.5 * st.segs[j].ds) / Math.max(st.out[j].uG, 1e-9);
