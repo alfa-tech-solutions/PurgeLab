@@ -657,6 +657,20 @@
         font-family: var(--f-mono);
         font-size: 12.5px;
       }
+      table.prof select {
+        width: 100%;
+        border: 1px solid var(--rule);
+        background: var(--sunk);
+        border-radius: 4px;
+        padding: 3px 4px;
+        font-size: 12px;
+      }
+      table.secs {
+        table-layout: fixed;
+      }
+      table.secs input {
+        padding: 4px 3px;
+      }
       table.prof button {
         border: 0;
         background: none;
@@ -1797,6 +1811,37 @@
                 </p>
                 <h4 class="sub-h">2.1 Profile</h4>
                 <div id="f-line"></div>
+                <div class="fld">
+                  <div class="top"><label for="addSec">Further pipe sections</label></div>
+                  <p class="hint tuck">
+                    The diameter, material and roughness above are those of the pipe from the
+                    wellhead. Where the pipe changes, add a section: it starts at the distance given
+                    and runs to the next section or to the separator. Choosing a material sets a
+                    typical roughness, which can then be changed.
+                  </p>
+                </div>
+                <table class="prof secs" aria-label="Further pipe sections" id="secTable" hidden>
+                  <colgroup>
+                    <col style="width: 23%" />
+                    <col style="width: 19%" />
+                    <col style="width: 33%" />
+                    <col style="width: 18%" />
+                    <col style="width: 7%" />
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th id="secHeadS">Starts at, m</th>
+                      <th>ID, in</th>
+                      <th>Material</th>
+                      <th id="secHeadR">ε, mm</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="secBody"></tbody>
+                </table>
+                <div class="rowbtns">
+                  <button class="btn sm" type="button" id="addSec">Add section</button>
+                </div>
                 <div class="fld">
                   <div class="top"><label for="pe">Elevation profile</label></div>
                   <p class="hint tuck">
@@ -3672,8 +3717,10 @@
          * @property {string} holdup - Holdup model: "fp", "df" or "bb".
          * @property {boolean} payne - Payne et al. correction (with "bb").
          * @property {number} sigma - Gas-liquid surface tension, mN/m.
-         * @property {number} idIn - Internal diameter, in.
-         * @property {number} roughMm - Wall roughness, mm.
+         * @property {number} idIn - Internal diameter of the first pipe section, in.
+         * @property {number} roughMm - Wall roughness of the first pipe section, mm.
+         * @property {PipeSection[]} [sections] - Further pipe sections, each from its start
+         *   distance to the start of the next one (or the separator); none for a uniform line.
          * @property {number} nSeg - Number of calculation segments.
          * @property {number} tIn - Wellhead temperature, degC.
          * @property {number} tOut - Separator temperature, degC.
@@ -3703,6 +3750,14 @@
          */
 
         /**
+         * @typedef {object} PipeSection
+         * @property {number} s - Distance of the section start from the wellhead, m.
+         * @property {number} idIn - Internal diameter, in.
+         * @property {number} roughMm - Wall roughness, mm.
+         * @property {string} [material] - Pipe material (a label; the roughness is what counts).
+         */
+
+        /**
          * @typedef {object} Segment
          * @property {number} s0 - Distance of the segment inlet from the wellhead, m.
          * @property {number} s1 - Distance of the segment outlet, m.
@@ -3711,6 +3766,10 @@
          * @property {number} z1 - Elevation at the outlet, m.
          * @property {number} ds - Segment length along the pipe, m.
          * @property {number} th - Inclination, rad (positive uphill).
+         * @property {number} D - Internal diameter of the pipe section it belongs to, m.
+         * @property {number} A - Cross-section, m2.
+         * @property {number} eD - Relative roughness.
+         * @property {number} sec - Index of the pipe section, 0 at the wellhead.
          */
 
         /**
@@ -3730,8 +3789,9 @@
          * @property {{tL: number, tG: number, varL: number}[]} cum - Cumulative transit times (s)
          *   and
          *   arrival-time variance (s2) at each segment outlet.
-         * @property {number} A - Pipe cross-section, m2.
-         * @property {number} D - Internal diameter, m.
+         * @property {object[]} sections - Pipe sections, wellhead first (pipeSections()).
+         * @property {number} A - Cross-section of the first pipe section, m2.
+         * @property {number} D - Internal diameter of the first pipe section, m.
          * @property {number} L - Line length, m.
          * @property {number} Vpipe - Pipe volume, m3.
          * @property {number} VL - Liquid inventory, m3.
@@ -3760,15 +3820,57 @@
         }
 
         /**
-         * Splits the line into equal segments with linearly interpolated elevation.
+         * Pipe sections of the case, wellhead first, each with its start and end distance: the
+         * first one has the diameter and roughness of the case (idIn, roughMm) and starts at the
+         * wellhead; sections starting at or beyond the end of the line are ignored.
+         *
+         * @param {PurgeCase} c - The case.
+         * @param {number} length - Line length, m.
+         * @returns {{s0: number, s1: number, D: number, A: number, eD: number,
+         *   idIn: number, roughMm: number, material: string}[]} Sections (Eq. 2.2 each).
+         */
+        function pipeSections(c, length) {
+          const more = (c.sections || [])
+            .filter((x) => x.s > 0 && x.s < length)
+            .sort((a, b) => a.s - b.s);
+          const list = [{ s: 0, idIn: c.idIn, roughMm: c.roughMm, material: c.material }, ...more];
+          return list.map((x, i) => {
+            const D = x.idIn * 0.0254; // Eq. 2.2
+            return {
+              s0: x.s,
+              s1: i + 1 < list.length ? list[i + 1].s : length,
+              D,
+              A: (Math.PI * D * D) / 4,
+              eD: x.roughMm / 1000 / D,
+              idIn: x.idIn,
+              roughMm: x.roughMm,
+              material: x.material || "",
+            };
+          });
+        }
+
+        /**
+         * Splits the line into equal segments with linearly interpolated elevation, and splits
+         * again at the start of each pipe section, so that no segment spans two sections
+         * (Eq. 6.1). Each segment takes the diameter and roughness of its section.
          *
          * @param {ProfilePoint[]} profile - Elevation profile, distance increasing from 0.
-         * @param {number} nSeg - Number of segments.
+         * @param {number} nSeg - Number of equal segments before the split at sections.
+         * @param {object[]} [sections] - Pipe sections from pipeSections(); none for a profile
+         *   alone.
          * @returns {Segment[]} Segments, wellhead first.
          */
-        function buildSegments(profile, nSeg) {
+        function buildSegments(profile, nSeg, sections) {
           const length = profile[profile.length - 1].s;
-          const ds = length / nSeg;
+          const step = length / nSeg;
+          const secs = sections || [{ s0: 0, s1: length }];
+          // grid points: the equal steps and the section starts that do not fall on a step
+          const cuts = Array.from({ length: nSeg + 1 }, (_, j) => j * step);
+          secs.slice(1).forEach((x) => {
+            if (cuts.every((v) => Math.abs(v - x.s0) > 1e-6 * length)) cuts.push(x.s0);
+          });
+          const split = cuts.length > nSeg + 1;
+          cuts.sort((a, b) => a - b);
           const segs = [];
           const zAt = (s) => {
             for (let i = 1; i < profile.length; i++) {
@@ -3780,13 +3882,30 @@
             }
             return profile[profile.length - 1].z;
           };
-          for (let j = 0; j < nSeg; j++) {
-            const s0 = j * ds;
-            const s1 = (j + 1) * ds;
+          for (let j = 0; j + 1 < cuts.length; j++) {
+            const s0 = cuts[j];
+            const s1 = cuts[j + 1];
+            const ds = split ? s1 - s0 : step; // equal steps exactly when nothing is split
             const z0 = zAt(s0);
             const z1 = zAt(s1);
             const sinT = Math.max(-1, Math.min(1, (z1 - z0) / ds));
-            segs.push({ s0, s1, sm: 0.5 * (s0 + s1), z0, z1, ds, th: Math.asin(sinT) });
+            const sm = 0.5 * (s0 + s1);
+            let sec = secs.findIndex((x) => sm < x.s1);
+            if (sec < 0) sec = secs.length - 1;
+            const x = secs[sec];
+            segs.push({
+              s0,
+              s1,
+              sm,
+              z0,
+              z1,
+              ds,
+              th: Math.asin(sinT),
+              D: x.D,
+              A: x.A,
+              eD: x.eD,
+              sec,
+            });
           }
           return segs;
         }
@@ -3839,11 +3958,9 @@
          * @returns {SteadyState} The steady state.
          */
         function steady(c) {
-          const D = c.idIn * 0.0254;
-          const A = (Math.PI * D * D) / 4;
-          const eD = c.roughMm / 1000 / D;
-          const segs = buildSegments(c.profile, c.nSeg);
-          const L = segs[segs.length - 1].s1;
+          const L = c.profile[c.profile.length - 1].s;
+          const sections = pipeSections(c, L);
+          const segs = buildSegments(c.profile, c.nSeg, sections);
           const r = surfaceRates(c);
           const fluid = {
             api: c.api,
@@ -3858,6 +3975,7 @@
 
           // local flow at absolute pressure pa in segment sg
           const local = (pa, sg) => {
+            const { D, A, eD } = sg; // pipe of the section this segment belongs to
             const Tk = tInK + ((tOutK - tInK) * sg.sm) / L; // linear temperature profile
             const pv = pvt(pa, Tk, fluid);
             const qo = r.Qo * pv.Bo;
@@ -3922,8 +4040,11 @@
           let vmMax = 0;
           let varL = 0;
           const cum = [];
+          let Vpipe = 0;
           for (const o of out) {
+            const { D, A, eD } = o.seg;
             const V = A * o.seg.ds;
+            Vpipe += V;
             VL += V * o.HL;
             VG += V * (1 - o.HL);
             const dtL = o.uL > 0 ? o.seg.ds / o.uL : Infinity;
@@ -3942,7 +4063,8 @@
             vmMax = Math.max(vmMax, o.vm);
           }
           return {
-    segs, out, cum, A, D, L, Vpipe: A * L, VL, VG, tL, tG, varL, dPfric, dPgrav,
+    segs, out, cum, sections, A: sections[0].A, D: sections[0].D, L, Vpipe, VL, VG, tL, tG, varL,
+    dPfric, dPgrav,
     Pin: P, rates: r, vmMax, last: out[out.length - 1], first: out[0],
   }; // prettier-ignore
         }
@@ -4042,6 +4164,7 @@
           buildSegments,
           illinoisLog,
           maxRate,
+          pipeSections,
           rateKey,
           separatorPressure,
           steady,
@@ -5068,6 +5191,17 @@
       // Functions defined in later blocks of this page:
       /* global drawProfileEditor, schedule, sensRange */
 
+      /**
+       * Pipe materials and their typical absolute roughness, mm, from Moody (1944), Fig. 1
+       * (values in ft there: 0.000005, 0.00015, 0.0005, 0.00085).
+       */
+      const MATERIALS = {
+        cs: { name: "Carbon steel", rough: 0.046 },
+        galv: { name: "Galvanized", rough: 0.15 },
+        ci: { name: "Cast iron", rough: 0.26 },
+        smooth: { name: "Smooth (tubing, plastic)", rough: 0.0015 },
+      };
+
       const FIELDS = {
         well: [
           {
@@ -5364,6 +5498,16 @@
             slider: [1, 12, "lin"],
             typ: [1, 10],
             help: 'Inside diameter. 2" sch 40 = 2.067, 2½" = 2.469, 3" = 3.068, 4" = 4.026, 6" = 6.065.',
+          },
+          {
+            id: "material",
+            type: "select",
+            label: "Pipe material",
+            options: [
+              ...Object.entries(MATERIALS).map(([k, m]) => [k, m.name]),
+              ["custom", "Other"],
+            ],
+            help: "Sets a typical absolute roughness for the material (Moody, 1944): commercial carbon steel 0.046 mm, galvanized 0.15 mm, cast iron 0.26 mm, drawn tubing or plastic 0.0015 mm. It can then be changed below; it is the roughness that enters the friction factor.",
           },
           {
             id: "roughMm",
@@ -6274,10 +6418,29 @@
       }
 
       /**
+       * Completes a case saved before the line could have several pipe sections: no further
+       * sections, and the material whose typical roughness is the case's ("Other" if none).
+       *
+       * @param {object} o - Case (state), changed in place.
+       */
+      function migratePipe(o) {
+        if (!o) return;
+        if (!Array.isArray(o.sections)) o.sections = [];
+        const fit = (r) =>
+          Object.keys(MATERIALS).find((k) => Math.abs(MATERIALS[k].rough - r) < 1e-9) ||
+          (Number.isFinite(r) ? "custom" : "cs");
+        if (!MATERIALS[o.material] && o.material !== "custom") o.material = fit(o.roughMm);
+        o.sections.forEach((x) => {
+          if (!MATERIALS[x.material] && x.material !== "custom") x.material = fit(x.roughMm);
+        });
+      }
+
+      /**
        * Writes the state into every input of the form (in the units shown).
        */
       function writeForm() {
         migrateGas(state);
+        migratePipe(state);
         if (!["fp", "df", "bb"].includes(state.holdup)) state.holdup = "fp";
         beanDen = [64, 96, 48].includes(+state.beanUnit) ? +state.beanUnit : 64;
         NUM.forEach((k) => {
@@ -6468,7 +6631,99 @@
             `<td>${i === 0 || last ? "" : `<button type="button" data-del="${i}" aria-label="Remove point ${i + 1}">×</button>`}</td>`;
           tb.appendChild(tr);
         });
+        renderSections();
         drawProfileEditor();
+      }
+
+      /**
+       * Fills the table of further pipe sections from the state.
+       */
+      function renderSections() {
+        const secs = state.sections || [];
+        $("secTable").hidden = !secs.length;
+        $("secHeadS").textContent = `Starts at, ${ul("len")}`;
+        $("secHeadR").textContent = `ε, ${ul("rough")}`;
+        const opts = (v) =>
+          [...Object.entries(MATERIALS).map(([k, m]) => [k, m.name]), ["custom", "Other"]]
+            .map(
+              (o) =>
+                `<option value="${o[0]}"${o[0] === v ? " selected" : ""}>${esc(o[1])}</option>`,
+            )
+            .join("");
+        const val = (q, v) => (Number.isFinite(v) ? +(q ? ud(q, v) : v).toPrecision(6) : "");
+        $("secBody").innerHTML = secs
+          .map(
+            (x, i) =>
+              `<tr><td><input type="number" step="any" id="ss${i}" value="${val("len", x.s)}" aria-label="Start of section ${i + 2}"></td>` +
+              `<td><input type="number" step="any" id="sd${i}" value="${val(null, x.idIn)}" aria-label="Internal diameter of section ${i + 2}"></td>` +
+              `<td><select id="sm${i}" aria-label="Material of section ${i + 2}">${opts(x.material)}</select></td>` +
+              `<td><input type="number" step="any" id="sr${i}" value="${val("rough", x.roughMm)}" aria-label="Roughness of section ${i + 2}"></td>` +
+              `<td><button type="button" data-sec-del="${i}" aria-label="Remove section ${i + 2}">×</button></td></tr>`,
+          )
+          .join("");
+      }
+
+      /**
+       * Reads the table of further pipe sections into the state (empty cells become NaN and are
+       * reported by the validation).
+       */
+      function readSections() {
+        state.sections = (state.sections || []).map((x, i) => ({
+          s: us("len", parseFloat($("ss" + i).value)),
+          idIn: parseFloat($("sd" + i).value),
+          roughMm: us("rough", parseFloat($("sr" + i).value)),
+          material: $("sm" + i).value,
+        }));
+      }
+
+      /**
+       * Adds a pipe section halfway along the last one, with the same pipe, to be edited.
+       */
+      function addSection() {
+        const secs = state.sections || (state.sections = []);
+        const last = secs.length
+          ? secs[secs.length - 1]
+          : { s: 0, idIn: state.idIn, roughMm: state.roughMm, material: state.material };
+        const L = state.len;
+        if (!(L > 0)) {
+          toast("Enter the line length first.");
+          return;
+        }
+        secs.push({ ...last, s: +(last.s + 0.5 * (L - last.s)).toPrecision(3) });
+        renderSections();
+        schedule();
+      }
+
+      /**
+       * Removes a pipe section when its × button is clicked.
+       *
+       * @param {MouseEvent} e - Click event.
+       */
+      function onSectionClick(e) {
+        const d = e.target.dataset.secDel;
+        if (d === undefined) return;
+        state.sections.splice(+d, 1);
+        renderSections();
+        schedule();
+      }
+
+      /**
+       * Describes the pipe for the summary, the report and the scenarios: length and diameter, or
+       * the diameter of each section up to where it ends.
+       *
+       * @param {object} s - State or case.
+       * @returns {string} Text, e.g. "5,506 m × 3.068 in".
+       */
+      function pipeText(s) {
+        const more = (s.sections || []).filter((x) => x.s > 0 && x.s < s.len);
+        if (!more.length) return `${uf("len", s.len, 0)} × ${fx(s.idIn, 3)} in`;
+        const list = [{ s: 0, idIn: s.idIn }, ...more].sort((a, b) => a.s - b.s);
+        return `${uf("len", s.len, 0)}: ${list
+          .map(
+            (x, i) =>
+              `${fx(x.idIn, 3)} in to ${uf("len", i + 1 < list.length ? list[i + 1].s : s.len, 0)}`,
+          )
+          .join(", ")}`;
       }
 
       /**
@@ -6496,6 +6751,7 @@
         if (!oldL || oldL <= 0) return;
         const k = state.len / oldL;
         state.profile = state.profile.map((p) => [p[0] * k, p[1]]);
+        (state.sections || []).forEach((x) => (x.s *= k)); // sections keep their share of the line
         renderProfile();
       }
 
@@ -6556,6 +6812,8 @@
           sigma: s.sigma,
           idIn: s.idIn,
           roughMm: s.roughMm,
+          material: s.material,
+          sections: (s.sections || []).map((x) => ({ ...x })),
           nSeg: s.nSeg,
           tIn: s.tIn,
           tOut: s.tOut,
@@ -6617,6 +6875,15 @@
           errs.push(["well", "Water cut must be between 0 and 100 %."]);
         if (!(s.idIn > 0) || !(s.len > 0))
           errs.push(["line", "Length and diameter must be above zero."]);
+        (s.sections || []).forEach((x, i) => {
+          const n = `Pipe section ${i + 2}`;
+          if (!(x.s > 0 && x.s < s.len))
+            errs.push(["line", `${n} must start between the wellhead and the end of the line.`]);
+          if (!(x.idIn > 0)) errs.push(["line", `${n}: internal diameter must be above zero.`]);
+          if (!(x.roughMm >= 0)) errs.push(["line", `${n}: roughness must be zero or more.`]);
+          if ((s.sections || []).some((y, j) => j !== i && Math.abs(y.s - x.s) < 1e-6))
+            errs.push(["line", `${n} starts where another section starts.`]);
+        });
         if (!(s.threshold >= 1 && s.threshold < 100))
           errs.push(["well", "Purge criterion must be between 1 and 99.9 %."]);
         if (s.control === "choke" && !(s.bean > 0))
@@ -6653,6 +6920,9 @@
           readProfile();
           drawProfileEditor();
           schedule();
+        } else if (/^s[sdr]\d+$/.test(id)) {
+          readSections();
+          schedule();
         }
       }
 
@@ -6663,6 +6933,18 @@
        */
       function onRailChange(e) {
         if (e.target.id === "peText") return;
+        if (e.target.id === "material" && MATERIALS[e.target.value]) {
+          // a material sets its typical roughness, which can then be changed
+          state.material = e.target.value;
+          state.roughMm = MATERIALS[e.target.value].rough;
+          writeForm();
+        }
+        if (/^sm\d+$/.test(e.target.id)) {
+          readSections();
+          const x = state.sections[+e.target.id.slice(2)];
+          if (MATERIALS[x.material]) x.roughMm = MATERIALS[x.material].rough;
+          renderSections();
+        }
         if (e.target.id === "beanUnit") {
           // show the bean sizes in the new unit
           state.beanUnit = +e.target.value;
@@ -7977,7 +8259,10 @@
           },
         },
         idIn: {
-          lab: () => "Internal diameter",
+          lab: () =>
+            (state.sections || []).length
+              ? "Internal diameter, first section"
+              : "Internal diameter",
           unit: "in",
           key: () => "idIn",
           rng: () => [Math.max(state.idIn * 0.5, 0.5), state.idIn * 2],
@@ -8062,6 +8347,7 @@
           if (key === "len") {
             const k = v / state.len;
             cs.profile = state.profile.map((p) => [p[0] * k, p[1]]);
+            cs.sections = (state.sections || []).map((x) => ({ ...x, s: x.s * k }));
           }
           if (key === "bean") cs.control = "choke";
           else if (key === "qo" || key === "qL" || key === "qg") cs.control = "rate";
@@ -8208,7 +8494,10 @@
         try {
           const s = JSON.parse(localStorage.getItem("purgelab.scenarios") || "[]");
           if (Array.isArray(s)) scenarios = s.filter((x) => x && x.state).slice(0, 4);
-          scenarios.forEach((x) => migrateGas(x.state));
+          scenarios.forEach((x) => {
+            migrateGas(x.state);
+            migratePipe(x.state);
+          });
         } catch (e) {}
       }
 
@@ -8257,7 +8546,7 @@
         ],
         ["Water cut", (s) => `${fx(bswOf(s), 1)} %`],
         ["Gas ratio", (s) => ratioText(s)],
-        ["Flow path", (s) => `${uf("len", s.len, 0)} × ${fx(s.idIn, 3)} in`],
+        ["Flow path", (s) => pipeText(s)],
         [
           "Profile",
           (s) => {
@@ -8625,16 +8914,31 @@
         const cNew = dry ? cGas : cLiq;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
+        // with several pipe sections, the drawn width follows the diameter (6 to 13 px)
+        const Ds = st.segs.map((s) => s.D),
+          dMin = Math.min(...Ds),
+          dMax = Math.max(...Ds),
+          wOf = (s) => (dMax > dMin * 1.001 ? 6 + (7 * (s.D - dMin)) / (dMax - dMin) : 11);
         ctx.strokeStyle = pipe;
-        ctx.lineWidth = 18;
-        ctx.beginPath();
-        ctx.moveTo(X(0), Y(zs[0]));
-        st.segs.forEach((s) => ctx.lineTo(X(s.s1), Y(s.z1)));
-        ctx.stroke();
+        if (dMax > dMin * 1.001)
+          st.segs.forEach((s) => {
+            ctx.lineWidth = wOf(s) + 7;
+            ctx.beginPath();
+            ctx.moveTo(X(s.s0), Y(s.z0));
+            ctx.lineTo(X(s.s1), Y(s.z1));
+            ctx.stroke();
+          });
+        else {
+          ctx.lineWidth = 18;
+          ctx.beginPath();
+          ctx.moveTo(X(0), Y(zs[0]));
+          st.segs.forEach((s) => ctx.lineTo(X(s.s1), Y(s.z1)));
+          ctx.stroke();
+        }
         ctx.lineCap = "butt";
         st.segs.forEach((s, j) => {
           ctx.strokeStyle = mix(cOld, cNew, c[j]);
-          ctx.lineWidth = 11;
+          ctx.lineWidth = wOf(s);
           ctx.beginPath();
           ctx.moveTo(X(s.s0), Y(s.z0));
           ctx.lineTo(X(s.s1) + 0.6, Y(s.z1));
@@ -8862,13 +9166,17 @@
       }
 
       /**
-       * Fluid properties at mid-line, used to draw the flow pattern map.
+       * Fluid properties and pipe at mid-line, used to draw the flow pattern map.
        *
-       * @returns {object} Densities, viscosities, pressure and temperature.
+       * @returns {object} Densities, viscosities, pressure, temperature, diameter and relative
+       *   roughness.
        */
       function mapState() {
         const o = R.st.out[Math.floor(R.st.out.length / 2)];
-        return { rhoL: o.rhoL, rhoG: o.pv.rhoG, muL: o.muL, muG: o.pv.muG, P: o.Pmid, T: o.Tk };
+        return {
+          ...{ rhoL: o.rhoL, rhoG: o.pv.rhoG, muL: o.muL, muG: o.pv.muG, P: o.Pmid, T: o.Tk },
+          ...{ D: o.seg.D, eD: o.seg.eD }, // pipe of the mid-line section
+        };
       }
 
       /**
@@ -8917,8 +9225,8 @@
               (Math.log10(v) - Math.log10(MAPY[0])) / (Math.log10(MAPY[1]) - Math.log10(MAPY[0])));
         const th = mapAngle(),
           ms = mapState(),
-          D = R.st.D,
-          eD = R.c.roughMm / 1000 / D,
+          D = ms.D,
+          eD = ms.eD,
           sg = R.c.sigma / 1000;
         const key = [th, ms.rhoL, ms.rhoG, ms.muL, ms.muG, D, eD, sg]
           .map((v) => v.toPrecision(5))
@@ -9089,7 +9397,7 @@
         }
         mapGeo = { padL, padT, pw, ph, lx, ly };
         $("mapNote").textContent =
-          `Map drawn for the fluid at mid-line (${dP(bar(ms.P), 1)}, ${uf("temp", ms.T - 273.15, 0)}), ${fx(R.c.idIn, 3)} in pipe, ${fx((th * 180) / Math.PI, 1)}° inclination. The dark line is the path of the flow from wellhead to separator: gas expands as pressure falls, so v_SG grows along the line.`;
+          `Map drawn for the fluid at mid-line (${dP(bar(ms.P), 1)}, ${uf("temp", ms.T - 273.15, 0)}), ${fx(D / 0.0254, 3)} in pipe, ${fx((th * 180) / Math.PI, 1)}° inclination. The dark line is the path of the flow from wellhead to separator: gas expands as pressure falls, so v_SG grows along the line.`;
       }
 
       /**
@@ -9689,7 +9997,7 @@
           "",
           `Well: ${dRateOf(c, c[rateKeyOf(c)], 1)}, water cut ${fx(bswOf(c), 1)}%, ${ratioText(c)}, wellhead ${dP(c.pWh, 1)}`,
           `Fluid: ${fx(c.api, 1)} °API, gas SG ${fx(c.gg, 2)}, ${P[c.pvt]} PVT${c.emulsion === "auto" ? ", Brinkman emulsion" : c.emulsion === "user" ? `, Brinkman emulsion, inversion at ${fx(c.invWc, 0)}% water` : ""}`,
-          `Flow path: ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in, ${prof}`,
+          `Flow path: ${pipeText(state)}, ${prof}`,
           `Separator: ${dP(c.pSep, 2)}${c.control === "wellhead" ? " (calculated)" : ""}, liquid volume ${uf("vol", c.sepVL, 1)}`,
           `Flow pattern: ${pats} (${H[c.holdup]})`,
           "",
@@ -9933,7 +10241,7 @@
           ],
           [
             "Flow path",
-            `${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in, roughness ${uf("rough", c.roughMm, 3)}`,
+            `${pipeText(state)}, roughness ${uf("rough", c.roughMm, 3)}${(state.sections || []).length ? " (first section)" : ""}`,
           ],
           ["Profile", prof],
           [
@@ -10277,6 +10585,8 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
           $("uC").setAttribute("aria-expanded", "false");
         };
         $("profBody").addEventListener("click", onProfileTableClick);
+        $("secBody").addEventListener("click", onSectionClick);
+        $("addSec").onclick = addSection;
         $("addPt").onclick = addProfilePoint;
         document
           .querySelectorAll("[data-shape]")
