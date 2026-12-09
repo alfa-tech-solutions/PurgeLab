@@ -1,5 +1,6 @@
-# Runs the lint and format checks on every push and pull request to main, the same checks as
-# `npm run ci` locally. A pull request with a failing check shows a red cross on GitHub.
+# Runs the lint and format checks, the engine tests and the page tests on every push and pull
+# request to main: `npm run ci` and `npm run test:ui`, the same commands as locally. A pull request
+# with a failing check shows a red cross on GitHub.
 name: checks-and-linters
 
 on:
@@ -19,3 +20,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
