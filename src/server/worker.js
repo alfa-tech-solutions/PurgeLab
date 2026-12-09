@@ -1,7 +1,7 @@
 // Purge Lab server (Cloudflare Worker). It serves the page from dist/web and answers the
 // calculations at /api with the engine built from Purge_Lab.html (npm run build), so the
 // engine never reaches the browser.
-import engine from "../dist/worker/engine.js";
+import engine from "../../dist/worker/engine.js";
 
 /** Most jobs accepted in one request (sensitivity sweep: 25 cases). */
 const MAX_JOBS = 60;

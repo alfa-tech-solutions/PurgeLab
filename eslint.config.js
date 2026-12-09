@@ -54,8 +54,8 @@ export default [
     rules: RULES,
   },
   {
-    // build scripts and tests (Node) and Cloudflare Worker (server): ES modules
-    files: ["scripts/**/*.js", "server/**/*.js", "test/**/*.js"],
+    // src/: build scripts and tests (Node) and the Cloudflare Worker (server), ES modules
+    files: ["src/**/*.js"],
     plugins: { jsdoc },
     languageOptions: {
       ecmaVersion: 2022,
