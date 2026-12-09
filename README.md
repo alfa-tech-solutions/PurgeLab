@@ -19,9 +19,12 @@ needed. It can be shared by e-mail or chat and opened on a phone.
 - **Stabilization criterion** as an alternative: the purge ends when the measured BSW and GOR are
   within a tolerance of the new well's values, given the old fluid's BSW and GOR.
 - **Model range**: the purge time with every combination of 3 holdup models and 3 PVT correlations.
-- **Choke**: rate known (the bean size is calculated) or bean known (the rate is calculated), with
-  the Sachdeva or Gilbert model, the line pressure measured or calculated, and calibration of the
-  discharge coefficient from a measured test.
+- **Boundary conditions**, chosen in the Well test tab: A, rate and separator pressure known (the
+  bean size is calculated); B, choke bean known (the rate is calculated); C, rate and wellhead
+  pressure known with no choke (the pressure arriving at the separator is calculated). The inputs
+  a case calculates are locked and show the calculated value. The choke uses the Sachdeva or
+  Gilbert model, with the line pressure measured or calculated, and calibration of the discharge
+  coefficient from a measured test.
 - **Checks**: rate against the maximum, flow pattern, choke, terrain slugging and liquid loading,
   each with a short explanation.
 - **Studies**: sensitivity sweep of any input, comparison of models and correlations, and saved
@@ -32,7 +35,8 @@ needed. It can be shared by e-mail or chat and opened on a phone.
   readings, pressure and holdup along the line, plain-text summary, one-page report (print or PDF),
   and case files (`.json`) that can be opened again later.
 - **Units**: metric (Sm³/d, barg, °C), field (bbl/d, psig, °F), or chosen per quantity under
-  **Custom** (for example kgf/cm², kPa, K, MMscf/d).
+  **Custom** (for example kgf/cm², kPa, K, MMscf/d). Every length and distance (pipe length,
+  profile, charts) uses the same unit.
 
 ## Model
 

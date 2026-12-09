@@ -80,8 +80,17 @@ transient multiphase flow equations (see [Section 11](#11-assumptions-and-limita
 
 One call of the engine (`run`) goes through these steps, in this order:
 
-1. **Rate.** The rate is an input (`control = "rate"`), or the choke bean is the input and the
-   rate is solved so that the choke and the line agree (`control = "choke"`, Section 7.6).
+1. **Boundary condition.** One of three, chosen in the Well test tab. In every case the
+   wellhead and separator temperatures are inputs and the temperature is linear between them
+   (Section 6.2).
+   - **A, rate + separator** (`control = "rate"`): rate, wellhead and separator pressures are
+     inputs; the line inlet pressure and the bean that passes the rate are calculated
+     (Section 7.4).
+   - **B, choke + wellhead** (`control = "choke"`): the bean is the input and the rate is
+     solved so that the choke and the line agree (Section 7.6).
+   - **C, rate + wellhead, no choke** (`control = "wellhead"`): rate and wellhead pressure are
+     inputs; the line starts at the wellhead pressure and the separator pressure it delivers is
+     solved (Section 6.7).
 2. **Steady line.** The line is split into segments and marched from the separator, where the
    pressure is known, back to the wellhead (Section 6). Each segment uses PVT (Section 3), a
    holdup model (Section 5) and the pressure gradient (Eq. 6.9). The march also integrates the
@@ -1185,6 +1194,20 @@ and $`\sigma_t^2`$ at each segment outlet are kept for the animated schematic (E
 \qquad\text{(6.16)}
 ```
 
+### 6.7 Separator pressure with no choke
+
+In boundary condition C there is no choke: the line inlet pressure is the wellhead pressure.
+The march still starts at the separator (Section 6.5), so the separator pressure is the value
+for which the march arrives at the wellhead pressure:
+
+```math
+P_{in}(p_{sep}) = p_{wh}
+\qquad\text{(6.17)}
+```
+
+The rest of the calculation (transport, checks) then uses this separator pressure. Section 10.6
+gives the solver.
+
 ## 7. Wellhead choke
 
 The choke links the wellhead pressure $`p_1`$ (upstream) to the line inlet pressure $`p_2`$
@@ -1629,7 +1652,7 @@ less than 0.1 %. The changes do not shrink smoothly with $`\Delta s`$ because th
 the segments that sit on a pattern boundary (in the base case, stratified and slug flow
 alternate along the line), not by the truncation error of the mid-point rule. The discretization error is
 small compared with the spread between models (Section 9.7). To check a specific case, double
-the number of pipe segments (Flow Path tab) and compare.
+the number of pipe segments (Flow tab, Profile) and compare.
 
 **Safeguards.** Pressures are limited below by 0.3 bar abs (Eq. 6.11) and the acceleration
 term by $`E_k \le 0.9`$ (Eq. 6.10), so the march always finishes; a case that hits either
@@ -1746,7 +1769,7 @@ undamped equation. Convergence is linear: in the base case it takes 23 iteration
 against the pure-gas limit: with $`x_1 = 1`$ and $`n = k = 1.26`$ the method returns 0.553062,
 equal to $`(2/(k+1))^{k/(k-1)}`$ to six decimals.
 
-### 10.6 Rate solvers: Illinois false position on log q (Eqs. 7.15 and 9.2)
+### 10.6 Rate solvers: Illinois false position on log q (Eqs. 6.17, 7.15 and 9.2)
 
 The maximum rate and the rate set by the bean are roots of a scalar function of the rate,
 $`f(q) = 0`$, where each evaluation of $`f`$ is a full march of the line (Section 10.1).
@@ -1803,7 +1826,20 @@ In critical flow the choke rate does not depend on $`P_{in}`$, so $`g(b) = 0`$ e
 upper end is already the answer: the base case with a 24/64 in bean solves in 6 marches and
 0 Illinois iterations. In subcritical flow the Illinois iterations follow.
 
-**Known limits.** Both solvers find one root. If the system curve $`P_{in}(q)`$ is not
+**Separator pressure with no choke, Eq. (6.17).** $`f(p) = P_{in}(p) - p_{wh}`$, with $`p`$
+the absolute separator pressure (positive, so the same Illinois method on $`\ln p`$ applies).
+
+1. Lower end: atmospheric pressure (0 barg). If $`f > 0`$ there, the wellhead pressure cannot
+   push the rate through the line even into a separator at atmospheric pressure: no flow.
+2. Upper end: $`p_{wh}`$ (at least 2 bar abs), doubled (up to 20 times) while $`f < 0`$. A
+   downhill line can deliver more pressure than it receives, so the root can be above
+   $`p_{wh}`$.
+3. Apply the Illinois method.
+
+Base case at 12 barg wellhead: $`p_{sep}`$ = 8.32 barg, and a march from it reaches the wellhead
+within 0.01 Pa.
+
+**Known limits.** The solvers find one root. If the system curve $`P_{in}(q)`$ is not
 monotonic (Section 9.3), $`f`$ can have several roots: the maximum-rate search returns the root
 in the first bracket where $`f`$ changes sign while the upper end grows, and step 1 can report
 no maximum even if a higher rate could flow (gas lifting the liquid on the falling branch).
@@ -1879,16 +1915,16 @@ same inputs always give the same results.
 
 ### 10.10 Summary of tolerances and limits
 
-| Method                             | Equation  | Tolerance                       | Iteration limit |
-| ---------------------------------- | --------- | ------------------------------- | --------------- |
-| Newton, Z factor                   | 3.17      | $`10^{-10}`$ on $`\rho_r`$      | 50              |
-| Scan + bisection, stratified level | 5.13      | 80 scan steps + 50 bisections   | fixed           |
-| Scan + bisection, annular film     | 5.24      | 60 scan steps + 50 bisections   | fixed           |
-| Mid-point march                    | 6.11      | $`N`$ segments (default 120)    | fixed           |
-| Damped fixed point, $`y_c`$        | 7.7       | $`10^{-10}`$                    | 200             |
-| Illinois on $`\ln q`$              | 7.15, 9.2 | $`2\times10^{-6}`$ on $`\ln q`$ | 80              |
-| Tanks in series                    | 8.5       | $`\Delta t = t_{end}/1500`$     | fixed           |
-| Error function                     | 8.1       | $`1.5\times10^{-7}`$            | –               |
+| Method                             | Equation        | Tolerance                       | Iteration limit |
+| ---------------------------------- | --------------- | ------------------------------- | --------------- |
+| Newton, Z factor                   | 3.17            | $`10^{-10}`$ on $`\rho_r`$      | 50              |
+| Scan + bisection, stratified level | 5.13            | 80 scan steps + 50 bisections   | fixed           |
+| Scan + bisection, annular film     | 5.24            | 60 scan steps + 50 bisections   | fixed           |
+| Mid-point march                    | 6.11            | $`N`$ segments (default 120)    | fixed           |
+| Damped fixed point, $`y_c`$        | 7.7             | $`10^{-10}`$                    | 200             |
+| Illinois on $`\ln q`$              | 6.17, 7.15, 9.2 | $`2\times10^{-6}`$ on $`\ln q`$ | 80              |
+| Tanks in series                    | 8.5             | $`\Delta t = t_{end}/1500`$     | fixed           |
+| Error function                     | 8.1             | $`1.5\times10^{-7}`$            | –               |
 
 ## 11. Assumptions and limitations
 
@@ -2054,6 +2090,7 @@ Status:
 | 6.9, 6.10        | Gradient with acceleration term            | `BB73`  | Eq. (1), p. 608; Eq. (A-15), p. 617                                          | –                                        | Checked                 |
 | 6.11             | Mid-point march                            | –       | explicit mid-point rule                                                      | –                                        | Own                     |
 | 6.12, 6.13, 6.16 | Inventories, transit times, pressure drops | –       | –                                                                            | –                                        | Own                     |
+| 6.17             | Separator pressure with no choke           | –       | –                                                                            | –                                        | Own                     |
 | 6.14             | Axial dispersion coefficient               | `TA54`  | Eq. (4.19), p. 453                                                           | –                                        | Checked                 |
 | 6.15             | Variance of the transit time               | –       | sum of segment variances                                                     | –                                        | Own                     |
 | 7.1 to 7.4       | Upstream state of the choke                | –       | mass balance                                                                 | –                                        | Own                     |
@@ -2170,6 +2207,7 @@ Block and function names refer to the engine blocks of `Purge_Lab.html` (`PurgeL
 | 5.36 to 5.45                       | `holdup`                        | `beggsBrill`                                         |
 | 6.1 to 6.3                         | `hydraulics`                    | `buildSegments`                                      |
 | 6.4 to 6.16                        | `hydraulics`                    | `steady`                                             |
+| 6.17                               | `hydraulics`                    | `separatorPressure`                                  |
 | 7.1 to 7.4                         | `choke`                         | `upstreamState`                                      |
 | 7.5, 7.6, 7.10 to 7.12             | `choke`                         | `chokeRate`                                          |
 | 7.7, 10.2                          | `choke`                         | `sachdevaYc`                                         |

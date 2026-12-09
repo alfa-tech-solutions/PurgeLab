@@ -34,7 +34,8 @@ function runJob(job) {
       return engine.run(job.c);
     case "compute": {
       const run = engine.run(job.c);
-      return { run, maxRate: run.noFlow ? null : engine.maxRate(run.c) };
+      const none = run.noFlow || run.c.control === "wellhead";
+      return { run, maxRate: none ? null : engine.maxRate(run.c) };
     }
     case "calibrate":
       return engine.calibrateChoke(job.c, job.m);

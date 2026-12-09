@@ -670,6 +670,14 @@
         gap: 6px;
         flex-wrap: wrap;
       }
+      .bc,
+      .stack {
+        display: grid;
+        gap: 14px;
+      }
+      .bc {
+        gap: 6px;
+      }
       .segrow {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
@@ -1741,17 +1749,8 @@
           </button>
           <div class="rail-body" id="railBody">
             <div class="tabs" role="tablist" aria-label="Input steps">
-              <button role="tab" id="tab-well" aria-controls="pane-well" aria-selected="true">
-                <span class="n">1</span>Well test<span class="dot"></span>
-              </button>
-              <button
-                role="tab"
-                id="tab-fluid"
-                aria-controls="pane-fluid"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                <span class="n">2</span>Fluid<span class="dot"></span>
+              <button role="tab" id="tab-fluid" aria-controls="pane-fluid" aria-selected="true">
+                <span class="n">1</span>Fluid<span class="dot"></span>
               </button>
               <button
                 role="tab"
@@ -1760,62 +1759,28 @@
                 aria-selected="false"
                 tabindex="-1"
               >
-                <span class="n">3</span>Flow Path<span class="dot"></span>
+                <span class="n">2</span>Flow<span class="dot"></span>
               </button>
               <button
                 role="tab"
-                id="tab-sep"
-                aria-controls="pane-sep"
+                id="tab-well"
+                aria-controls="pane-well"
                 aria-selected="false"
                 tabindex="-1"
               >
-                <span class="n">4</span>Separator<span class="dot"></span>
-              </button>
-              <button
-                role="tab"
-                id="tab-model"
-                aria-controls="pane-model"
-                aria-selected="false"
-                tabindex="-1"
-              >
-                <span class="n">5</span>Model<span class="dot"></span>
+                <span class="n">3</span>Well test<span class="dot"></span>
               </button>
             </div>
             <div class="panes">
-              <section class="pane" role="tabpanel" id="pane-well" aria-labelledby="tab-well">
-                <h3>Well rate and wellhead</h3>
-                <p class="lead">
-                  What the well produces at surface, and the pressure it has available.
-                </p>
-                <div class="seg" role="group" aria-label="Rate input mode">
-                  <button id="modeOil" aria-pressed="true" type="button">Oil + BSW + GOR</button>
-                  <button id="modeLiq" aria-pressed="false" type="button">
-                    Liquid + BSW + GLR
-                  </button>
-                  <button id="modeGas" aria-pressed="false" type="button">Gas + BSW + GLR</button>
-                </div>
-                <div id="f-well"></div>
-                <div class="echo" id="rateEcho"></div>
-                <div class="pane-nav">
-                  <span></span
-                  ><button class="btn sm" type="button" data-next="fluid">Next: Fluid →</button>
-                </div>
-              </section>
-              <section
-                class="pane"
-                role="tabpanel"
-                id="pane-fluid"
-                aria-labelledby="tab-fluid"
-                hidden
-              >
-                <h3>Fluid properties</h3>
+              <section class="pane" role="tabpanel" id="pane-fluid" aria-labelledby="tab-fluid">
+                <h3>1 Fluid</h3>
                 <p class="lead">
                   Black-oil description used to convert surface rates into in-situ gas and liquid.
                 </p>
                 <div id="f-fluid"></div>
                 <div class="pane-nav">
-                  <button class="btn sm ghost" type="button" data-next="well">← Well test</button
-                  ><button class="btn sm" type="button" data-next="line">Next: Flow Path →</button>
+                  <span></span
+                  ><button class="btn sm" type="button" data-next="line">Next: Flow →</button>
                 </div>
               </section>
               <section
@@ -1825,12 +1790,12 @@
                 aria-labelledby="tab-line"
                 hidden
               >
-                <h3>Flow path</h3>
+                <h3>2 Flow</h3>
                 <p class="lead">
-                  The pipe from wellhead to separator (geometry, temperature and elevation), and the
-                  choke at the wellhead.
+                  The pipe from wellhead to separator, and the models that set holdup, pressure drop
+                  and liquid viscosity in it.
                 </p>
-                <h4 class="sub-h">Pipe</h4>
+                <h4 class="sub-h">2.1 Profile</h4>
                 <div id="f-line"></div>
                 <div class="fld">
                   <div class="top"><label for="pe">Elevation profile</label></div>
@@ -1880,82 +1845,100 @@
                   <button class="btn sm" type="button" data-shape="valley">Low point</button>
                   <button class="btn sm" type="button" data-shape="riser">Ends in a rise</button>
                 </div>
-                <h4 class="sub-h">Choke</h4>
-                <p class="hint tuck">
-                  Either the rate is known and the tool finds the bean that passes it, or the bean
-                  is known and the tool finds the rate it lets through.
-                </p>
-                <div class="seg" role="group" aria-label="What sets the rate">
-                  <button id="ctlRate" aria-pressed="true" type="button">Rate is known</button>
-                  <button id="ctlChoke" aria-pressed="false" type="button">
-                    Choke bean is known
-                  </button>
-                </div>
-                <div class="segrow">
-                  <span class="hint">Line inlet pressure</span>
-                  <div class="seg" role="group" aria-label="Line inlet pressure">
-                    <button id="plCalc" aria-pressed="true" type="button">Calculated</button>
-                    <button id="plMeas" aria-pressed="false" type="button">Measured</button>
-                  </div>
-                </div>
-                <div id="f-choke"></div>
-                <div class="echo" id="chokeEcho"></div>
-                <details class="adv" id="calDet">
-                  <summary>Calibrate the choke with a measured test</summary>
-                  <div>
-                    <p class="hint">
-                      Enter one test where rate, pressures and bean were measured. The tool sets the
-                      choke coefficient so the correlation reproduces that rate, with the current
-                      fluid (BSW, GOR, temperature).
-                    </p>
-                    <div id="f-calib"></div>
-                    <div class="rowbtns">
-                      <button class="btn sm primary" type="button" id="calRun">Calibrate</button
-                      ><button class="btn sm ghost" type="button" id="calReset">
-                        Reset to default
-                      </button>
-                    </div>
-                    <div class="echo" id="calEcho" hidden></div>
-                  </div>
-                </details>
-                <div class="pane-nav">
-                  <button class="btn sm ghost" type="button" data-next="fluid">← Fluid</button
-                  ><button class="btn sm" type="button" data-next="sep">Next: Separator →</button>
-                </div>
-              </section>
-              <section class="pane" role="tabpanel" id="pane-sep" aria-labelledby="tab-sep" hidden>
-                <h3>Test separator</h3>
-                <p class="lead">
-                  Operating conditions, the volumes that must be washed out, and when the test can
-                  start.
-                </p>
-                <div id="f-sep"></div>
-                <h4 class="sub-h">Purge criterion</h4>
-                <div id="f-crit"></div>
-                <div class="pane-nav">
-                  <button class="btn sm ghost" type="button" data-next="line">← Flow Path</button
-                  ><button class="btn sm" type="button" data-next="model">Next: Model →</button>
-                </div>
-              </section>
-              <section
-                class="pane"
-                role="tabpanel"
-                id="pane-model"
-                aria-labelledby="tab-model"
-                hidden
-              >
-                <h3>Model</h3>
-                <p class="lead">Which correlations set holdup and pressure drop.</p>
+                <h4 class="sub-h">2.2 Model</h4>
                 <div id="f-model"></div>
                 <label class="chk"
                   ><input type="checkbox" id="payne" /> Payne et al. (1979) holdup correction</label
                 >
+                <div id="f-emul"></div>
                 <details class="adv">
                   <summary>Advanced settings</summary>
                   <div id="f-adv"></div>
                 </details>
                 <div class="pane-nav">
-                  <button class="btn sm ghost" type="button" data-next="sep">← Separator</button
+                  <button class="btn sm ghost" type="button" data-next="fluid">← Fluid</button
+                  ><button class="btn sm" type="button" data-next="well">Next: Well test →</button>
+                </div>
+              </section>
+              <section
+                class="pane"
+                role="tabpanel"
+                id="pane-well"
+                aria-labelledby="tab-well"
+                hidden
+              >
+                <h3>3 Well test</h3>
+                <p class="lead">
+                  What the well produces, the wellhead and choke, and the test separator it is
+                  aligned to.
+                </p>
+                <div class="bc">
+                  <span class="hint">Boundary condition</span>
+                  <div class="seg" role="group" aria-label="Boundary condition">
+                    <button id="bcA" aria-pressed="true" type="button">A · Rate + separator</button>
+                    <button id="bcB" aria-pressed="false" type="button">
+                      B · Choke + wellhead
+                    </button>
+                    <button id="bcC" aria-pressed="false" type="button">C · Rate + wellhead</button>
+                  </div>
+                  <div class="echo" id="bcEcho"></div>
+                </div>
+                <h4 class="sub-h">3.1 Flow rate</h4>
+                <div class="seg" role="group" aria-label="Rate input mode">
+                  <button id="modeOil" aria-pressed="true" type="button">Oil + BSW + GOR</button>
+                  <button id="modeLiq" aria-pressed="false" type="button">
+                    Liquid + BSW + GLR
+                  </button>
+                  <button id="modeGas" aria-pressed="false" type="button">Gas + BSW + GLR</button>
+                </div>
+                <div id="f-well"></div>
+                <div class="echo" id="rateEcho"></div>
+                <h4 class="sub-h">3.2 Wellhead</h4>
+                <div id="f-wellhead"></div>
+                <h4 class="sub-h">3.3 Choke</h4>
+                <p class="hint tuck">
+                  The choke at the wellhead. In case A the tool finds the bean that passes the rate;
+                  in case B the bean is an input and the tool finds the rate it lets through; case C
+                  has no choke.
+                </p>
+                <div class="echo" id="noChoke" hidden>
+                  No choke in case C: the line starts at the wellhead pressure.
+                </div>
+                <div class="stack" id="chokeBox">
+                  <div class="segrow">
+                    <span class="hint">Line inlet pressure</span>
+                    <div class="seg" role="group" aria-label="Line inlet pressure">
+                      <button id="plCalc" aria-pressed="true" type="button">Calculated</button>
+                      <button id="plMeas" aria-pressed="false" type="button">Measured</button>
+                    </div>
+                  </div>
+                  <div id="f-choke"></div>
+                  <div class="echo" id="chokeEcho"></div>
+                  <details class="adv" id="calDet">
+                    <summary>Calibrate the choke with a measured test</summary>
+                    <div>
+                      <p class="hint">
+                        Enter one test where rate, pressures and bean were measured. The tool sets
+                        the choke coefficient so the correlation reproduces that rate, with the
+                        current fluid (BSW, GOR, temperature).
+                      </p>
+                      <div id="f-calib"></div>
+                      <div class="rowbtns">
+                        <button class="btn sm primary" type="button" id="calRun">Calibrate</button
+                        ><button class="btn sm ghost" type="button" id="calReset">
+                          Reset to default
+                        </button>
+                      </div>
+                      <div class="echo" id="calEcho" hidden></div>
+                    </div>
+                  </details>
+                </div>
+                <h4 class="sub-h">3.4 Separator</h4>
+                <div id="f-sep"></div>
+                <h4 class="sub-h">Purge criterion</h4>
+                <div id="f-crit"></div>
+                <div class="pane-nav">
+                  <button class="btn sm ghost" type="button" data-next="line">← Flow</button
                   ><span></span>
                 </div>
               </section>
@@ -2511,7 +2494,7 @@
                 ></div>
                 <p>
                   The separator is a residence-time model of N equal well-mixed stages in series,
-                  chosen in the Separator step. N = 1 is a stirred vessel and the most conservative;
+                  chosen in the Well test tab. N = 1 is a stirred vessel and the most conservative;
                   large N approaches plug flow. The purge ends when both separator outlets reach the
                   criterion c*.
                 </p>
@@ -3657,7 +3640,8 @@
         const { darcy } = PurgeLab.friction;
         const { beggsBrill, driftFlux, flowPattern } = PurgeLab.holdup;
         const { liquidViscosity, pvt } = PurgeLab.pvt;
-        const { BAR, G, SCF_PER_STB_PER_SM3_SM3, SECONDS_PER_DAY, bargToPa } = PurgeLab.units;
+        const { BAR, G, SCF_PER_STB_PER_SM3_SM3, SECONDS_PER_DAY, bargToPa, paToBarg } =
+          PurgeLab.units;
 
         /**
          * @typedef {object} ProfilePoint
@@ -3701,7 +3685,9 @@
          * @property {number} sepVG - Separator gas volume, m3.
          * @property {number} sepN - Number of well-mixed stages representing the separator.
          * @property {number} threshold - New-fluid share that ends the purge, %.
-         * @property {string} [control] - "rate" (rate given) or "choke" (bean given, rate solved).
+         * @property {string} [control] - Boundary condition: "rate" (A: rate and separator
+         *   pressure given, bean found), "choke" (B: bean given, rate solved) or "wellhead" (C:
+         *   rate and wellhead pressure given, no choke, separator pressure solved).
          * @property {number} [bean] - Choke bean, 64ths of an inch.
          * @property {string} [chokeModel] - "sachdeva" or "gilbert".
          * @property {number} [chokeCd] - Sachdeva discharge coefficient.
@@ -4023,7 +4009,44 @@
           return illinoisLog(f, lo, fLo, hi, fHi);
         }
 
-        return { buildSegments, illinoisLog, maxRate, rateKey, steady, surfaceRates };
+        /**
+         * Separator pressure reached when the line starts at the wellhead pressure (boundary
+         * condition C: no choke, rate and wellhead pressure known).
+         *
+         * Solves P_in(p_sep) = p_wh (Eq. 6.17) for p_sep, in absolute pressure, between
+         * atmospheric pressure and an upper end that starts at p_wh and doubles (a downhill line
+         * can deliver more than it receives).
+         *
+         * @param {PurgeCase} c - The case (its separator pressure is ignored).
+         * @returns {number | null} Separator pressure, barg, or null when the wellhead pressure
+         *   cannot push the rate even into a separator at atmospheric pressure.
+         */
+        function separatorPressure(c) {
+          const pWh = bargToPa(c.pWh);
+          const f = (pa) => steady({ ...c, pSep: paToBarg(pa) }).Pin - pWh; // Eq. 6.17
+          const lo = bargToPa(0);
+          const fLo = f(lo);
+          if (fLo > 0) return null;
+          if (fLo === 0) return 0;
+          let hi = Math.max(pWh, 2 * lo);
+          let fHi = f(hi);
+          for (let i = 0; i < 20 && fHi < 0; i++) {
+            hi *= 2;
+            fHi = f(hi);
+          }
+          if (fHi < 0) return null;
+          return paToBarg(illinoisLog(f, lo, fLo, hi, fHi));
+        }
+
+        return {
+          buildSegments,
+          illinoisLog,
+          maxRate,
+          rateKey,
+          separatorPressure,
+          steady,
+          surfaceRates,
+        };
       })();
     </script>
 
@@ -4533,7 +4556,7 @@
         "use strict";
 
         const { chokeBeanFor, chokeRate, solveChoke } = PurgeLab.choke;
-        const { rateKey, steady } = PurgeLab.hydraulics;
+        const { rateKey, separatorPressure, steady } = PurgeLab.hydraulics;
         const { transient } = PurgeLab.transport;
         const { bargToPa } = PurgeLab.units;
 
@@ -4569,7 +4592,8 @@
         /**
          * Purge calculation for one case.
          *
-         * Steps: solve the rate when the choke sets it; march the line from the separator; check
+         * Steps: solve the rate when the choke sets it, or the separator pressure when there is no
+         * choke (control = "wellhead"); march the line from the separator; check
          * feasibility and stability; compute the choke operating point; transport the new fluid
          * through
          * the line and the separator; screen for terrain slugging.
@@ -4588,8 +4612,27 @@
             if (!cs.ok) return { noFlow: true, cs, c };
             c = { ...c, [cs.key]: cs.q };
           }
+          // no choke: the line starts at the wellhead pressure and the separator pressure is
+          // what the line delivers (Eq. 6.17)
+          if (c.control === "wellhead") {
+            const pSep = separatorPressure(c);
+            if (pSep === null) return { noFlow: true, cs, c };
+            c = { ...c, pSep, pLineMode: "calc" };
+          }
           const st = steady(c);
           const ch = feasibility(c, st);
+          if (c.control === "wellhead") {
+            Object.assign(ch, {
+              bean: null,
+              op: null,
+              P2: st.Pin,
+              pLineCalc: st.Pin,
+              noChoke: true,
+            });
+            const key = rateKey(c);
+            const unstable = steady({ ...c, [key]: c[key] * 1.05 }).Pin < st.Pin;
+            return { st, ch, tr: transient(c, st), slug: slugRisk(st), unstable, c, cs };
+          }
 
           // choke operating point for the rate in use
           const p1 = bargToPa(c.pWh);
@@ -4616,19 +4659,24 @@
           const unstable = steady({ ...c, [key]: c[key] * 1.05 }).Pin < st.Pin;
           const tr = transient(c, st);
 
-          // terrain-slugging screen: a downhill run, then a rise of more than 2 m at under 3 m/s
-          let slug = false;
+          return { st, ch, tr, slug: slugRisk(st), unstable, c, cs };
+        }
+
+        /**
+         * Terrain-slugging screen: a downhill run, then a rise of more than 2 m at under 3 m/s.
+         *
+         * @param {SteadyState} st - Steady flowing state.
+         * @returns {boolean} True when terrain slugging is possible.
+         */
+        function slugRisk(st) {
           let zLow = Infinity;
           let wentDown = false;
           for (const o of st.out) {
             if (o.seg.th < -0.001) wentDown = true;
             if (wentDown && o.seg.z1 < zLow) zLow = o.seg.z1;
-            if (wentDown && o.seg.z1 - zLow > 2 && o.vm < 3) {
-              slug = true;
-              break;
-            }
+            if (wentDown && o.seg.z1 - zLow > 2 && o.vm < 3) return true;
           }
-          return { st, ch, tr, slug, unstable, c, cs };
+          return false;
         }
 
         return { feasibility, run };
@@ -4783,7 +4831,8 @@
           compute: async (c) => {
             if (!local) return (await remote([{ op: "compute", c }]))[0];
             const run = local.run(c);
-            return { run, maxRate: run.noFlow ? null : local.maxRate(run.c) };
+            const none = run.noFlow || run.c.control === "wellhead";
+            return { run, maxRate: none ? null : local.maxRate(run.c) };
           },
           /**
            * Several cases at once (sensitivity, comparison, scenarios).
@@ -4890,11 +4939,6 @@
           ["m", 1],
           ["ft", 3.28084],
         ],
-        dist: [
-          ["km", 1],
-          ["kft", 3.28084],
-          ["mi", 0.621371],
-        ],
         rough: [
           ["mm", 1],
           ["in", 1 / 25.4],
@@ -4924,8 +4968,7 @@
         gasv: "Gas volume",
         gor: "Gas-liquid ratio",
         temp: "Temperature",
-        len: "Length",
-        dist: "Distance",
+        len: "Length and distance",
         rough: "Wall roughness",
         vol: "Volume",
         volh: "Volume rate",
@@ -5023,7 +5066,7 @@
        *   the input form: building, reading, writing, validation.
        */
       // Functions defined in later blocks of this page:
-      /* global drawProfileEditor, schedule */
+      /* global drawProfileEditor, schedule, sensRange */
 
       const FIELDS = {
         well: [
@@ -5110,6 +5153,8 @@
             show: (s) => s.rateMode === "gas" && s.dryGas !== "dry",
             help: "Gas per unit of liquid (condensate + water) at standard conditions. Gas wells are typically 5 000 to 100 000 Sm³/Sm³. The condensate is treated as a light oil with the API gravity of the Fluid tab.",
           },
+        ],
+        wellhead: [
           {
             id: "pWh",
             q: "press",
@@ -5280,28 +5325,6 @@
             slider: [1, 1.2, "lin"],
             typ: [1, 1.15],
             help: "Fresh water 1.00; sea water about 1.025; formation brines up to about 1.2.",
-          },
-          {
-            id: "emulsion",
-            type: "select",
-            label: "Oil-water emulsion",
-            options: [
-              ["none", "No emulsion (average of oil and water)"],
-              ["auto", "Brinkman, inversion where viscosities are equal"],
-              ["user", "Brinkman, inversion at a given water cut"],
-            ],
-            help: "How water and oil share the liquid viscosity. No emulsion: viscosity weighted by volume. Brinkman (1952): the dispersed phase raises the viscosity of the continuous one, mu = mu_c (1 - phi)^-2.5. Below the inversion water cut the oil is continuous (viscosity rises with water cut); above it the water is. Automatic inversion: where the two viscosities are equal (equal-density form of Brauner & Ullmann, 2002), usually 40-70 % water cut.",
-          },
-          {
-            id: "invWc",
-            label: "Inversion water cut",
-            unit: "%",
-            min: 1,
-            max: 99,
-            slider: [10, 90, "lin"],
-            typ: [30, 80],
-            show: (s) => s.emulsion === "user",
-            help: "In-situ water cut at which the emulsion changes from water-in-oil to oil-in-water. Typical 50-70 %; take it from a lab test or field data when available.",
           },
           {
             id: "sigma",
@@ -5491,6 +5514,30 @@
             help: "Holdup sets the liquid inventory, and so the purge time. Flow-pattern model: first finds the pattern (stratified, slug, annular, dispersed bubble) from physical transition criteria, then uses the equations for that pattern, as pipeline simulators do. Drift-flux treats every case as gas bubbles slipping through liquid: good in slug flow, wrong in stratified flow. Beggs & Brill is an empirical fit to small air-water pipes; it underpredicts holdup in low-rate stratified flow.",
           },
         ],
+        emul: [
+          {
+            id: "emulsion",
+            type: "select",
+            label: "Oil-water emulsion",
+            options: [
+              ["none", "No emulsion (average of oil and water)"],
+              ["auto", "Brinkman, inversion where viscosities are equal"],
+              ["user", "Brinkman, inversion at a given water cut"],
+            ],
+            help: "How water and oil share the liquid viscosity. No emulsion: viscosity weighted by volume. Brinkman (1952): the dispersed phase raises the viscosity of the continuous one, mu = mu_c (1 - phi)^-2.5. Below the inversion water cut the oil is continuous (viscosity rises with water cut); above it the water is. Automatic inversion: where the two viscosities are equal (equal-density form of Brauner & Ullmann, 2002), usually 40-70 % water cut.",
+          },
+          {
+            id: "invWc",
+            label: "Inversion water cut",
+            unit: "%",
+            min: 1,
+            max: 99,
+            slider: [10, 90, "lin"],
+            typ: [30, 80],
+            show: (s) => s.emulsion === "user",
+            help: "In-situ water cut at which the emulsion changes from water-in-oil to oil-in-water. Typical 50-70 %; take it from a lab test or field data when available.",
+          },
+        ],
         adv: [
           {
             id: "dispMult",
@@ -5514,7 +5561,16 @@
 
       const SEL = ALL.filter((f) => f.type === "select").map((f) => f.id);
 
-      const TAB_FOR = { adv: "model", choke: "line", calib: "line", crit: "sep" };
+      const TAB_FOR = {
+        model: "line",
+        emul: "line",
+        adv: "line",
+        wellhead: "well",
+        choke: "well",
+        calib: "well",
+        sep: "well",
+        crit: "well",
+      };
 
       const TAB_OF = {};
 
@@ -6148,8 +6204,8 @@
         ALL.forEach((f) => {
           if (!f.typ) return;
           const w = $("w-" + f.id);
-          if (w.hidden) {
-            w.classList.remove("atypical");
+          if (w.hidden || $(f.id).disabled) {
+            w.classList.remove("atypical"); // hidden, or locked and showing why
             return;
           }
           const v = state[f.id],
@@ -6164,20 +6220,25 @@
             tabs[TAB_OF[f.id]] = 1;
           }
         });
-        ["well", "fluid", "line", "sep", "model"].forEach((t) =>
-          $("tab-" + t).classList.toggle("has-warn", !!tabs[t]),
-        );
+        TABS.forEach((t) => $("tab-" + t).classList.toggle("has-warn", !!tabs[t]));
       }
 
-      const TABS = ["well", "fluid", "line", "sep", "model"];
+      const TABS = ["fluid", "line", "well"];
+
+      /** Names of the input tabs, shown on the input-problem chips. */
+      const TAB_NAME = { fluid: "Fluid", line: "Flow", well: "Well test" };
+
+      /** Tabs that existed before the inputs were grouped in three (saved in the browser). */
+      const TAB_ALIAS = { sep: "well", model: "line" };
 
       /**
        * Shows one step of the inputs panel.
        *
-       * @param {string} t - Tab key: well, fluid, line, sep or model.
+       * @param {string} t - Tab key: fluid, line (Flow) or well (Well test).
        * @param {boolean} focus - Move the keyboard focus to the tab.
        */
       function showTab(t, focus) {
+        t = TAB_ALIAS[t] || t;
         TABS.forEach((x) => {
           const on = x === t;
           $("tab-" + x).setAttribute("aria-selected", on);
@@ -6291,34 +6352,71 @@
         ALL.forEach((f) => {
           if (f.show) $("w-" + f.id).hidden = !f.show(state);
         });
-        const ck = state.control === "choke";
-        ["qo", "qL", "qg"].forEach((k) => {
-          $(k).disabled = ck;
-          const r = $("r-" + k);
-          if (r) r.disabled = ck;
-        });
-        [$("n-qo"), $("n-qL"), $("n-qg")].forEach((n) => {
-          if (n && ck) {
-            n.hidden = false;
-            n.className = "note set";
-            n.textContent = "Set by the choke bean, in the Flow Path tab.";
-          } else if (n && n.classList.contains("set")) {
-            n.hidden = true;
-            n.className = "note";
-          }
-        });
+        const ck = state.control === "choke",
+          nc = state.control === "wellhead";
+        ["qo", "qL", "qg"].forEach((k) => lockField(k, ck, "Set by the choke bean (case B)."));
+        lockField(
+          "pSep",
+          nc,
+          "Calculated: the pressure the line delivers at the separator (case C, no choke).",
+        );
+        $("chokeBox").hidden = nc;
+        $("noChoke").hidden = !nc;
+        const sp = document.querySelector('#sVar option[value="pSep"]');
+        sp.disabled = nc;
+        if (nc && $("sVar").value === "pSep") {
+          $("sVar").value = "pWh";
+          sensRange(true);
+        }
       }
 
       /**
-       * Chooses what sets the rate: the rate itself or the choke bean.
+       * Locks an input whose value is calculated by the boundary condition, with a note saying
+       * why, or unlocks it.
        *
-       * @param {string} m - "rate" or "choke".
+       * @param {string} id - Field id.
+       * @param {boolean} on - Lock the field.
+       * @param {string} why - Note shown under the locked field.
+       */
+      function lockField(id, on, why) {
+        $(id).disabled = on;
+        const r = $("r-" + id),
+          n = $("n-" + id);
+        if (r) r.disabled = on;
+        if (n && on) {
+          n.hidden = false;
+          n.className = "note set";
+          n.textContent = why;
+        } else if (n && n.classList.contains("set")) {
+          n.hidden = true;
+          n.className = "note";
+        }
+      }
+
+      /** What each boundary condition takes as input and what it calculates. */
+      const BC_TEXT = {
+        rate: "Inputs: rate, wellhead and separator pressures. Calculated: line inlet pressure and the choke bean that passes the rate.",
+        choke:
+          "Inputs: choke bean, wellhead and separator pressures. Calculated: rate and line inlet pressure.",
+        wellhead:
+          "Inputs: rate and wellhead pressure; no choke. Calculated: the pressure arriving at the separator.",
+      };
+
+      /**
+       * Chooses the boundary condition: A, rate and separator pressure given ("rate"); B, choke
+       * bean given ("choke"); C, rate and wellhead pressure given with no choke ("wellhead").
+       * Wellhead and separator temperatures are inputs in every case (linear profile).
+       *
+       * @param {string} m - "rate", "choke" or "wellhead".
        * @param {boolean} silent - Do not recalculate.
        */
       function setCtl(m, silent) {
-        state.control = m === "choke" ? "choke" : "rate";
-        $("ctlRate").setAttribute("aria-pressed", state.control === "rate");
-        $("ctlChoke").setAttribute("aria-pressed", state.control === "choke");
+        state.control = ["choke", "wellhead"].includes(m) ? m : "rate";
+        $("bcA").setAttribute("aria-pressed", state.control === "rate");
+        $("bcB").setAttribute("aria-pressed", state.control === "choke");
+        $("bcC").setAttribute("aria-pressed", state.control === "wellhead");
+        $("bcEcho").textContent =
+          BC_TEXT[state.control] + " Both temperatures are inputs (linear profile).";
         applyVis();
         if (!silent) schedule();
       }
@@ -6520,21 +6618,22 @@
         if (!(s.idIn > 0) || !(s.len > 0))
           errs.push(["line", "Length and diameter must be above zero."]);
         if (!(s.threshold >= 1 && s.threshold < 100))
-          errs.push(["sep", "Purge criterion must be between 1 and 99.9 %."]);
+          errs.push(["well", "Purge criterion must be between 1 and 99.9 %."]);
         if (s.control === "choke" && !(s.bean > 0))
-          errs.push(["line", "Choke bean must be above zero."]);
-        if (s.pLineMode === "meas" && !(s.pLine < s.pWh))
+          errs.push(["well", "Choke bean must be above zero."]);
+        const meas = s.pLineMode === "meas" && s.control !== "wellhead";
+        if (meas && !(s.pLine < s.pWh))
           errs.push([
-            "line",
+            "well",
             "The measured line pressure must be below the wellhead pressure, or nothing flows through the choke.",
           ]);
-        if (s.pLineMode === "meas" && !(s.pLine >= s.pSep))
+        if (meas && s.control === "rate" && !(s.pLine >= s.pSep))
           errs.push([
-            "line",
+            "well",
             "The measured line pressure is below the separator pressure; the line cannot flow towards the separator.",
           ]);
         if (s.purgeCrit === "stab" && !(s.bswOld >= 0 && s.bswOld < 100))
-          errs.push(["sep", "BSW of the previous fluid must be between 0 and 100 %."]);
+          errs.push(["well", "BSW of the previous fluid must be between 0 and 100 %."]);
         return errs;
       }
 
@@ -6573,26 +6672,21 @@
       }
 
       /**
-       * Switches to "rate is known", keeping the rate the choke was passing.
+       * Switches the boundary condition, starting from the last results: the rate the choke was
+       * passing, the separator pressure the line was delivering, or the bean the rate needs.
+       *
+       * @param {string} m - "rate", "choke" or "wellhead".
        */
-      function onRateKnown() {
-        if (R && state.control === "choke") {
-          const k = rateKeyOf(state);
-          state[k] = R.c[k];
+      function onBC(m) {
+        if (R && state.control !== m) {
+          if (state.control === "choke") {
+            const k = rateKeyOf(state);
+            state[k] = R.c[k];
+          }
+          if (state.control === "wellhead") state.pSep = +R.c.pSep.toFixed(2);
+          if (m === "choke" && R.ch.bean) state.bean = Math.round(R.ch.bean);
         }
-        setCtl("rate");
-        writeForm();
-        schedule();
-      }
-
-      /**
-       * Switches to "choke bean is known", starting from the bean the current rate needs.
-       */
-      function onBeanKnown() {
-        if (R && state.control !== "choke" && R.ch.bean) {
-          state.bean = Math.round(R.ch.bean);
-        }
-        setCtl("choke");
+        setCtl(m);
         writeForm();
         schedule();
       }
@@ -6690,7 +6784,10 @@
         ALL.forEach((f) => {
           if (f.type === "select") return;
           const w = $("w-" + f.id);
-          const need = !w.hidden && !FIELDS.calib.includes(f);
+          const calc =
+            (state.control === "choke" && ["qo", "qL", "qg"].includes(f.id)) ||
+            (state.control === "wellhead" && (f.id === "pSep" || FIELDS.choke.includes(f)));
+          const need = !w.hidden && !calc && !FIELDS.calib.includes(f);
           const miss = need && !Number.isFinite(state[f.id]);
           w.classList.toggle("missing", miss);
           if (miss) out.push([TAB_OF[f.id], `${f.label}: enter a value.`]);
@@ -6744,7 +6841,7 @@
         setPlay(false);
         compute();
         setRail(true);
-        showTab("well");
+        showTab("fluid");
         toast("New study: fill in the highlighted inputs");
       }
 
@@ -6798,6 +6895,10 @@
           $(k).value = sig(ud(rateQ(state), R.c[k]));
           syncSliderVal(k, R.c[k]);
         }
+        if (state.control === "wellhead") {
+          $("pSep").value = String(+ud("press", R.c.pSep).toFixed(2));
+          syncSliderVal("pSep", R.c.pSep);
+        }
         try {
           localStorage.setItem("purgelab.case", JSON.stringify(state));
         } catch (e) {}
@@ -6838,13 +6939,15 @@
        */
       function renderNoFlow(c) {
         const why =
-          c.pLineMode === "meas"
-            ? "the choke passes no flow at these pressures"
-            : "even a trickle needs more line inlet pressure than the wellhead has, so the choke cannot pass any flow";
+          c.control === "wellhead"
+            ? "the wellhead pressure cannot push this rate through the line, even into a separator at atmospheric pressure"
+            : c.pLineMode === "meas"
+              ? "the choke passes no flow at these pressures"
+              : "even a trickle needs more line inlet pressure than the wellhead has, so the choke cannot pass any flow";
         renderErrors([
           [
             "well",
-            `No flow: ${why}. Raise the wellhead pressure, lower the separator pressure, or check the line profile.`,
+            `No flow: ${why}. ${c.control === "wellhead" ? "Lower the rate, raise the wellhead pressure, or check the line profile." : "Raise the wellhead pressure, lower the separator pressure, or check the line profile."}`,
           ],
         ]);
         $("chokeEcho").textContent =
@@ -6857,6 +6960,7 @@
        * @param {Array<string[]>} errs - Problems as [tab, message] pairs.
        */
       function renderErrors(errs) {
+        errs = errs.slice().sort((x, y) => TABS.indexOf(x[0]) - TABS.indexOf(y[0]));
         $("kTotal").textContent = "–";
         $("kTotalAlt").textContent = "";
         $("sbTotal").textContent = "–";
@@ -6867,7 +6971,7 @@
         $("chips").innerHTML = errs
           .map(
             (e) =>
-              `<button type="button" class="chip bad" data-goto="${e[0]}"><i></i>Input<span class="st">${esc(e[0])}</span></button>`,
+              `<button type="button" class="chip bad" data-goto="${e[0]}"><i></i>Input<span class="st">${esc(TAB_NAME[e[0]] || e[0])}</span></button>`,
           )
           .join("");
         const d = $("chipDetail");
@@ -6893,7 +6997,16 @@
         const { st, ch } = R,
           c = R.c,
           out = [];
-        if (!ch.feasible)
+        if (c.control === "wellhead")
+          out.push({
+            k: "rate",
+            name: "Separator",
+            sev: c.pSep < 0.5 ? "warn" : "good",
+            st: `arrives at ${dP(c.pSep, 2)}`,
+            tab: "well",
+            text: `With no choke, the line takes ${dRateOf(c, c[rateKeyOf(c)], 1)} from ${dP(c.pWh, 1)} at the wellhead and delivers it at ${dP(c.pSep, 2)} at the separator (friction ${uf("dp", st.dPfric / 1e5, 2)}, gravity ${uf("dp", st.dPgrav / 1e5, 2)}).${c.pSep < 0.5 ? " The separator would run close to atmospheric pressure: the wellhead pressure barely carries this rate." : ""}`,
+          });
+        else if (!ch.feasible)
           out.push({
             k: "rate",
             name: "Rate",
@@ -6937,7 +7050,7 @@
           name: "Flow pattern",
           sev: "info",
           st: `${PATN[main[0][0]] || main[0][0]} ${fx((100 * main[0][1]) / st.out.length, 0)}%`,
-          tab: "model",
+          tab: "line",
           text: `Along the line: ${share}. ${note}${c.holdup === "bb" ? " Beggs & Brill tends to underpredict holdup in stratified flow; the flow-pattern model is more reliable." : ""} See the flow pattern map below.`,
         });
         // choke
@@ -6954,7 +7067,7 @@
             name: "Choke",
             sev: op && op.model === "gilbert" && !op.critical ? "warn" : "info",
             st: `${dBean(bean, 0)} · ${reg}`,
-            tab: "line",
+            tab: "well",
             text: `A ${dBean(bean, 0)} (${mm(bean)} mm) bean passes ${dRateOf(c, c[rateKeyOf(c)], 1)} with ${dP(c.pWh, 1)} upstream and ${dP(bar(ch.P2), 1)} in the line (${yTxt}). ${op && op.critical ? "Flow is critical: the rate does not depend on the line pressure, only on the bean and the wellhead pressure." : "Flow is subcritical: line pressure, and so the line hydraulics, also limit the rate."}${op && op.model === "gilbert" && !op.critical ? " Gilbert is only valid in critical flow; use Sachdeva here." : ""}`,
           });
         } else if (ch.feasible && bean) {
@@ -6963,7 +7076,7 @@
             name: "Choke",
             sev: op && op.model === "gilbert" && !op.critical ? "warn" : "info",
             st: `needs ${dBean(bean, 0)}`,
-            tab: "line",
+            tab: "well",
             text: `To pass this rate with ${dP(c.pWh, 1)} upstream and ${dP(bar(ch.P2), 1)} in the line, the choke must be about ${dBean(bean, 1)} (${mm(bean)} mm), ${reg} flow (${yTxt}).${op && op.model === "gilbert" && !op.critical ? " Gilbert is only valid in critical flow; use Sachdeva here." : ""}`,
           });
         }
@@ -6975,7 +7088,7 @@
             name: "Line pressure",
             sev: big ? "warn" : "good",
             st: big ? `${d > 0 ? "+" : ""}${uf("dp", d, 1)} vs model` : "matches model",
-            tab: "line",
+            tab: "well",
             text: `Measured ${dP(c.pLine, 1)} at the line inlet; the line model, marched from the separator at this rate, needs ${dP(bar(ch.pLineCalc), 1)}. ${big ? "The difference is large: check the separator pressure, roughness, diameter and elevation profile, or the gauge. The purge uses the line model, so its holdup may be off." : "The line model agrees with the gauge."}`,
           });
         }
@@ -6991,7 +7104,7 @@
             name: "Meters",
             sev: same || notYet ? "warn" : "info",
             st: same ? "fluids alike" : notYet ? "not stable" : `stable at ${fmtH(tr.tStab)}`,
-            tab: "sep",
+            tab: "well",
             text: same
               ? `The previous fluid (BSW ${fx(tr.bswOld, 1)}%, GOR ${uf("gor", tr.gorOld, 0)}) is already within tolerance of the new well, so the meters cannot show when the line is purged. The new-fluid criterion (95 % at both outlets) gives ${fmtH(tr.tFrac)}; use that, or a tracer, to time the test.`
               : notYet
@@ -7178,9 +7291,12 @@
         $("sbTotal").textContent = isFinite(tr.total) ? `${fmtH(tr.total)} h` : "–";
         $("sbP").textContent =
           `${fx(ud("press", bar(st.Pin)), 1)} / ${fx(ud("press", c.pWh), 1)} ${ul("press")}`;
-        $("sbMax").textContent = R.maxRate
-          ? dRateOf(R.c, R.maxRate, ud(rateQ(R.c), R.maxRate) < 10 ? 1 : 0)
-          : "none";
+        $("sbMax").textContent =
+          R.c.control === "wellhead"
+            ? "no choke"
+            : R.maxRate
+              ? dRateOf(R.c, R.maxRate, ud(rateQ(R.c), R.maxRate) < 10 ? 1 : 0)
+              : "none";
         const w = worst(R.checks),
           p = $("sbPill"),
           n = R.checks.filter((x) => x.sev === w).length;
@@ -7271,12 +7387,19 @@
             ul("press"),
             `ΔP friction ${uf("dp", st.dPfric / 1e5, 2)} · gravity ${uf("dp", st.dPgrav / 1e5, 2)}`,
           ],
-          [
-            "Max rate, choke open",
-            R.maxRate ? fx(ud(rateQ(c), R.maxRate), ud(rateQ(c), R.maxRate) < 10 ? 1 : 0) : "–",
-            `${ul(rateQ(c))} ${ratePhase(c)}`,
-            `at ${dP(c.pWh, 1)} wellhead`,
-          ],
+          c.control === "wellhead"
+            ? [
+                "Separator pressure",
+                fx(ud("press", c.pSep), 2),
+                ul("press"),
+                "calculated: no choke (case C)",
+              ]
+            : [
+                "Max rate, choke open",
+                R.maxRate ? fx(ud(rateQ(c), R.maxRate), ud(rateQ(c), R.maxRate) < 10 ? 1 : 0) : "–",
+                `${ul(rateQ(c))} ${ratePhase(c)}`,
+                `at ${dP(c.pWh, 1)} wellhead`,
+              ],
         ];
         $("kpis").innerHTML = k
           .map(
@@ -7313,7 +7436,8 @@
           el = $("chokeEcho");
         const mdl = c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva";
         const pl = `line inlet ${dP(bar(ch.P2), 2)} ${c.pLineMode === "meas" ? "(measured)" : "(calculated)"}`;
-        if (c.control === "choke")
+        if (c.control === "wellhead") el.textContent = "";
+        else if (c.control === "choke")
           el.textContent = op
             ? `${mdl}: ${dBean(c.bean, 0)} passes ${dRateOf(c, c[rateKeyOf(c)], 2)} · ${pl} · ${op.critical ? "critical" : "subcritical"} flow`
             : "";
@@ -7676,7 +7800,7 @@
           `Readings settle within ±${fx(c.tolBsw, 1)} points and ±${fx(c.tolGor, 0)}% after ${fmtH(tr.tStab)} h:min` +
           (tr.crit === "stab"
             ? ", which is the purge criterion in use."
-            : `; the criterion in use is ${c.threshold}% new fluid (${fmtH(tr.tFrac)}). Set the previous fluid and choose the stability criterion in the Separator tab.`);
+            : `; the criterion in use is ${c.threshold}% new fluid (${fmtH(tr.tFrac)}). Set the previous fluid and choose the stability criterion in the Well test tab.`);
       }
 
       /**
@@ -7689,7 +7813,7 @@
       function profHover(evt, els, chart) {
         const x = chart.scales.x.getValueForPixel(evt.x);
         if (!R || x == null) return;
-        const s = us("dist", x) * 1000;
+        const s = us("len", x);
         const j = R.st.segs.findIndex((g) => s <= g.s1);
         setHover(j < 0 ? R.st.segs.length - 1 : j);
       }
@@ -7702,19 +7826,19 @@
           liq = css("--liquid"),
           ink = css("--ink"),
           muted = css("--muted"),
-          dk = (m) => ud("dist", m / 1000);
+          dk = (m) => ud("len", m);
         $("cPlab").textContent = `Pressure, ${ul("press")}`;
         const P = [{ x: 0, y: ud("press", bar(st.Pin)) }].concat(
           st.out.map((o) => ({ x: dk(o.seg.s1), y: ud("press", bar(o.Pdn)) })),
         );
         const H = st.out.map((o) => ({ x: dk(o.seg.sm), y: o.HL }));
         const Lm = st.out.map((o) => ({ x: dk(o.seg.sm), y: o.vm > 0 ? o.vsl / o.vm : 1 }));
-        const xl = `Distance from wellhead, ${ul("dist")}`,
-          xmaxL = { min: 0, max: ud("dist", st.L / 1000) };
+        const xl = `Distance from wellhead, ${ul("len")}`,
+          xmaxL = { min: 0, max: ud("len", st.L) };
         const tt = (u, d) =>
           Object.assign(tipStyle(), {
             callbacks: {
-              title: (it) => `${fx(it[0].parsed.x, 2)} ${ul("dist")}`,
+              title: (it) => `${fx(it[0].parsed.x, 0)} ${ul("len")}`,
               label: (it) => `${it.dataset.label}: ${fx(it.parsed.y, d)} ${u}`,
             },
           });
@@ -7773,7 +7897,7 @@
       function setHover(j) {
         hoverJ = j;
         if (R) drawMap();
-        const x = j === null || !R ? null : ud("dist", R.st.segs[j].sm / 1000);
+        const x = j === null || !R ? null : ud("len", R.st.segs[j].sm);
         ["cP", "cH"].forEach((id) => {
           const c = charts[id];
           if (c) {
@@ -8145,7 +8269,10 @@
         ],
         [
           "Wellhead / separator",
-          (s) => `${fx(ud("press", s.pWh), 1)} / ${fx(ud("press", s.pSep), 2)} ${ul("press")}`,
+          (s) =>
+            s.control === "wellhead"
+              ? `${fx(ud("press", s.pWh), 1)} ${ul("press")} / calculated, no choke`
+              : `${fx(ud("press", s.pWh), 1)} / ${fx(ud("press", s.pSep), 2)} ${ul("press")}`,
         ],
         ["Separator liquid volume", (s) => uf("vol", s.sepVL, 1)],
         [
@@ -8473,15 +8600,10 @@
         const nt = narrow ? 2 : 4;
         for (let k = 0; k <= nt; k++) {
           const s = (st.L * k) / nt,
-            x = X(s),
-            dv = ud("dist", s / 1000);
+            x = X(s);
           ctx.fillRect(x, Hh - bot + 25, 1, 6);
           ctx.textAlign = k === 0 ? "left" : k === nt ? "right" : "center";
-          ctx.fillText(
-            st.L < 2000 ? uf("len", s, 0) : `${fx(dv, dv < 10 ? 1 : 0)} ${ul("dist")}`,
-            x,
-            Hh - bot + 44,
-          );
+          ctx.fillText(uf("len", s, 0), x, Hh - bot + 44);
         }
         ctx.textAlign = "right";
         if (!narrow)
@@ -8544,9 +8666,7 @@
           ctx.textAlign = rt ? "right" : "left";
           if (!(narrow && c[c.length - 1] >= 0.5)) {
             const lab =
-                c[c.length - 1] >= 0.5
-                  ? "front at separator"
-                  : `front ${fx(ud("dist", s.sm / 1000), 2)} ${ul("dist")}`,
+                c[c.length - 1] >= 0.5 ? "front at separator" : `front ${uf("len", s.sm, 0)}`,
               lw = ctx.measureText(lab).width,
               lim = W - sepW - (narrow ? 10 : 16) - 8;
             let tx = rt ? x - 8 - lw : x + 8;
@@ -8561,31 +8681,34 @@
         ctx.fillRect(wx - 4, wy - 38, 8, 30);
         ctx.fillRect(wx - 11, wy - 42, 22, 6);
         ctx.fillRect(wx - 8, wy - 26, 16, 4);
-        const cx = wx + 16,
-          cy = wy;
-        ctx.fillStyle = surf;
-        ctx.strokeStyle = ink;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(cx - 8, cy - 7);
-        ctx.lineTo(cx, cy);
-        ctx.lineTo(cx - 8, cy + 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(cx + 8, cy - 7);
-        ctx.lineTo(cx, cy);
-        ctx.lineTo(cx + 8, cy + 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(cx, cy - 12);
-        ctx.moveTo(cx - 5, cy - 12);
-        ctx.lineTo(cx + 5, cy - 12);
-        ctx.stroke();
+        if (R.c.control !== "wellhead") {
+          // choke valve (none in case C)
+          const cx = wx + 16,
+            cy = wy;
+          ctx.fillStyle = surf;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx - 8, cy - 7);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx - 8, cy + 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx + 8, cy - 7);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx + 8, cy + 7);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx, cy - 12);
+          ctx.moveTo(cx - 5, cy - 12);
+          ctx.lineTo(cx + 5, cy - 12);
+          ctx.stroke();
+        }
         ctx.fillStyle = ink;
         ctx.font = '600 11px "IBM Plex Sans", sans-serif';
         ctx.textAlign = "left";
@@ -8673,7 +8796,7 @@
           ctx.arc(x, y, 5, 0, Math.PI * 2);
           ctx.fill();
           const lines = [
-            `${fx(ud("dist", s.sm / 1000), 2)} ${ul("dist")} · elev ${uf("len", 0.5 * (s.z0 + s.z1), 1)}`,
+            `${uf("len", s.sm, 0)} · elev ${uf("len", 0.5 * (s.z0 + s.z1), 1)}`,
             `P ${dP(bar(o.Pmid), 2)} · T ${uf("temp", o.Tk - 273.15, 1)}`,
             `H_L ${fx(o.HL, 3)} · λ_L ${fx(o.vm > 0 ? o.vsl / o.vm : 1, 3)}`,
             `${PATN[PAT[o.reg] ? PAT[o.reg].k : ""] || o.reg} · v_m ${uf("vel", o.vm, 2)}`,
@@ -9567,10 +9690,12 @@
           `Well: ${dRateOf(c, c[rateKeyOf(c)], 1)}, water cut ${fx(bswOf(c), 1)}%, ${ratioText(c)}, wellhead ${dP(c.pWh, 1)}`,
           `Fluid: ${fx(c.api, 1)} °API, gas SG ${fx(c.gg, 2)}, ${P[c.pvt]} PVT${c.emulsion === "auto" ? ", Brinkman emulsion" : c.emulsion === "user" ? `, Brinkman emulsion, inversion at ${fx(c.invWc, 0)}% water` : ""}`,
           `Flow path: ${uf("len", state.len, 0)} × ${fx(c.idIn, 3)} in, ${prof}`,
-          `Separator: ${dP(c.pSep, 2)}, liquid volume ${uf("vol", c.sepVL, 1)}`,
+          `Separator: ${dP(c.pSep, 2)}${c.control === "wellhead" ? " (calculated)" : ""}, liquid volume ${uf("vol", c.sepVL, 1)}`,
           `Flow pattern: ${pats} (${H[c.holdup]})`,
           "",
-          `Choke: ${c.control === "choke" ? `${dBean(c.bean, 0)} sets the rate` : R.ch.bean ? `about ${dBean(R.ch.bean, 1)} needed` : "no bean passes this rate"} (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}), line inlet ${dP(bar(R.ch.P2), 2)} ${c.pLineMode === "meas" ? "measured" : "calculated"}`,
+          c.control === "wellhead"
+            ? "No choke (case C): the line starts at the wellhead pressure"
+            : `Choke: ${c.control === "choke" ? `${dBean(c.bean, 0)} sets the rate` : R.ch.bean ? `about ${dBean(R.ch.bean, 1)} needed` : "no bean passes this rate"} (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}), line inlet ${dP(bar(R.ch.P2), 2)} ${c.pLineMode === "meas" ? "measured" : "calculated"}`,
           "",
           `Purge time: ${Math.floor(tr.total / 3600)} h ${String(Math.round(tr.total / 60) % 60).padStart(2, "0")} min, ${critText(c)}`,
           R.range && isFinite(R.range.lo)
@@ -9771,17 +9896,27 @@
         const rate = dRateOf(c, c[rateKeyOf(c)], 1);
         const row = (k, v) => `<tr><td>${esc(k)}</td><td class="v">${esc(v)}</td></tr>`;
         const inputs = [
+          [
+            "Boundary condition",
+            {
+              rate: "A, rate + separator",
+              choke: "B, choke + wellhead",
+              wellhead: "C, rate + wellhead, no choke",
+            }[c.control],
+          ],
           ["Rate", `${rate}${c.control === "choke" ? " (set by the choke)" : ""}`],
           ["Water cut", `${fx(bswOf(c), 1)} %`],
           ["Gas ratio", ratioText(c)],
           ["Wellhead", `${dP(c.pWh, 1)}, ${uf("temp", c.tIn, 0)}`],
           [
             "Choke",
-            c.control === "choke"
-              ? `${dBean(c.bean, 0)}, ${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}`
-              : ch.bean
-                ? `needs ${dBean(ch.bean, 1)} (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"})`
-                : "–",
+            c.control === "wellhead"
+              ? "none"
+              : c.control === "choke"
+                ? `${dBean(c.bean, 0)}, ${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}`
+                : ch.bean
+                  ? `needs ${dBean(ch.bean, 1)} (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"})`
+                  : "–",
           ],
           [
             "Line inlet pressure",
@@ -9803,7 +9938,7 @@
           ["Profile", prof],
           [
             "Separator",
-            `${dP(c.pSep, 2)}, ${uf("temp", c.tOut, 0)}, liquid ${uf("vol", c.sepVL, 1)}, gas ${uf("vol", c.sepVG, 1)}, N = ${c.sepN}`,
+            `${dP(c.pSep, 2)}${c.control === "wellhead" ? " (calculated)" : ""}, ${uf("temp", c.tOut, 0)}, liquid ${uf("vol", c.sepVL, 1)}, gas ${uf("vol", c.sepVG, 1)}, N = ${c.sepN}`,
           ],
           [
             "Purge criterion",
@@ -10123,8 +10258,9 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
         $("modeOil").onclick = () => setMode("oil");
         $("modeLiq").onclick = () => setMode("liquid");
         $("modeGas").onclick = () => setMode("gas");
-        $("ctlRate").onclick = onRateKnown;
-        $("ctlChoke").onclick = onBeanKnown;
+        $("bcA").onclick = () => onBC("rate");
+        $("bcB").onclick = () => onBC("choke");
+        $("bcC").onclick = () => onBC("wellhead");
         $("plCalc").onclick = () => setPl("calc");
         $("plMeas").onclick = onLineMeasured;
         $("calRun").onclick = calibrateFromTest;
@@ -10231,7 +10367,7 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
         unitsChanged(true);
         try {
           const t = localStorage.getItem("purgelab.tab");
-          if (TABS.includes(t)) showTab(t);
+          if (TABS.includes(TAB_ALIAS[t] || t)) showTab(t);
         } catch (e) {}
         if (window.matchMedia("(max-width: 980px)").matches) setRail(false);
         writeForm();
