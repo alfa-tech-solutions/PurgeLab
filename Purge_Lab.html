@@ -1367,6 +1367,39 @@
           height: 300px;
         }
       }
+      .mapalong {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 12px;
+      }
+      .mapalong .bar {
+        display: flex;
+        height: 12px;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .mapalong .ticks {
+        grid-column: 2;
+        position: relative;
+        height: 14px;
+        font-family: var(--f-mono);
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+      .mapalong .ticks span {
+        position: absolute;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+      .mapalong .ticks span:first-child {
+        transform: none;
+      }
+      .mapalong .ticks span:last-child {
+        transform: translateX(-100%);
+      }
       .maptip {
         position: absolute;
         pointer-events: none;
@@ -2049,6 +2082,7 @@
               ></canvas>
               <div class="maptip" id="mapTip" hidden></div>
             </div>
+            <div class="mapalong" id="mapAlong" aria-label="Flow pattern along the line"></div>
             <p class="foot" id="mapNote"></p>
           </section>
 
@@ -9047,19 +9081,35 @@
           ctx.textAlign = "center";
           ctx.fillText(t, x, y + 4);
         });
-        // operating path along the line
-        const pts = R.st.out
-          .map((o) => [o.vsg, o.vsl])
-          .filter((p) => p[0] > MAPX[0] && p[0] < MAPX[1] && p[1] > MAPY[0] && p[1] < MAPY[1]);
-        ctx.strokeStyle = ink;
-        ctx.lineWidth = 2.5;
+        // operating path along the line: one piece per segment, coloured by the pattern the
+        // engine found in that segment (as in the strip of the animation), and clipped to the
+        // plot instead of dropping points, so no part of the line is lost
+        const out = R.st.out,
+          L = R.st.L;
+        const pts = out.map((o) => [o.vsg, o.vsl]);
+        const keyOf = (o) => (PAT[o.reg] ? PAT[o.reg].k : "db");
+        ctx.save();
         ctx.beginPath();
-        pts.forEach((p, i) => {
-          const x = lx(p[0]),
-            y = ly(p[1]);
-          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-        });
+        ctx.rect(padL, padT, pw, ph);
+        ctx.clip();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        pts.forEach((p, i) =>
+          i ? ctx.lineTo(lx(p[0]), ly(p[1])) : ctx.moveTo(lx(p[0]), ly(p[1])),
+        );
         ctx.stroke();
+        ctx.lineWidth = 3;
+        for (let j = 0; j < pts.length - 1; j++) {
+          ctx.strokeStyle = patColor(keyOf(out[j]));
+          ctx.beginPath();
+          ctx.moveTo(lx(pts[j][0]), ly(pts[j][1]));
+          ctx.lineTo(lx(pts[j + 1][0]), ly(pts[j + 1][1]));
+          ctx.stroke();
+        }
+        ctx.restore();
+        const inPlot = (p) => p[0] > MAPX[0] && p[0] < MAPX[1] && p[1] > MAPY[0] && p[1] < MAPY[1];
         const mark = (p, lab, right) => {
           if (!p) return;
           const x = lx(p[0]),
@@ -9076,8 +9126,8 @@
           ctx.textAlign = right ? "left" : "right";
           ctx.fillText(lab, x + (right ? 10 : -10), y - 8);
         };
-        mark(pts[0], "Wellhead", false);
-        mark(pts[pts.length - 1], "Separator", true);
+        mark(inPlot(pts[0]) && pts[0], "Wellhead", false);
+        mark(inPlot(pts[pts.length - 1]) && pts[pts.length - 1], "Separator", true);
         if (hoverJ !== null && R.st.out[hoverJ]) {
           const o = R.st.out[hoverJ];
           const x = lx(o.vsg),
@@ -9088,8 +9138,45 @@
           ctx.fill();
         }
         mapGeo = { padL, padT, pw, ph, lx, ly };
+        renderMapAlong(out, keyOf, L);
+        // share of the line length in each pattern, the same numbers as the strip
+        const len = {};
+        out.forEach((o) => (len[keyOf(o)] = (len[keyOf(o)] || 0) + o.seg.ds));
+        const share = Object.entries(len)
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => `${PATN[k] || k} ${fx((100 * v) / L, 0)} %`)
+          .join(", ");
         $("mapNote").textContent =
-          `Map drawn for the fluid at mid-line (${dP(bar(ms.P), 1)}, ${uf("temp", ms.T - 273.15, 0)}), ${fx(R.c.idIn, 3)} in pipe, ${fx((th * 180) / Math.PI, 1)}° inclination. The dark line is the path of the flow from wellhead to separator: gas expands as pressure falls, so v_SG grows along the line.`;
+          `Background regions drawn for the fluid at mid-line (${dP(bar(ms.P), 1)}, ${uf("temp", ms.T - 273.15, 0)}), ${fx(R.c.idIn, 3)} in pipe, ${fx((th * 180) / Math.PI, 1)}° inclination. The line is the path of the flow from wellhead to separator (gas expands as pressure falls, so v_SG grows along it), coloured by the pattern computed in each segment with its own pressure, temperature and slope, as in the strip of the animation: ${share} of the length. The bar below the map shows the same patterns to scale along the length, as in the animation: the axes of the map are logarithmic, so equal lengths of pipe do not look equal on the path. Where local conditions differ from the mid-line ones, the path colour can differ from the region behind it.`;
+      }
+
+      /**
+       * Draws, under the map, the flow pattern along the line to scale with the length, from
+       * wellhead to separator, with the same distance marks as the animation axis.
+       *
+       * @param {object[]} out - Flowing state of each segment, wellhead first.
+       * @param {(o: object) => string} keyOf - Pattern key of a segment.
+       * @param {number} L - Line length, m.
+       */
+      function renderMapAlong(out, keyOf, L) {
+        const runs = [];
+        out.forEach((o) => {
+          const k = keyOf(o),
+            r = runs[runs.length - 1];
+          if (r && r.k === k) r.ds += o.seg.ds;
+          else runs.push({ k, ds: o.seg.ds });
+        });
+        const bar = runs
+          .map(
+            (r) =>
+              `<span style="flex:${r.ds} 0 0;background:${patColor(r.k)}" title="${esc(PATN[r.k] || r.k)}, ${esc(uf("len", r.ds, 0))}"></span>`,
+          )
+          .join("");
+        const ticks = [0, 0.25, 0.5, 0.75, 1]
+          .map((f) => `<span style="left:${100 * f}%">${esc(uf("len", f * L, 0))}</span>`)
+          .join("");
+        $("mapAlong").innerHTML =
+          `<b>Wellhead</b><div class="bar">${bar}</div><b>Separator</b><div class="ticks">${ticks}</div>`;
       }
 
       /**
