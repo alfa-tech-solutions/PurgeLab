@@ -671,6 +671,14 @@
       table.secs input {
         padding: 4px 3px;
       }
+      table.mats input {
+        font-size: 11px;
+        padding: 3px 2px;
+      }
+      table.mats input[type="text"] {
+        text-align: left;
+        font-family: var(--f-body);
+      }
       table.prof button {
         border: 0;
         background: none;
@@ -1842,6 +1850,69 @@
                 <div class="rowbtns">
                   <button class="btn sm" type="button" id="addSec">Add section</button>
                 </div>
+                <div class="stack" id="wallBox">
+                  <details class="adv" id="matDet">
+                    <summary>Materials</summary>
+                    <div>
+                      <p class="hint">
+                        Built-in flowline materials (typical values) and the ones added here, which
+                        are saved with the case. k thermal conductivity, W/(m·K); cp heat capacity,
+                        J/(kg·K); ρ density, kg/m³.
+                      </p>
+                      <table class="prof secs mats" aria-label="Materials">
+                        <colgroup>
+                          <col style="width: 33%" />
+                          <col style="width: 21%" />
+                          <col style="width: 19%" />
+                          <col style="width: 20%" />
+                          <col style="width: 7%" />
+                        </colgroup>
+                        <thead>
+                          <tr>
+                            <th>Name</th>
+                            <th>k</th>
+                            <th>cp</th>
+                            <th>ρ</th>
+                            <th></th>
+                          </tr>
+                        </thead>
+                        <tbody id="matBody"></tbody>
+                      </table>
+                      <div class="rowbtns">
+                        <button class="btn sm" type="button" id="addMat">Add material</button>
+                      </div>
+                    </div>
+                  </details>
+                  <div class="fld">
+                    <div class="top"><label for="addLayer">Pipe wall, from inside out</label></div>
+                    <p class="hint tuck">
+                      Layers of the wall from the inner surface outwards (steel pipe, coating,
+                      insulation), each a material of the list above and a thickness. The wall is
+                      used by the heat transfer (2.3): only the thermal conductivity and the
+                      thickness enter the steady calculation.
+                    </p>
+                  </div>
+                  <table class="prof secs" aria-label="Wall layers">
+                    <colgroup>
+                      <col style="width: 46%" />
+                      <col style="width: 24%" />
+                      <col style="width: 23%" />
+                      <col style="width: 7%" />
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th>Material</th>
+                        <th id="layHeadT">Thickness, mm</th>
+                        <th>k, W/(m·K)</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="layBody"></tbody>
+                  </table>
+                  <div class="rowbtns">
+                    <button class="btn sm" type="button" id="addLayer">Add layer</button>
+                  </div>
+                </div>
                 <div class="fld">
                   <div class="top"><label for="pe">Elevation profile</label></div>
                   <p class="hint tuck">
@@ -1900,6 +1971,20 @@
                   <summary>Advanced settings</summary>
                   <div id="f-adv"></div>
                 </details>
+                <h4 class="sub-h">2.3 Heat transfer</h4>
+                <p class="hint tuck">
+                  Advanced option. Off, the temperature varies linearly between the wellhead and the
+                  separator temperatures. On, it is calculated along the line from the wellhead
+                  temperature with the heat exchanged with the surroundings through the pipe wall of
+                  2.1, and the separator temperature becomes a result.
+                </p>
+                <label class="chk"
+                  ><input type="checkbox" id="heatOn" /> Calculate the temperature along the line
+                  (heat exchange through the wall)</label
+                >
+                <div class="stack" id="heatBox" hidden>
+                  <div id="f-heat"></div>
+                </div>
                 <div class="pane-nav">
                   <button class="btn sm ghost" type="button" data-next="fluid">← Fluid</button
                   ><button class="btn sm" type="button" data-next="well">Next: Well test →</button>
@@ -2826,6 +2911,15 @@
         const SECONDS_PER_DAY = 86400;
 
         /**
+         * Heat capacity of oil, J/(kg K), used in Sachdeva's polytropic exponent and the energy
+         * balance of the line.
+         */
+        const CP_OIL = 2000;
+
+        /** Heat capacity of water, J/(kg K). */
+        const CP_WATER = 4180;
+
+        /**
          * Converts a gauge pressure to an absolute pressure.
          *
          * @param {number} pBarg - Gauge pressure, barg.
@@ -2877,6 +2971,8 @@
 
         return {
           BAR,
+          CP_OIL,
+          CP_WATER,
           G,
           M3_PER_STB,
           M_AIR,
@@ -3685,8 +3781,32 @@
         const { darcy } = PurgeLab.friction;
         const { beggsBrill, driftFlux, flowPattern } = PurgeLab.holdup;
         const { liquidViscosity, pvt } = PurgeLab.pvt;
-        const { BAR, G, SCF_PER_STB_PER_SM3_SM3, SECONDS_PER_DAY, bargToPa, paToBarg } =
-          PurgeLab.units;
+        const {
+          BAR,
+          CP_OIL,
+          CP_WATER,
+          G,
+          M_AIR,
+          RHO_AIR_SC,
+          RHO_W_SC,
+          R_GAS,
+          SCF_PER_STB_PER_SM3_SM3,
+          SECONDS_PER_DAY,
+          bargToPa,
+          paToBarg,
+        } = PurgeLab.units;
+
+        /** Thermal conductivity of water, W/(m K); Incropera et al. (2007), Table A.6, 300 K. */
+        const K_WATER = 0.613;
+
+        /** Thermal conductivity of natural gas, W/(m K), a typical value at line conditions. */
+        const K_GAS = 0.03;
+
+        /** Reynolds number above which Dittus-Boelter applies in full (Eq. 6.21). */
+        const RE_DB = 10000;
+
+        /** Reynolds number below which the inner film is laminar, Nu = 3.66 (Eq. 6.21). */
+        const RE_LAMINAR_HT = 2300;
 
         /**
          * @typedef {object} ProfilePoint
@@ -3958,6 +4078,25 @@
          * @returns {SteadyState} The steady state.
          */
         function steady(c) {
+          if (!(c.heat && c.heat.on)) return march(c, null);
+          // heat transfer (Section 6.8): march with the linear profile, compute the temperature
+          // from the energy balance with that flow, then march again with this temperature
+          const first = march(c, null);
+          const th = temperatureProfile(c, first);
+          const st = march(c, th.Tmid);
+          return { ...st, thermal: th, Tsep: th.Tout };
+        }
+
+        /**
+         * Steady march of the line from the separator to the wellhead at given segment
+         * temperatures, or with the linear profile between the wellhead and separator
+         * temperatures (Eq. 6.4).
+         *
+         * @param {PurgeCase} c - The case.
+         * @param {number[] | null} Tseg - Temperature at the mid-point of each segment, K, or null.
+         * @returns {SteadyState} The steady state.
+         */
+        function march(c, Tseg) {
           const L = c.profile[c.profile.length - 1].s;
           const sections = pipeSections(c, L);
           const segs = buildSegments(c.profile, c.nSeg, sections);
@@ -3974,9 +4113,9 @@
           const sigma = c.sigma / 1000;
 
           // local flow at absolute pressure pa in segment sg
-          const local = (pa, sg) => {
+          const local = (pa, sg, j) => {
             const { D, A, eD } = sg; // pipe of the section this segment belongs to
-            const Tk = tInK + ((tOutK - tInK) * sg.sm) / L; // linear temperature profile
+            const Tk = Tseg ? Tseg[j] : tInK + ((tOutK - tInK) * sg.sm) / L; // Eq. 6.4
             const pv = pvt(pa, Tk, fluid);
             const qo = r.Qo * pv.Bo;
             const qw = r.Qw * pv.Bw;
@@ -4022,9 +4161,9 @@
           let P = bargToPa(c.pSep); // outlet boundary condition
           for (let j = segs.length - 1; j >= 0; j--) {
             const sg = segs[j];
-            const a = local(P, sg); // predictor at the outlet
+            const a = local(P, sg, j); // predictor at the outlet
             const Pm = Math.max(P + 0.5 * (a.dPf + a.dPg) * sg.ds, 0.3 * BAR);
-            const b = local(Pm, sg); // corrector at the mid-point
+            const b = local(Pm, sg, j); // corrector at the mid-point
             const Pup = Math.max(P + (b.dPf + b.dPg) * sg.ds, 0.3 * BAR);
             out[j] = { ...b, seg: sg, Pdn: P, Pup, Pmid: Pm };
             P = Pup;
@@ -4067,6 +4206,91 @@
     dPfric, dPgrav,
     Pin: P, rates: r, vmMax, last: out[out.length - 1], first: out[0],
   }; // prettier-ignore
+        }
+
+        /**
+         * Temperature along the line from the steady energy balance with heat exchange through
+         * the pipe wall (Section 6.8), marched from the wellhead temperature to the separator.
+         *
+         * In each segment the mixture energy balance, without the kinetic-energy and
+         * Joule-Thomson terms, is m cp dT/ds = -U pi D (T - T_amb) - m g sin(theta) (Eq. 6.18),
+         * solved exactly over the segment with the conductance and properties of the given flow.
+         * The overall coefficient, referred to the inner wall, adds the resistances of the inner
+         * film, the wall layers and the outer film (Eqs. 6.19, 6.20), as in the steady wall
+         * model of ALFAsim (ESSS, 2025, Eqs. 8 to 12).
+         *
+         * @param {PurgeCase} c - The case, with c.heat (ambient temperature, outer film coefficient
+         *   and wall layers).
+         * @param {SteadyState} st - Flowing state that sets the velocities and properties.
+         * @returns {{Tmid: number[], Tout: number, U: number[], hIn: number[], mcp: number}}
+         *   Mid-segment temperatures (K), separator temperature (K), overall coefficient and inner
+         *   film coefficient per segment (W/(m2 K), inner wall) and m cp of the flow (W/K).
+         */
+        function temperatureProfile(c, st) {
+          const h = c.heat;
+          const tAmb = h.tAmb + 273.15;
+          const hEnv = Math.max(h.hEnv, 0);
+          const layers = (h.layers || []).filter((x) => x.t > 0 && x.k > 0);
+          const r = st.rates;
+          // mass flows from the surface rates (the dissolved gas is counted with the gas)
+          const rhoOsc = (141.5 / (131.5 + c.api)) * RHO_W_SC;
+          const mO = r.Qo * rhoOsc;
+          const mW = r.Qw * c.gw * RHO_W_SC;
+          const mG = r.Qg * c.gg * RHO_AIR_SC;
+          const kap = c.kGas || 1.26;
+          const cpG = (kap / (kap - 1)) * (R_GAS / ((M_AIR * c.gg) / 1000)); // ideal gas
+          const mcp = mO * CP_OIL + mW * CP_WATER + mG * cpG;
+          const m = mO + mW + mG;
+          const cpm = m > 0 ? mcp / m : CP_OIL;
+          let T = c.tIn + 273.15;
+          const Tmid = [];
+          const U = [];
+          const hIn = [];
+          st.out.forEach((o) => {
+            const sg = o.seg;
+            const rw = sg.D / 2;
+            // inner film: Dittus-Boelter on the no-slip mixture (Eq. 6.21)
+            const lam = o.vm > 0 ? o.vsl / o.vm : 1;
+            const fo = o.qL > 0 ? o.qo / o.qL : 1;
+            const kO = 0.1385 + 0.00005 * (o.Tk - 273.15); // ESSS (2025), Eq. 132
+            const kL = fo * kO + (1 - fo) * K_WATER;
+            const kNs = lam * kL + (1 - lam) * K_GAS;
+            const muNs = (lam * o.muL + (1 - lam) * o.pv.muG) * 1e-3;
+            const re = (o.rhoNs * o.vm * sg.D) / muNs;
+            const pr = (cpm * muNs) / kNs;
+            const nN = T > tAmb ? 0.3 : 0.4; // fluid cooled or heated
+            const nuT = 0.023 * re ** 0.8 * pr ** nN;
+            const nu =
+              re <= RE_LAMINAR_HT
+                ? 3.66
+                : re >= RE_DB
+                  ? nuT
+                  : 3.66 + ((nuT - 3.66) * (re - RE_LAMINAR_HT)) / (RE_DB - RE_LAMINAR_HT);
+            const hi = (nu * kNs) / sg.D;
+            // overall coefficient on the inner wall (Eqs. 6.19, 6.20)
+            let rOut = rw;
+            let res = hi > 0 ? 1 / hi : 0;
+            for (const ly of layers) {
+              const r2 = rOut + ly.t;
+              res += (rw * Math.log(r2 / rOut)) / ly.k;
+              rOut = r2;
+            }
+            if (hEnv > 0) res += rw / rOut / hEnv;
+            else res = Infinity; // no outer exchange: adiabatic
+            const u = isFinite(res) && res > 0 ? 1 / res : 0;
+            // exact solution over the segment (Eq. 6.22)
+            const beta = mcp > 0 ? (u * Math.PI * sg.D) / mcp : 0;
+            const grav = (G * Math.sin(sg.th)) / cpm;
+            const step = (dx) =>
+              beta * dx > 1e-12
+                ? tAmb - grav / beta + (T - tAmb + grav / beta) * Math.exp(-beta * dx)
+                : T - grav * dx;
+            Tmid.push(step(sg.ds / 2));
+            T = step(sg.ds);
+            U.push(u);
+            hIn.push(hi);
+          });
+          return { Tmid, Tout: T, U, hIn, mcp };
         }
 
         /**
@@ -4166,6 +4390,7 @@
           maxRate,
           pipeSections,
           rateKey,
+          temperatureProfile,
           separatorPressure,
           steady,
           surfaceRates,
@@ -4197,6 +4422,8 @@
         const {
           M3_PER_STB,
           M_AIR,
+          CP_OIL,
+          CP_WATER,
           RHO_AIR_SC,
           RHO_W_SC,
           SCF_PER_STB_PER_SM3_SM3,
@@ -4204,12 +4431,6 @@
           bargToPa,
           psia,
         } = PurgeLab.units;
-
-        /** Heat capacity of oil, J/(kg K), used in Sachdeva's polytropic exponent. */
-        const CP_OIL = 2000;
-
-        /** Heat capacity of water, J/(kg K). */
-        const CP_WATER = 4180;
 
         /** Pressure ratio below which Gilbert's correlation (critical flow) applies. */
         const GILBERT_Y_CRIT = 0.588;
@@ -4743,6 +4964,8 @@
             c = { ...c, pSep, pLineMode: "calc" };
           }
           const st = steady(c);
+          // heat transfer: the separator temperature is a result (Section 6.8)
+          if (c.heat && c.heat.on) c = { ...c, tOut: st.Tsep - 273.15 };
           const ch = feasibility(c, st);
           if (c.control === "wellhead") {
             Object.assign(ch, {
@@ -5202,6 +5425,17 @@
         smooth: { name: "Smooth (tubing, plastic)", rough: 0.0015 },
       };
 
+      /**
+       * Wall materials of flowlines that come with the tool: thermal conductivity k, W/(m K);
+       * heat capacity cp, J/(kg K); density rho, kg/m3. Carbon steel: Incropera et al. (2007),
+       * Table A.1, at 300 K. Polypropylene: typical value of pipeline coatings, to be
+       * replaced by the ALFAsim material library.
+       */
+      const WALL_MATERIALS = {
+        cs: { name: "Carbon steel (line pipe)", k: 60.5, cp: 434, rho: 7854 },
+        pp: { name: "Polypropylene", k: 0.22, cp: 2000, rho: 900 },
+      };
+
       const FIELDS = {
         well: [
           {
@@ -5502,12 +5736,12 @@
           {
             id: "material",
             type: "select",
-            label: "Pipe material",
+            label: "Inner surface",
             options: [
               ...Object.entries(MATERIALS).map(([k, m]) => [k, m.name]),
               ["custom", "Other"],
             ],
-            help: "Sets a typical absolute roughness for the material (Moody, 1944): commercial carbon steel 0.046 mm, galvanized 0.15 mm, cast iron 0.26 mm, drawn tubing or plastic 0.0015 mm. It can then be changed below; it is the roughness that enters the friction factor.",
+            help: "Material of the inner surface of the pipe. It sets a typical absolute roughness (Moody, 1944): commercial carbon steel 0.046 mm, galvanized 0.15 mm, cast iron 0.26 mm, drawn tubing or plastic 0.0015 mm. It can then be changed below; it is the roughness that enters the friction factor.",
           },
           {
             id: "roughMm",
@@ -5658,6 +5892,27 @@
             help: "Holdup sets the liquid inventory, and so the purge time. Flow-pattern model: first finds the pattern (stratified, slug, annular, dispersed bubble) from physical transition criteria, then uses the equations for that pattern, as pipeline simulators do. Drift-flux treats every case as gas bubbles slipping through liquid: good in slug flow, wrong in stratified flow. Beggs & Brill is an empirical fit to small air-water pipes; it underpredicts holdup in low-rate stratified flow.",
           },
         ],
+        heat: [
+          {
+            id: "tAmb",
+            q: "temp",
+            label: "Ambient temperature",
+            slider: [-10, 50, "lin"],
+            typ: [-5, 45],
+            show: (s) => !!s.heatOn,
+            help: "Temperature of the surroundings of the line: air, sea water or soil. Constant along the line.",
+          },
+          {
+            id: "hEnv",
+            label: "Outer heat transfer coefficient",
+            unit: "W/(m²·K)",
+            min: 0,
+            max: 100000,
+            typ: [2, 20000],
+            show: (s) => !!s.heatOn,
+            help: "Convection coefficient between the outer surface of the wall and the surroundings. Typical ranges (Incropera et al., 2007, Table 1.1): still air 2–25, wind 25–250, still water 50–1000, sea current 100–20 000. 0 makes the line adiabatic.",
+          },
+        ],
         emul: [
           {
             id: "emulsion",
@@ -5707,6 +5962,7 @@
 
       const TAB_FOR = {
         model: "line",
+        heat: "line",
         emul: "line",
         adv: "line",
         wellhead: "well",
@@ -5740,6 +5996,8 @@
           roughMm: 0.046,
           tIn: 50,
           tOut: 40,
+          tAmb: 25,
+          hEnv: 10,
           pWh: 12,
           pSep: 4.84,
           pInit: 4.84,
@@ -5814,6 +6072,8 @@
           roughMm: 0.046,
           tIn: 50,
           tOut: 40,
+          tAmb: 25,
+          hEnv: 10,
           pWh: 16,
           pSep: 4.84,
           pInit: 4.84,
@@ -6425,6 +6685,12 @@
        */
       function migratePipe(o) {
         if (!o) return;
+        // heat transfer (off by default): ambient, outer film and a bare steel wall
+        if (o.heatOn === undefined) o.heatOn = false;
+        if (o.tAmb === undefined) o.tAmb = 25;
+        if (o.hEnv === undefined) o.hEnv = 10;
+        if (!Array.isArray(o.layers)) o.layers = [{ mat: "cs", tMm: 5.5 }];
+        if (!Array.isArray(o.userMats)) o.userMats = [];
         if (!Array.isArray(o.sections)) o.sections = [];
         const fit = (r) =>
           Object.keys(MATERIALS).find((k) => Math.abs(MATERIALS[k].rough - r) < 1e-9) ||
@@ -6456,6 +6722,7 @@
           $(k).value = String(state[k]);
         });
         $("payne").checked = !!state.payne;
+        $("heatOn").checked = !!state.heatOn;
         $("payne").disabled = state.holdup !== "bb";
         setMode(state.rateMode, true);
         setCtl(state.control, true);
@@ -6484,6 +6751,7 @@
           state[k] = f.num ? +$(k).value || 1 : $(k).value;
         });
         state.payne = $("payne").checked;
+        state.heatOn = $("heatOn").checked;
         $("payne").disabled = state.holdup !== "bb";
         applyVis();
         state.nSeg = Math.round(Math.min(Math.max(state.nSeg, 10), 400));
@@ -6524,6 +6792,12 @@
           "Calculated: the pressure the line delivers at the separator (case C, no choke).",
         );
         $("chokeBox").hidden = nc;
+        $("heatBox").hidden = !state.heatOn;
+        lockField(
+          "tOut",
+          !!state.heatOn,
+          "Calculated by the heat transfer along the line (Flow tab, 2.3).",
+        );
         $("noChoke").hidden = !nc;
         const sp = document.querySelector('#sVar option[value="pSep"]');
         sp.disabled = nc;
@@ -6632,6 +6906,7 @@
           tb.appendChild(tr);
         });
         renderSections();
+        renderWall();
         drawProfileEditor();
       }
 
@@ -6705,6 +6980,139 @@
         state.sections.splice(+d, 1);
         renderSections();
         schedule();
+      }
+
+      /**
+       * A wall material, built-in or added by the user.
+       *
+       * @param {string} id - Material key.
+       * @param {object} [s] - State that holds the user materials (default: the current state).
+       * @returns {{name: string, k: number, cp: number, rho: number} | null} Material, or null.
+       */
+      function wallMaterial(id, s) {
+        if (WALL_MATERIALS[id]) return WALL_MATERIALS[id];
+        const u = ((s || state).userMats || []).find((m) => m.id === id);
+        return u || null;
+      }
+
+      /**
+       * Fills the tables of wall layers and of materials from the state.
+       *
+       * @param {boolean} [layersOnly] - Refresh only the layers (while a material is edited).
+       */
+      function renderWall(layersOnly) {
+        const mats = [
+          ...Object.entries(WALL_MATERIALS).map(([k, m]) => [k, m.name]),
+          ...(state.userMats || []).map((m) => [m.id, m.name || "(unnamed)"]),
+        ];
+        const val = (v, d) => (Number.isFinite(v) ? +(+v).toPrecision(d || 6) : "");
+        $("layHeadT").textContent = `Thickness, ${ul("rough")}`;
+        $("layBody").innerHTML = (state.layers || [])
+          .map((l, i) => {
+            const m = wallMaterial(l.mat);
+            const opts = mats
+              .map(
+                ([k, n]) =>
+                  `<option value="${k}"${k === l.mat ? " selected" : ""}>${esc(n)}</option>`,
+              )
+              .join("");
+            return (
+              `<tr><td><select id="lm${i}" aria-label="Material of layer ${i + 1}">${opts}</select></td>` +
+              `<td><input type="number" step="any" id="lt${i}" value="${val(ud("rough", l.tMm))}" aria-label="Thickness of layer ${i + 1}"></td>` +
+              `<td><input type="number" readonly value="${m ? val(m.k, 4) : ""}" aria-label="Conductivity of layer ${i + 1}"></td>` +
+              `<td><button type="button" data-lay-del="${i}" aria-label="Remove layer ${i + 1}">×</button></td></tr>`
+            );
+          })
+          .join("");
+        if (layersOnly) return;
+        const ro = (v) => `<td><input type="number" readonly value="${val(v, 4)}"></td>`;
+        $("matBody").innerHTML =
+          Object.values(WALL_MATERIALS)
+            .map(
+              (m) =>
+                `<tr><td><input type="text" readonly value="${esc(m.name)}" title="${esc(m.name)}"></td>${ro(m.k)}${ro(m.cp)}${ro(m.rho)}<td></td></tr>`,
+            )
+            .join("") +
+          (state.userMats || [])
+            .map(
+              (m, i) =>
+                `<tr><td><input type="text" id="mn${i}" value="${esc(m.name || "")}" aria-label="Name of material ${i + 1}"></td>` +
+                ["k", "cp", "rho"]
+                  .map(
+                    (f) =>
+                      `<td><input type="number" step="any" id="m${f}${i}" value="${val(m[f])}" aria-label="${f} of material ${i + 1}"></td>`,
+                  )
+                  .join("") +
+                `<td><button type="button" data-mat-del="${i}" aria-label="Remove material ${i + 1}">×</button></td></tr>`,
+            )
+            .join("");
+      }
+
+      /**
+       * Reads the wall layers and the user materials from their tables into the state.
+       */
+      function readWall() {
+        state.layers = (state.layers || []).map((l, i) => ({
+          mat: $("lm" + i) ? $("lm" + i).value : l.mat,
+          tMm: $("lt" + i) ? us("rough", parseFloat($("lt" + i).value)) : l.tMm,
+        }));
+        state.userMats = (state.userMats || []).map((m, i) => ({
+          id: m.id,
+          name: $("mn" + i).value,
+          k: parseFloat($("mk" + i).value),
+          cp: parseFloat($("mcp" + i).value),
+          rho: parseFloat($("mrho" + i).value),
+        }));
+      }
+
+      /**
+       * Handles the buttons of the wall and materials tables: add or remove a layer or a user
+       * material.
+       *
+       * @param {MouseEvent} e - Click event.
+       */
+      function onWallClick(e) {
+        const t = e.target;
+        if (t.id === "addLayer") {
+          const last = (state.layers || []).slice(-1)[0];
+          state.layers.push(last ? { ...last } : { mat: "cs", tMm: 5.5 });
+        } else if (t.id === "addMat") {
+          const n = (state.userMats || []).length + 1;
+          state.userMats.push({
+            id: `user${Date.now()}`,
+            name: `Material ${n}`,
+            k: 1,
+            cp: 1000,
+            rho: 1000,
+          });
+          $("matDet").open = true;
+        } else if (t.dataset.layDel !== undefined) {
+          state.layers.splice(+t.dataset.layDel, 1);
+        } else if (t.dataset.matDel !== undefined) {
+          const id = state.userMats[+t.dataset.matDel].id;
+          if (state.layers.some((l) => l.mat === id)) {
+            toast("This material is used by a wall layer; change the layer first.");
+            return;
+          }
+          state.userMats.splice(+t.dataset.matDel, 1);
+        } else return;
+        renderWall();
+        schedule();
+      }
+
+      /**
+       * Describes the temperature model for the summary and the report.
+       *
+       * @param {object} c - Case (the separator temperature calculated when heat transfer is on).
+       * @returns {string} Text.
+       */
+      function heatText(c) {
+        if (!state.heatOn)
+          return `linear from ${uf("temp", c.tIn, 0)} at the wellhead to ${uf("temp", c.tOut, 0)} at the separator`;
+        const wall = (state.layers || [])
+          .map((l) => `${(wallMaterial(l.mat) || { name: "?" }).name} ${uf("rough", l.tMm, 1)}`)
+          .join(" + ");
+        return `heat transfer: ambient ${uf("temp", state.tAmb, 0)}, outer coefficient ${fx(state.hEnv, 0)} W/(m²·K), wall ${wall || "none"}; ${uf("temp", c.tIn, 0)} at the wellhead, ${uf("temp", c.tOut, 1)} at the separator (calculated)`;
       }
 
       /**
@@ -6814,6 +7222,17 @@
           roughMm: s.roughMm,
           material: s.material,
           sections: (s.sections || []).map((x) => ({ ...x })),
+          heat: s.heatOn
+            ? {
+                on: true,
+                tAmb: s.tAmb,
+                hEnv: s.hEnv,
+                layers: (s.layers || []).map((l) => ({
+                  t: l.tMm / 1000,
+                  k: (wallMaterial(l.mat, s) || { k: NaN }).k,
+                })),
+              }
+            : { on: false },
           nSeg: s.nSeg,
           tIn: s.tIn,
           tOut: s.tOut,
@@ -6875,6 +7294,20 @@
           errs.push(["well", "Water cut must be between 0 and 100 %."]);
         if (!(s.idIn > 0) || !(s.len > 0))
           errs.push(["line", "Length and diameter must be above zero."]);
+        if (s.heatOn) {
+          if (!(s.hEnv >= 0))
+            errs.push(["line", "Outer heat transfer coefficient must be zero or more."]);
+          (s.layers || []).forEach((l, i) => {
+            if (!(l.tMm > 0))
+              errs.push(["line", `Wall layer ${i + 1}: thickness must be above zero.`]);
+            const m = wallMaterial(l.mat, s);
+            if (!m || !(m.k > 0))
+              errs.push([
+                "line",
+                `Wall layer ${i + 1}: choose a material with a conductivity above zero.`,
+              ]);
+          });
+        }
         (s.sections || []).forEach((x, i) => {
           const n = `Pipe section ${i + 2}`;
           if (!(x.s > 0 && x.s < s.len))
@@ -6923,6 +7356,9 @@
         } else if (/^s[sdr]\d+$/.test(id)) {
           readSections();
           schedule();
+        } else if (/^(lt|mn|mk|mcp|mrho)\d+$/.test(id)) {
+          readWall();
+          schedule();
         }
       }
 
@@ -6939,11 +7375,21 @@
           state.roughMm = MATERIALS[e.target.value].rough;
           writeForm();
         }
+        if (/^(mn|mk|mcp|mrho)\d+$/.test(e.target.id)) renderWall(true); // names and k in the layers
+        if (/^lm\d+$/.test(e.target.id)) {
+          readWall();
+          renderWall();
+        }
         if (/^sm\d+$/.test(e.target.id)) {
           readSections();
           const x = state.sections[+e.target.id.slice(2)];
           if (MATERIALS[x.material]) x.roughMm = MATERIALS[x.material].rough;
           renderSections();
+        }
+        if (e.target.id === "heatOn") {
+          // the separator temperature field goes back to the value typed when heat is off
+          readForm();
+          writeForm();
         }
         if (e.target.id === "beanUnit") {
           // show the bean sizes in the new unit
@@ -7180,6 +7626,10 @@
         if (state.control === "wellhead") {
           $("pSep").value = String(+ud("press", R.c.pSep).toFixed(2));
           syncSliderVal("pSep", R.c.pSep);
+        }
+        if (state.heatOn) {
+          $("tOut").value = String(+ud("temp", R.c.tOut).toFixed(1));
+          syncSliderVal("tOut", R.c.tOut);
         }
         try {
           localStorage.setItem("purgelab.case", JSON.stringify(state));
@@ -8168,7 +8618,8 @@
             .sort((a, b) => b[1] - a[1])
             .map(([k, v]) => `${PATN[k] || k} ${fx((100 * v) / st.out.length, 0)}%`)
             .join(" · ") +
-          `. Mixture velocity ${uf("vel", st.first.vm, 2)} at the inlet, ${uf("vel", st.last.vm, 2)} at the separator.`;
+          `. Mixture velocity ${uf("vel", st.first.vm, 2)} at the inlet, ${uf("vel", st.last.vm, 2)} at the separator.` +
+          ` Temperature ${uf("temp", st.first.Tk - 273.15, 1)} in the first segment, ${uf("temp", st.last.Tk - 273.15, 1)} in the last${st.thermal ? " (heat transfer)" : " (linear profile)"}.`;
       }
 
       /**
@@ -9998,6 +10449,7 @@
           `Well: ${dRateOf(c, c[rateKeyOf(c)], 1)}, water cut ${fx(bswOf(c), 1)}%, ${ratioText(c)}, wellhead ${dP(c.pWh, 1)}`,
           `Fluid: ${fx(c.api, 1)} °API, gas SG ${fx(c.gg, 2)}, ${P[c.pvt]} PVT${c.emulsion === "auto" ? ", Brinkman emulsion" : c.emulsion === "user" ? `, Brinkman emulsion, inversion at ${fx(c.invWc, 0)}% water` : ""}`,
           `Flow path: ${pipeText(state)}, ${prof}`,
+          `Temperature: ${heatText(c)}`,
           `Separator: ${dP(c.pSep, 2)}${c.control === "wellhead" ? " (calculated)" : ""}, liquid volume ${uf("vol", c.sepVL, 1)}`,
           `Flow pattern: ${pats} (${H[c.holdup]})`,
           "",
@@ -10244,6 +10696,7 @@
             `${pipeText(state)}, roughness ${uf("rough", c.roughMm, 3)}${(state.sections || []).length ? " (first section)" : ""}`,
           ],
           ["Profile", prof],
+          ["Temperature", heatText(c)],
           [
             "Separator",
             `${dP(c.pSep, 2)}${c.control === "wellhead" ? " (calculated)" : ""}, ${uf("temp", c.tOut, 0)}, liquid ${uf("vol", c.sepVL, 1)}, gas ${uf("vol", c.sepVG, 1)}, N = ${c.sepN}`,
@@ -10586,6 +11039,7 @@ img{width:100%;border:1px solid #edf0f2;border-radius:4px}.warn{background:#fff6
         };
         $("profBody").addEventListener("click", onProfileTableClick);
         $("secBody").addEventListener("click", onSectionClick);
+        $("wallBox").addEventListener("click", onWallClick);
         $("addSec").onclick = addSection;
         $("addPt").onclick = addProfilePoint;
         document
