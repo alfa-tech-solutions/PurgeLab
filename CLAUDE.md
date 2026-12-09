@@ -46,8 +46,10 @@ multiphase flowline aligned to a test separator. Read this file before changing 
   it: run `npm run fix` and then `npm run ci` before every commit.
 - Every equation in the code carries a comment with the technical-reference equation number and
   the source, e.g. `// Eq. 5.38; BB73 Table 1, p. 613`.
-- After a change to the engine, compare the results of the examples at the top of the page with
-  the previous version; only the cases the change is meant to affect may move.
+- Run `npm run ci` (engine tests included) and `npm run test:ui` before every commit. Only the
+  reference cases a change is meant to affect may move; then regenerate
+  `test/data/reference.json` with `scripts/make-reference.js` and say which cases moved and why.
+  A new feature or fix comes with a test in `test/`.
 
 ## Workflow
 
