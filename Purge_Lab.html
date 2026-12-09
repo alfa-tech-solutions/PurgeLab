@@ -293,6 +293,12 @@
         border-color: var(--accent);
         font-weight: 600;
       }
+      .btn.case {
+        background: var(--info-bg);
+        color: var(--info);
+        border-color: var(--info);
+        font-weight: 600;
+      }
       .btn.ghost {
         background: transparent;
       }
@@ -312,6 +318,19 @@
       @media (max-width: 760px) {
         .hdr-right {
           align-items: flex-start;
+        }
+      }
+      @media (max-width: 1100px) {
+        .sb-item.hide-md {
+          display: none;
+        }
+      }
+      @media (max-width: 480px) {
+        .sb-item.hide-xs {
+          display: none;
+        }
+        .status #sbPill {
+          display: none;
         }
       }
       @media (max-width: 640px) {
@@ -1672,18 +1691,30 @@
           <span class="l">Purge time</span><span class="v" id="sbTotal">–</span>
         </div>
         <span class="pill info" id="sbPill">Calculating</span>
-        <div class="sb-item">
+        <div class="sb-item hide-xs">
           <span class="l">Start test at</span><span class="v" id="sbStart">–</span>
         </div>
-        <div class="sb-item hide-sm">
+        <div class="sb-item hide-sm hide-md">
           <span class="l">Inlet / wellhead</span><span class="v" id="sbP">–</span>
         </div>
-        <div class="sb-item hide-sm">
+        <div class="sb-item hide-sm hide-md">
           <span class="l">Max rate</span><span class="v" id="sbMax">–</span>
         </div>
         <span class="sb-spacer"></span>
+        <button class="btn case" type="button" id="caseOpen" title="Open a case file (.json)">
+          <span class="hide-sm">Open case</span><span class="show-sm">Open</span>
+        </button>
+        <button
+          class="btn case"
+          type="button"
+          id="caseSave"
+          title="Save this case as a file (.json)"
+        >
+          <span class="hide-sm">Save case</span><span class="show-sm">Save</span>
+        </button>
+        <input type="file" id="caseFile" accept=".json,application/json" hidden />
         <button class="btn primary" type="button" id="sbSave">
-          <span class="hide-sm">Save as scenario</span><span class="show-sm">Save</span>
+          <span class="hide-sm">Save as scenario</span><span class="show-sm">Scenario</span>
         </button>
       </div>
     </div>
@@ -1963,10 +1994,7 @@
             <div class="chipdetail" id="chipDetail" aria-live="polite" hidden></div>
             <div class="sumact">
               <button class="btn primary" type="button" id="repOpen">Report</button
-              ><button class="btn" type="button" id="copySum">Copy summary</button
-              ><button class="btn" type="button" id="caseSave">Save case (.json)</button
-              ><button class="btn" type="button" id="caseOpen">Open case</button
-              ><input type="file" id="caseFile" accept=".json,application/json" hidden />
+              ><button class="btn" type="button" id="copySum">Copy summary</button>
             </div>
           </section>
 

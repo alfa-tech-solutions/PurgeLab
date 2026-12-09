@@ -154,7 +154,7 @@ request. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and the gi
 - Fonts load from Google Fonts when online; offline, the browser uses its default fonts and
   everything else works the same.
 - **Save as scenario** keeps scenarios in the browser's local storage, on that computer and browser
-  only. Use **Save case (.json)** to keep or share a case.
+  only. Use **Save case** (top bar) to keep or share a case as a `.json` file, and **Open case** to load it again.
 
 ## References
 
