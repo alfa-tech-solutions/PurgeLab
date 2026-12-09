@@ -31,7 +31,9 @@ needed. It can be shared by e-mail or chat and opened on a phone.
   scenarios.
 - **Elevation profile**: drag points on the chart, type them, or paste one or two columns from
   Excel.
-- **Outputs**: animated schematic of the line and separator, charts of new-fluid fraction, meter
+- **Outputs**: animated schematic of the line and separator, with the pressures and temperatures
+  at both ends (Pwh, Twh, Plim, Psep, Tsep) marked as input, calculated or measured, and a first
+  step that explains how they were set, charts of new-fluid fraction, meter
   readings, pressure and holdup along the line, plain-text summary, one-page report (print or PDF),
   and case files (`.json`) that can be opened again later.
 - **Units**: metric (Sm³/d, barg, °C), field (bbl/d, psig, °F), or chosen per quantity under
