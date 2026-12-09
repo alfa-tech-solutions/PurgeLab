@@ -953,7 +953,7 @@
       }
       @media (max-width: 560px) {
         .schem canvas {
-          height: 240px;
+          height: 280px;
         }
       }
       .player {
@@ -2061,7 +2061,11 @@
                 <p class="sub">
                   Elevation profile with vertical scale exaggerated. Pipe color is the share of
                   liquid that already belongs to the new well; the strip below shows the flow
-                  pattern. Point at the line to read local conditions.
+                  pattern. Point at the line to read local conditions. Above the line, the pressures
+                  and temperatures at its two ends (Pwh, Twh, Plim, the line pressure just behind
+                  the choke, Psep, Tsep) and the choke data (bean, pressure drop, critical or
+                  subcritical flow, model), each marked as an input, calculated or measured for the
+                  boundary condition of the case; before Play, a box explains how they were set.
                 </p>
               </div>
             </div>
@@ -8671,7 +8675,7 @@
         const sepW = Math.min(narrow ? 96 : 150, W * 0.24),
           padL = narrow ? 26 : 44,
           padR = sepW + (narrow ? 26 : 44),
-          top = 70,
+          top = narrow ? 104 : 88,
           bot = 58;
         const zs = [st.segs[0].z0].concat(st.segs.map((s) => s.z1));
         let zmin = Math.min(...zs),
@@ -8707,8 +8711,9 @@
               ? "flat profile"
               : `elev. ${fx(ud("len", Math.min(...zs)), 0)} to ${uf("len", Math.max(...zs), 0)}`,
             W - padR,
-            22,
+            66,
           );
+        drawBoundaryValues(ctx, W, narrow, { ink, muted });
         // dry gas: no liquid, so the line shows the gas front (sharp, at the gas transit time)
         const dry = isDry(st);
         const c = dry
@@ -8807,11 +8812,9 @@
         ctx.fillStyle = ink;
         ctx.font = '600 11px "IBM Plex Sans", sans-serif';
         ctx.textAlign = "left";
-        const wly = Math.max(wy - 50, 16);
+        const wly = Math.max(wy - 50, narrow ? 62 : 50);
         ctx.fillText("Wellhead", Math.max(wx - 10, 4), wly);
-        ctx.font = '10.5px "IBM Plex Mono", monospace';
-        ctx.fillStyle = muted;
-        ctx.fillText(dP(R.c.pWh, 1), Math.max(wx - 10, 4) + 62, wly);
+
         const zEnd = zs[zs.length - 1],
           sh = narrow ? 54 : 70,
           sx = W - sepW - (narrow ? 10 : 16);
@@ -8872,6 +8875,14 @@
           sx + sepW / 2,
           syc + sh * 0.82,
         );
+        // step 0, before the new fluid moves: how the boundary values were set
+        if (tNow === 0 && !playing)
+          drawStepZero(ctx, narrow ? 6 : padL, top, narrow ? W - 6 : W - padR, Hh - bot, {
+            ink,
+            surf,
+            narrow,
+            H: Hh,
+          });
 
         if (hoverJ !== null && st.out[hoverJ]) {
           const o = st.out[hoverJ],
@@ -8913,6 +8924,204 @@
           ctx.textAlign = "left";
           lines.forEach((l, k) => ctx.fillText(l, bx + 9, by + 18 + k * 15));
         }
+      }
+
+      /**
+       * Pressures and temperatures at the two ends of the line and the choke data, each with where
+       * it comes from in the boundary condition of the case: an input, calculated by the tool, or
+       * measured.
+       *
+       * @returns {{wh: Array, choke: Array, sep: Array}} [name, value, source] at the wellhead, at
+       *   the choke and at the separator.
+       */
+      function boundaryValues() {
+        const c = R.c,
+          ch = R.ch,
+          noChoke = c.control === "wellhead";
+        const plimSrc = noChoke ? "= Pwh" : c.pLineMode === "meas" ? "measured" : "calculated";
+        const model = c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva";
+        let choke;
+        if (noChoke) choke = [["", "none", "case C"]];
+        else if (!ch.bean) choke = [["Bean", "none passes the rate", "calculated"]];
+        else
+          choke = [
+            [
+              "Bean",
+              dBean(ch.bean, c.control === "choke" ? 0 : 1),
+              c.control === "choke" ? "input" : "calculated",
+            ],
+            ["ΔP", dP(c.pWh - bar(ch.P2), 2), "calculated"],
+            ...(ch.op ? [["Flow", ch.op.critical ? "critical" : "subcritical", "calculated"]] : []),
+            ["Model", model, "input"],
+          ];
+        return {
+          choke,
+          wh: [
+            ["Pwh", dP(c.pWh, 1), "input"],
+            ["Twh", uf("temp", c.tIn, 0), "input"],
+            ["Plim", dP(bar(ch.P2), 2), plimSrc],
+          ],
+          sep: [
+            ["Psep", dP(c.pSep, 2), noChoke ? "calculated" : "input"],
+            ["Tsep", uf("temp", c.tOut, 0), "input"],
+          ],
+        };
+      }
+
+      /**
+       * Writes the boundary values over the schematic: wellhead on the left, separator on the
+       * right (two rows on a narrow screen). Calculated values are in the accent colour.
+       *
+       * @param {CanvasRenderingContext2D} ctx - Context.
+       * @param {number} W - Canvas width, px.
+       * @param {boolean} narrow - Narrow layout.
+       * @param {{ink: string, muted: string}} col - Colours.
+       */
+      function drawBoundaryValues(ctx, W, narrow, col) {
+        const bv = boundaryValues(),
+          acc = css("--accent");
+        /**
+         * Writes one group of values from x, to the right or ending at x.
+         *
+         * @param {string} title - Group name.
+         * @param {Array} items - [name, value, source] items.
+         * @param {number} x - Anchor, px.
+         * @param {number} y - Baseline, px.
+         * @param {boolean} right - Anchor is the right end.
+         */
+        const row = (title, items, x, y, right) => {
+          const parts = [
+            [title.toUpperCase() + "  ", col.muted, '600 10px "IBM Plex Mono", monospace'],
+          ];
+          items.forEach(([n, v, src], k) => {
+            parts.push([`${n} `, col.muted, '11px "IBM Plex Mono", monospace']);
+            parts.push([v, src === "input" ? col.ink : acc, '600 11px "IBM Plex Mono", monospace']);
+            parts.push([
+              ` ${src}${k < items.length - 1 ? "   " : ""}`,
+              col.muted,
+              'italic 10px "IBM Plex Sans", sans-serif',
+            ]);
+          });
+          const width = parts.reduce((w, [t, , f]) => {
+            ctx.font = f;
+            return w + ctx.measureText(t).width;
+          }, 0);
+          let cx = right ? x - width : x;
+          ctx.textAlign = "left";
+          parts.forEach(([t, color, f]) => {
+            ctx.font = f;
+            ctx.fillStyle = color;
+            ctx.fillText(t, cx, y);
+            cx += ctx.measureText(t).width;
+          });
+        };
+        if (narrow) {
+          row("Wellhead", bv.wh.slice(0, 2), 8, 16, false);
+          row("Line", bv.wh.slice(2), 8, 31, false);
+          // the choke data take two rows on a narrow screen
+          row("Choke", bv.choke.slice(0, 2), 8, 46, false);
+          const more = bv.choke.length > 2;
+          if (more) row("     ", bv.choke.slice(2), 8, 61, false);
+          row("Separator", bv.sep, 8, more ? 76 : 61, false);
+        } else {
+          row("Wellhead", bv.wh, 8, 18, false);
+          row("Choke", bv.choke, 8, 34, false);
+          row("Separator", bv.sep, W - 8, 50, true);
+        }
+      }
+
+      /**
+       * Step 0 of the animation, shown before it starts: a box over the line that says, for the
+       * boundary condition of the case, which values were given and how the others were found.
+       *
+       * @param {CanvasRenderingContext2D} ctx - Context.
+       * @param {number} x0 - Left of the line area, px.
+       * @param {number} y0 - Top of the line area, px.
+       * @param {number} x1 - Right of the line area, px.
+       * @param {number} y1 - Bottom of the line area, px.
+       * @param {{ink: string, surf: string, narrow: boolean, H: number}} col - Colours, narrow
+       *   layout and canvas height.
+       */
+      function drawStepZero(ctx, x0, y0, x1, y1, col) {
+        const c = R.c,
+          ch = R.ch,
+          tw = `Temperature: linear from Twh ${uf("temp", c.tIn, 0)} at the wellhead to Tsep ${uf("temp", c.tOut, 0)} at the separator.`;
+        const plim = dP(bar(ch.P2), 2);
+        const chokeLine = ch.op
+          ? `Choke (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}): pressure drop ${dP(c.pWh - bar(ch.P2), 2)} from Pwh to Plim, ${ch.op.critical ? "critical" : "subcritical"} flow.`
+          : "";
+        const lines =
+          c.control === "wellhead"
+            ? [
+                "Case C · rate + wellhead, no choke",
+                `Given: rate ${dRateOf(c, c[rateKeyOf(c)], 1)} and Pwh ${dP(c.pWh, 1)}. With no choke the line starts at the wellhead: Plim (line inlet pressure) = Pwh.`,
+                `The line is solved for the separator pressure it delivers: Psep ${dP(c.pSep, 2)} (calculated).`,
+                tw,
+              ]
+            : c.control === "choke"
+              ? [
+                  "Case B · choke + wellhead",
+                  `Given: bean ${dBean(c.bean, 0)}, Pwh ${dP(c.pWh, 1)} and Psep ${dP(c.pSep, 2)}.`,
+                  `The rate is solved so that the choke and the line agree: ${dRateOf(c, c[rateKeyOf(c)], 1)}, with Plim ${plim} (${c.pLineMode === "meas" ? "measured" : "calculated"}), the line pressure just behind the choke.`,
+                  chokeLine,
+                  tw,
+                ]
+              : [
+                  "Case A · rate + separator",
+                  `Given: rate ${dRateOf(c, c[rateKeyOf(c)], 1)}, Pwh ${dP(c.pWh, 1)} and Psep ${dP(c.pSep, 2)}.`,
+                  c.pLineMode === "meas"
+                    ? `Plim ${plim} is measured; the line marched from the separator needs ${dP(bar(ch.pLineCalc), 2)}.`
+                    : `The line is marched from the separator to the choke: Plim ${plim} (calculated), the line pressure just behind the choke.`,
+                  ch.bean
+                    ? `The choke takes Pwh down to Plim with a bean of about ${dBean(ch.bean, 1)}.`
+                    : "No bean can pass this rate: the line needs more than the wellhead pressure.",
+                  chokeLine,
+                  tw,
+                ];
+        lines.push("Press Play to follow the new fluid along the line.");
+        const shown = lines.filter((l) => l);
+        const maxW = col.narrow ? x1 - x0 : Math.min(x1 - x0 - 20, 560);
+        const wrap = (t, font) => {
+          ctx.font = font;
+          const out = [];
+          let cur = "";
+          t.split(" ").forEach((w) => {
+            const next = cur ? cur + " " + w : w;
+            if (ctx.measureText(next).width > maxW - 24 && cur) {
+              out.push(cur);
+              cur = w;
+            } else cur = next;
+          });
+          if (cur) out.push(cur);
+          return out;
+        };
+        const fTitle = `600 ${col.narrow ? 11 : 12}px "IBM Plex Sans", sans-serif`,
+          fBody = `${col.narrow ? 10.5 : 11.5}px "IBM Plex Sans", sans-serif`;
+        const rows = [];
+        shown.forEach((l, k) =>
+          wrap(l, k ? fBody : fTitle).forEach((t) => rows.push([t, k ? fBody : fTitle])),
+        );
+        const lh = col.narrow ? 14 : 16,
+          bh = rows.length * lh + 16,
+          bw = maxW,
+          bx = (x0 + x1) / 2 - bw / 2,
+          // below the boundary values written at the top (Plim, choke and separator rows)
+          by = Math.max(col.narrow ? 84 : 58, Math.min((y0 + y1) / 2 - bh / 2, col.H - bh - 4));
+        ctx.fillStyle = col.surf;
+        ctx.globalAlpha = 0.94;
+        roundRect(ctx, bx, by, bw, bh, 6);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = col.ink;
+        ctx.lineWidth = 1;
+        roundRect(ctx, bx, by, bw, bh, 6);
+        ctx.stroke();
+        ctx.fillStyle = col.ink;
+        ctx.textAlign = "left";
+        rows.forEach(([t, f], k) => {
+          ctx.font = f;
+          ctx.fillText(t, bx + 12, by + 20 + k * lh);
+        });
       }
 
       /**
