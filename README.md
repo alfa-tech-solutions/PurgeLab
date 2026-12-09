@@ -33,8 +33,11 @@ needed. It can be shared by e-mail or chat and opened on a phone.
   choosing a material sets its typical roughness (Moody, 1944).
 - **Elevation profile**: drag points on the chart, type them, or paste one or two columns from
   Excel.
-- **Outputs**: animated schematic of the line and separator, charts of new-fluid fraction, meter
-  readings, pressure and holdup along the line, plain-text summary, one-page report (print or PDF),
+- **Outputs**: animated schematic of the line and separator, with the pressures and temperatures
+  at both ends (Pwh, Twh, Plim, Psep, Tsep) and the choke data (bean, pressure drop, critical or
+  subcritical flow, model) marked as input, calculated or measured, and a first step that explains
+  how they were set, charts of new-fluid fraction, meter readings, pressure and holdup along the
+  line, plain-text summary, one-page report (print or PDF),
   and case files (`.json`) that can be opened again later.
 - **Units**: metric (Sm³/d, barg, °C), field (bbl/d, psig, °F), or chosen per quantity under
   **Custom** (for example kgf/cm², kPa, K, MMscf/d). Every length and distance (pipe length,
@@ -68,6 +71,7 @@ scripts/make-reference.js   recomputes the expected results of the tests (only f
 test/               automated tests: engine (npm test) and page in a browser (npm run test:ui)
 server/worker.js    the server (Cloudflare Worker): serves the page and runs the engine at /api
 wrangler.toml       Cloudflare settings of the server
+case_study/         case files (.json) of the examples, opened with Open case; new studies go here
 README.md           this file
 docs/technical-reference.md   every equation and numerical method, numbered
 references/README.md          index of the cited papers and books (PDFs kept locally)
@@ -182,7 +186,8 @@ pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and t
 - Fonts load from Google Fonts when online; offline, the browser uses its default fonts and
   everything else works the same.
 - **Save as scenario** keeps scenarios in the browser's local storage, on that computer and browser
-  only. Use **Save case (.json)** to keep or share a case.
+  only. Use **Save case** (top bar) to keep or share a case as a `.json` file, under a name
+  you type, and **Open case** to load it again.
 
 ## References
 
