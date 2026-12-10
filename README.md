@@ -38,6 +38,8 @@ needed. It can be shared by e-mail or chat and opened on a phone.
   subcritical flow, model) marked as input, calculated or measured, charts of new-fluid fraction,
   meter readings, pressure and holdup along the line, plain-text summary, one-page report (print
   or PDF), and case files (`.json`) that can be opened again later.
+- **Technical reference**: the **Download PDF** button at the bottom of the page gives the full
+  technical reference as a PDF, offline too.
 - **Units**: metric (Sm³/d, barg, °C), field (bbl/d, psig, °F), or chosen per quantity under
   **Custom** (for example kgf/cm², kPa, K, MMscf/d). Every length and distance (pipe length,
   profile, charts) uses the same unit.
@@ -46,8 +48,8 @@ needed. It can be shared by e-mail or chat and opened on a phone.
 
 The full description of every equation and numerical method, numbered so the code can cite
 them, is in [docs/technical-reference.md](docs/technical-reference.md) (also as a PDF,
-[docs/technical-reference.pdf](docs/technical-reference.pdf)). The **Method** section at
-the bottom of the page shows a summary. In short:
+[docs/technical-reference.pdf](docs/technical-reference.pdf), which the page carries for its
+**Download PDF** button). In short:
 
 | Part             | Model                                                                                                                                       |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -74,7 +76,8 @@ wrangler.toml       Cloudflare settings of the server
 case_study/         case files (.json) of the examples, opened with Open case; new studies go here
 README.md           this file
 docs/technical-reference.md   every equation and numerical method, numbered (the source)
-docs/technical-reference.pdf  the same, as a PDF made by scripts/docs-pdf.js (npm run docs:pdf)
+docs/technical-reference.pdf  the same, as a PDF made by scripts/docs-pdf.js (npm run docs:pdf),
+                              which also puts it in Purge_Lab.html for the Download PDF button
 references/README.md          index of the cited papers and books (PDFs kept locally)
 CLAUDE.md           instructions for Claude Code working in this repository
 eslint.config.js    lint rules for the JavaScript in the page
@@ -93,10 +96,11 @@ scripts/giticket.py commit-msg hook: adds [PURGE-12]: to commit messages
 
 The file is organized top to bottom, and a comment at its top describes the layout:
 
-1. `<head>`: page style (CSS) and the KaTeX style.
-2. `<body>`: the page structure (status bar, inputs panel, results, charts, Method, report).
-3. Third-party libraries, unmodified: Chart.js 4.4.1 and KaTeX 0.16.11 (MIT License). Do not
-   edit these blocks.
+1. `<head>`: page style (CSS).
+2. `<body>`: the page structure (status bar, inputs panel, results, charts, technical reference,
+   report).
+3. The technical reference PDF, in base64, written by `npm run docs:pdf`, and Chart.js 4.4.1 (MIT
+   License, unmodified). Do not edit these blocks.
 4. Calculation engine, one `<script>` block per module, in the order of the calculation:
    `units`, `pvt`, `friction`, `holdup`, `hydraulics`, `choke`, `transport`, `model`. Each block
    adds a namespace to `PurgeLab` (for example `PurgeLab.pvt`), and the last one gathers the public
@@ -148,8 +152,8 @@ npm run check    # checks the code and the formatting
 npm run fix      # fixes what can be fixed automatically
 npm test         # engine tests
 npm run test:ui  # page tests, in a headless browser
-npm run docs:pdf # makes docs/technical-reference.pdf from the Markdown (after editing it)
-npm run ci       # check + engine tests + PDF in step with the Markdown (before every commit)
+npm run docs:pdf # makes docs/technical-reference.pdf from the Markdown and puts it in the page
+npm run ci       # check + engine tests + PDF in step with the Markdown and the page
 ```
 
 `npm run ci` and `npm run test:ui` must finish without errors; GitHub runs both on every push and
@@ -157,7 +161,7 @@ pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and t
 
 ### Tests
 
-- **Engine** (`test/engine.test.js`, `npm test`). The engine of the page is built as a module
+- **Engine** (`test/engine*.test.js`, `npm test`). The engine of the page is built as a module
   (`dist/worker/engine.js`) and run in Node with its built-in test runner. Two kinds of tests:
   - _Reference results._ `test/data/reference.json` holds 76 cases (oil, liquid and gas wells,
     dry gas, every holdup model and PVT correlation, choke modes, boundary conditions A, B and C,
@@ -170,10 +174,11 @@ pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and t
   - _Solver checks_, independent of stored numbers: each solver returns a point that satisfies
     its own equation (maximum rate, Eq. 9.2; rate set by the bean, Eq. 7.15; separator pressure
     with no choke, Eq. 6.17), and the surface rates of a gas well follow Eq. 2.7.
-- **Page** (`test/ui.test.js`, `npm run test:ui`). `Purge_Lab.html` is opened in a headless
+- **Page** (`test/ui*.test.js`, `npm run test:ui`). `Purge_Lab.html` is opened in a headless
   Chromium (Playwright) and used by clicking: the page opens with a result, the three input
   tabs, every example, boundary conditions A, B and C (which inputs are locked and the value
-  shown), dry gas (milestones and animation) and New study. Any JavaScript error fails the test.
+  shown), dry gas (milestones and animation), New study and the Download PDF button. Any
+  JavaScript error fails the test.
 
 ### Working with the code
 

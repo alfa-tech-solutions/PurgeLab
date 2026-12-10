@@ -1,9 +1,11 @@
 // Builds the PDF of the technical reference from its Markdown, and checks that they agree.
 //
-//   node scripts/docs-pdf.js          writes docs/technical-reference.pdf and records, in
-//                                     docs/technical-reference.pdf.json, the SHA-256 of the
-//                                     Markdown it was made from
-//   node scripts/docs-pdf.js --check  fails if the Markdown changed since the PDF was made
+//   node scripts/docs-pdf.js          writes docs/technical-reference.pdf, records in
+//                                     docs/technical-reference.pdf.json the SHA-256 of the
+//                                     Markdown it was made from, and puts the PDF (base64) in
+//                                     Purge_Lab.html, for its Download PDF button
+//   node scripts/docs-pdf.js --check  fails if the Markdown changed since the PDF was made, or
+//                                     if the PDF in Purge_Lab.html is not this PDF
 //
 // The Markdown is the source: edit it, then run `npm run docs:pdf` and commit both files. The
 // equations are GitHub math (```math blocks and $`...`$ inline) and are drawn with KaTeX; the
@@ -17,6 +19,10 @@ import { pathToFileURL } from "node:url";
 const MD = "docs/technical-reference.md";
 const PDF = "docs/technical-reference.pdf";
 const STAMP = "docs/technical-reference.pdf.json";
+const PAGE = "Purge_Lab.html";
+
+/** The block of Purge_Lab.html that carries the PDF in base64. */
+const PDF_BLOCK = /(<script type="text\/plain" id="techRefPdf">)([^<]*)(<\/script>)/;
 
 /**
  * SHA-256 of a file, in hexadecimal.
@@ -43,8 +49,26 @@ function check() {
     console.error(`${PDF} is out of date with ${MD}: run \`npm run docs:pdf\` and commit both.`);
     return false;
   }
-  console.log(`${PDF} matches ${MD}`);
+  const block = readFileSync(PAGE, "utf8").match(PDF_BLOCK);
+  if (!block || block[2] !== readFileSync(PDF).toString("base64")) {
+    console.error(`The PDF in ${PAGE} is not ${PDF}: run \`npm run docs:pdf\` and commit it.`);
+    return false;
+  }
+  console.log(`${PDF} matches ${MD}, and ${PAGE} carries it`);
   return true;
+}
+
+/**
+ * Puts the PDF, in base64, in the block of Purge_Lab.html that the Download PDF button reads.
+ */
+function embed() {
+  const page = readFileSync(PAGE, "utf8");
+  if (!PDF_BLOCK.test(page)) throw new Error(`no techRefPdf block in ${PAGE}`);
+  const b64 = readFileSync(PDF).toString("base64");
+  writeFileSync(
+    PAGE,
+    page.replace(PDF_BLOCK, (_, a, __, c) => a + b64 + c),
+  );
 }
 
 /**
@@ -145,7 +169,8 @@ async function build() {
   await browser.close();
   rmSync(dir, { recursive: true, force: true });
   writeFileSync(STAMP, JSON.stringify({ source: MD, sha256: hash }, null, 2) + "\n");
-  console.log(`Wrote ${PDF} from ${MD}`);
+  embed();
+  console.log(`Wrote ${PDF} from ${MD}, and put it in ${PAGE}`);
 }
 
 if (process.argv.includes("--check")) process.exit(check() ? 0 : 1);

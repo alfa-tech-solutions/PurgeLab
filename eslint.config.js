@@ -49,7 +49,7 @@ export default [
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "script",
-      globals: { ...globals.browser, Chart: "readonly", katex: "readonly" },
+      globals: { ...globals.browser, Chart: "readonly" },
     },
     rules: RULES,
   },
