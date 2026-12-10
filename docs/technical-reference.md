@@ -129,6 +129,21 @@ D = 0.0254\,D_{\mathrm{in}}, \qquad A = \frac{\pi D^2}{4}, \qquad
 \qquad\text{(2.2)}
 ```
 
+**Pipe sections.** The line can be made of several sections with different diameters, materials
+and roughness. The first section starts at the wellhead and has the diameter and roughness of
+the Flow tab; each further section starts at a given distance and runs to the start of the next
+one, or to the separator. Eq. (2.2) gives $`D`$, $`A`$ and $`\varepsilon/D`$ of each section,
+and every segment of Section 6.1 takes those of the section it belongs to. Choosing a material
+sets a typical absolute roughness, which can then be changed; only the roughness enters the
+calculation:
+
+| Material                    | $`\varepsilon`$, mm | $`\varepsilon`$, ft (`MO44`) |
+| --------------------------- | ------------------- | ---------------------------- |
+| Carbon steel, commercial    | 0.046               | 0.00015                      |
+| Galvanized iron             | 0.15                | 0.0005                       |
+| Cast iron                   | 0.26                | 0.00085                      |
+| Drawn tubing (and plastics) | 0.0015              | 0.000005                     |
+
 ### 2.2 Surface rates
 
 The well stream is described at standard conditions (15.56 °C and 101.325 kPa) by one rate plus
@@ -1029,6 +1044,13 @@ into $`N`$ equal segments (`nSeg`):
 \qquad\text{(6.1)}
 ```
 
+When the line has several pipe sections (Section 2.1), the start of each section that does not
+fall on a point $`s_j`$ is added to the grid, so that no segment spans two sections: a segment
+cut there becomes two shorter ones, and the line has $`N`$ plus that number of segments. Each
+segment then has its own length $`\Delta s_j = s_{j+1} - s_j`$ and the diameter, area and
+relative roughness of its section, which Sections 6.3 to 6.6 use in place of a single
+$`D`$, $`A`$ and $`\varepsilon/D`$. With one section the grid is exactly Eq. (6.1).
+
 The elevation at any distance is interpolated linearly between the profile points:
 
 ```math
@@ -1140,9 +1162,12 @@ The march also integrates the quantities that set the purge.
 **Inventories:**
 
 ```math
-V_L = \sum_j A\,\Delta s\,H_{L,j}, \qquad V_G = \sum_j A\,\Delta s\,(1 - H_{L,j})
+V_L = \sum_j A_j\,\Delta s_j\,H_{L,j}, \qquad V_G = \sum_j A_j\,\Delta s_j\,(1 - H_{L,j})
 \qquad\text{(6.12)}
 ```
+
+with $`A_j`$ the cross-section of the section of segment $`j`$; the pipe volume is
+$`\sum_j A_j\,\Delta s_j`$.
 
 **Mean transit times.** The new liquid crosses each segment at the in-situ liquid velocity of
 Eq. (5.4):
@@ -1952,6 +1977,11 @@ rate the separator liquid washout (Eq. 8.3) is slow and usually sets the purge t
 
 **Thermal.** Linear temperature between wellhead and separator; no heat-transfer calculation.
 
+**Pipe sections.** A change of diameter only changes the pipe of the segments on each side
+(Section 6.1): the local loss of an expansion or a contraction and the change of kinetic energy
+across it are not modelled. They are small next to the friction of a flowline but can matter
+for a large change of diameter at high velocity.
+
 **Hydraulics.** The closures and their simplifications are those of Section 5: no droplet
 entrainment in annular flow, slug friction on the unit average with the slip density, the
 Beggs & Brill correlation with the rough-pipe no-slip factor.
@@ -1990,6 +2020,7 @@ is the identifier the code comments use.
 | `LM49`  | Lockhart, R.W., Martinelli, R.C. (1949). Proposed correlation of data for isothermal two-phase, two-component flow in pipes. Chem. Eng. Prog. 45(1), 39–48.                                              | Eq. 5.27 (via `SH06`)                              |
 | `MC90`  | McCain, W.D. (1990). The Properties of Petroleum Fluids, 2nd ed. PennWell.                                                                                                                               | Eq. 3.23                                           |
 | `MC91`  | McCain, W.D. (1991). Reservoir-fluid property correlations: state of the art. SPE Reservoir Engineering 6(2), 266–272.                                                                                   | Eqs. 3.21 to 3.23                                  |
+| `MO44`  | Moody, L.F. (1944). Friction factors for pipe flow. Trans. ASME 66(8), 671–684.                                                                                                                          | Section 2.1 (roughness of the materials)           |
 | `PA79`  | Payne, G.A., Palmer, C.M., Brill, J.P., Beggs, H.D. (1979). Evaluation of inclined-pipe, two-phase liquid holdup and pressure-loss correlations using experimental data. JPT 31(9), 1198–1208.           | Eqs. 5.42, 5.43                                    |
 | `SA86`  | Sachdeva, R., Schmidt, Z., Brill, J.P., Blais, R.M. (1986). Two-phase flow through chokes. SPE 15657.                                                                                                    | Eqs. 7.5 to 7.10                                   |
 | `SH06`  | Shoham, O. (2006). Mechanistic Modeling of Gas-Liquid Two-Phase Flow in Pipes. SPE.                                                                                                                      | Eqs. 5.27, 5.37, 5.40, 5.41                        |
@@ -2029,6 +2060,7 @@ Status:
 | Doc Eq.          | Quantity                                   | Key     | Location in the source                                                       | Via                                      | Status                  |
 | ---------------- | ------------------------------------------ | ------- | ---------------------------------------------------------------------------- | ---------------------------------------- | ----------------------- |
 | 2.1 to 2.7       | Pressures, geometry, surface rates         | –       | –                                                                            | –                                        | Own                     |
+| 2.1 (table)      | Absolute roughness of the pipe materials   | `MO44`  | Fig. 1 (values in ft)                                                        | –                                        | To check                |
 | 3.1, 3.2         | Unit conversions, oil specific gravity     | –       | standard definitions                                                         | –                                        | Own                     |
 | 3.3              | $`R_s`$, Standing                          | `ST81`  | equation form of the `ST47` chart                                            | `EB18`, App. A, item 19 (PDF p. 268)     | Note (13.2.1)           |
 | 3.4              | $`R_s`$, Vasquez & Beggs                   | `VB80`  | Eq. (2), p. 969                                                              | –                                        | Note (13.2.13)          |
@@ -2155,6 +2187,10 @@ Status:
     The full form, its equation number and page are to be checked in the paper, which is not
     yet in the `references/` folder; the equal-density form is quoted in the DOE/NETL report
     DE-FC26-03NT15403 (2008), section "Phase inversion".
+17. **Roughness of the materials (Section 2.1).** The values are those of the Moody (1944)
+    diagram, converted from feet; they are typical of new pipe. The figure and the page are to be
+    checked in the paper, which is not yet in the `references/` folder. Old, corroded or scaled
+    pipe is rougher: enter the roughness directly.
 
 ## Appendix A. Constants
 
@@ -2186,7 +2222,7 @@ Block and function names refer to the engine blocks of `Purge_Lab.html` (`PurgeL
 | Equations                          | Block                           | Function                                             |
 | ---------------------------------- | ------------------------------- | ---------------------------------------------------- |
 | 2.1                                | `units`                         | `bargToPa`                                           |
-| 2.2                                | `hydraulics`                    | `steady`                                             |
+| 2.2                                | `hydraulics`                    | `pipeSections`                                       |
 | 2.3 to 2.7                         | `hydraulics`                    | `surfaceRates` (2.6: also `steady`, `upstreamState`) |
 | 3.1                                | `units`                         | `psia`, `degF`, `degR`                               |
 | 3.2, 3.7, 3.12, 3.13, 3.18 to 3.30 | `pvt`                           | `pvt`                                                |
@@ -2205,7 +2241,7 @@ Block and function names refer to the engine blocks of `Purge_Lab.html` (`PurgeL
 | 5.21 to 5.25                       | `holdup`                        | `annular`                                            |
 | 5.34, 5.35                         | `holdup`                        | `driftFlux`                                          |
 | 5.36 to 5.45                       | `holdup`                        | `beggsBrill`                                         |
-| 6.1 to 6.3                         | `hydraulics`                    | `buildSegments`                                      |
+| 6.1 to 6.3 (and sections)          | `hydraulics`                    | `buildSegments`                                      |
 | 6.4 to 6.16                        | `hydraulics`                    | `steady`                                             |
 | 6.17                               | `hydraulics`                    | `separatorPressure`                                  |
 | 7.1 to 7.4                         | `choke`                         | `upstreamState`                                      |
@@ -2257,6 +2293,7 @@ links.
 | `LM49`  | not in the folder yet                                                               | –          |
 | `MC90`  | `1990-book-mccain-properties-petroleum-fluids.pdf`                                  | (to add)   |
 | `MC91`  | `1991-article-mccain-reservoir-fluid-property-correlations-state-of-the-art.pdf`    | (to add)   |
+| `MO44`  | not in the folder yet                                                               | –          |
 | `PA79`  | `1979-article-payne-inclined-pipe-holdup-pressure-loss-correlations.pdf`            | (to add)   |
 | `SA86`  | `1986-article-sachdeva-two-phase-flow-through-chokes.pdf`                           | (to add)   |
 | `SH06`  | `2006-book-shoham-mechanistic-modeling-gas-liquid-flow-pipes.pdf`                   | (to add)   |
