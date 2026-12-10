@@ -689,6 +689,20 @@
       }
       table.secs input {
         padding: 4px 3px;
+        font-size: 12px;
+        appearance: textfield; /* no spinner: it hides digits in the narrow columns */
+      }
+      table.secs input::-webkit-inner-spin-button,
+      table.secs input::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+      }
+      table.secs button {
+        padding: 2px 2px;
+      }
+      table.secs td.secn {
+        color: var(--muted);
+        text-align: center;
       }
       table.prof button {
         border: 0;
@@ -961,13 +975,13 @@
       .schem canvas {
         display: block;
         width: 100%;
-        height: 300px;
+        height: 330px;
         cursor: crosshair;
         touch-action: pan-y;
       }
       @media (max-width: 560px) {
         .schem canvas {
-          height: 280px;
+          height: 310px;
         }
       }
       .player {
@@ -1909,14 +1923,16 @@
                 </div>
                 <table class="prof secs" aria-label="Further pipe sections" id="secTable" hidden>
                   <colgroup>
-                    <col style="width: 23%" />
-                    <col style="width: 19%" />
-                    <col style="width: 33%" />
-                    <col style="width: 18%" />
+                    <col style="width: 5%" />
+                    <col style="width: 22%" />
+                    <col style="width: 17%" />
+                    <col style="width: 25%" />
+                    <col style="width: 24%" />
                     <col style="width: 7%" />
                   </colgroup>
                   <thead>
                     <tr>
+                      <th>#</th>
                       <th id="secHeadS">Starts at, m</th>
                       <th>ID, in</th>
                       <th>Material</th>
@@ -2110,7 +2126,7 @@
                   and temperatures at its two ends (Pwh, Twh, Plim, the line pressure just behind
                   the choke, Psep, Tsep) and the choke data (bean, pressure drop, critical or
                   subcritical flow, model), each marked as an input, calculated or measured for the
-                  boundary condition of the case; before Play, a box explains how they were set.
+                  boundary condition of the case.
                 </p>
               </div>
             </div>
@@ -5589,6 +5605,16 @@
             help: "Measured length of the flowline, not horizontal distance. Changing it rescales the elevation profile.",
           },
           {
+            id: "nSeg",
+            label: "Pipe segments",
+            unit: "cells",
+            min: 10,
+            max: 400,
+            step: 1,
+            typ: [30, 400],
+            help: "Number of calculation cells. Results converge from about 30; use more for detailed profiles.",
+          },
+          {
             id: "idIn",
             label: "Internal diameter",
             unit: "in",
@@ -5616,16 +5642,6 @@
             max: 3,
             typ: [0, 1],
             help: "New carbon steel about 0.046 mm (0.0018 in); corroded or scaled pipe 0.15–1 mm; flexible or plastic pipe close to 0.",
-          },
-          {
-            id: "nSeg",
-            label: "Pipe segments",
-            unit: "cells",
-            min: 10,
-            max: 400,
-            step: 1,
-            typ: [30, 400],
-            help: "Number of calculation cells. Results converge from about 30; use more for detailed profiles.",
           },
         ],
         sep: [
@@ -6753,7 +6769,7 @@
         $("secBody").innerHTML = secs
           .map(
             (x, i) =>
-              `<tr><td><input type="number" step="any" id="ss${i}" value="${val("len", x.s)}" aria-label="Start of section ${i + 2}"></td>` +
+              `<tr><td class="secn">${i + 2}</td><td><input type="number" step="any" id="ss${i}" value="${val("len", x.s)}" aria-label="Start of section ${i + 2}"></td>` +
               `<td><input type="number" step="any" id="sd${i}" value="${val(null, x.idIn)}" aria-label="Internal diameter of section ${i + 2}"></td>` +
               `<td><select id="sm${i}" aria-label="Material of section ${i + 2}">${opts(x.material)}</select></td>` +
               `<td><input type="number" step="any" id="sr${i}" value="${val("rough", x.roughMm)}" aria-label="Roughness of section ${i + 2}"></td>` +
@@ -8964,7 +8980,7 @@
         const sepW = Math.min(narrow ? 96 : 150, W * 0.24),
           padL = narrow ? 26 : 44,
           padR = sepW + (narrow ? 26 : 44),
-          top = narrow ? 104 : 88,
+          top = narrow ? 128 : 120, // room for the boundary values and the labels above the line
           bot = 58;
         const zs = [st.segs[0].z0].concat(st.segs.map((s) => s.z1));
         let zmin = Math.min(...zs),
@@ -9179,15 +9195,6 @@
           sx + sepW / 2,
           syc + sh * 0.82,
         );
-        // step 0, before the new fluid moves: how the boundary values were set
-        if (tNow === 0 && !playing)
-          drawStepZero(ctx, narrow ? 6 : padL, top, narrow ? W - 6 : W - padR, Hh - bot, {
-            ink,
-            surf,
-            narrow,
-            H: Hh,
-          });
-
         if (hoverJ !== null && st.out[hoverJ]) {
           const o = st.out[hoverJ],
             s = o.seg,
@@ -9332,100 +9339,6 @@
           row("Choke", bv.choke, 8, 34, false);
           row("Separator", bv.sep, W - 8, 50, true);
         }
-      }
-
-      /**
-       * Step 0 of the animation, shown before it starts: a box over the line that says, for the
-       * boundary condition of the case, which values were given and how the others were found.
-       *
-       * @param {CanvasRenderingContext2D} ctx - Context.
-       * @param {number} x0 - Left of the line area, px.
-       * @param {number} y0 - Top of the line area, px.
-       * @param {number} x1 - Right of the line area, px.
-       * @param {number} y1 - Bottom of the line area, px.
-       * @param {{ink: string, surf: string, narrow: boolean, H: number}} col - Colours, narrow
-       *   layout and canvas height.
-       */
-      function drawStepZero(ctx, x0, y0, x1, y1, col) {
-        const c = R.c,
-          ch = R.ch,
-          tw = `Temperature: linear from Twh ${uf("temp", c.tIn, 0)} at the wellhead to Tsep ${uf("temp", c.tOut, 0)} at the separator.`;
-        const plim = dP(bar(ch.P2), 2);
-        const chokeLine = ch.op
-          ? `Choke (${c.chokeModel === "gilbert" ? "Gilbert" : "Sachdeva"}): pressure drop ${dP(c.pWh - bar(ch.P2), 2)} from Pwh to Plim, ${ch.op.critical ? "critical" : "subcritical"} flow.`
-          : "";
-        const lines =
-          c.control === "wellhead"
-            ? [
-                "Case C · rate + wellhead, no choke",
-                `Given: rate ${dRateOf(c, c[rateKeyOf(c)], 1)} and Pwh ${dP(c.pWh, 1)}. With no choke the line starts at the wellhead: Plim (line inlet pressure) = Pwh.`,
-                `The line is solved for the separator pressure it delivers: Psep ${dP(c.pSep, 2)} (calculated).`,
-                tw,
-              ]
-            : c.control === "choke"
-              ? [
-                  "Case B · choke + wellhead",
-                  `Given: bean ${dBean(c.bean, 0)}, Pwh ${dP(c.pWh, 1)} and Psep ${dP(c.pSep, 2)}.`,
-                  `The rate is solved so that the choke and the line agree: ${dRateOf(c, c[rateKeyOf(c)], 1)}, with Plim ${plim} (${c.pLineMode === "meas" ? "measured" : "calculated"}), the line pressure just behind the choke.`,
-                  chokeLine,
-                  tw,
-                ]
-              : [
-                  "Case A · rate + separator",
-                  `Given: rate ${dRateOf(c, c[rateKeyOf(c)], 1)}, Pwh ${dP(c.pWh, 1)} and Psep ${dP(c.pSep, 2)}.`,
-                  c.pLineMode === "meas"
-                    ? `Plim ${plim} is measured; the line marched from the separator needs ${dP(bar(ch.pLineCalc), 2)}.`
-                    : `The line is marched from the separator to the choke: Plim ${plim} (calculated), the line pressure just behind the choke.`,
-                  ch.bean
-                    ? `The choke takes Pwh down to Plim with a bean of about ${dBean(ch.bean, 1)}.`
-                    : "No bean can pass this rate: the line needs more than the wellhead pressure.",
-                  chokeLine,
-                  tw,
-                ];
-        lines.push("Press Play to follow the new fluid along the line.");
-        const shown = lines.filter((l) => l);
-        const maxW = col.narrow ? x1 - x0 : Math.min(x1 - x0 - 20, 560);
-        const wrap = (t, font) => {
-          ctx.font = font;
-          const out = [];
-          let cur = "";
-          t.split(" ").forEach((w) => {
-            const next = cur ? cur + " " + w : w;
-            if (ctx.measureText(next).width > maxW - 24 && cur) {
-              out.push(cur);
-              cur = w;
-            } else cur = next;
-          });
-          if (cur) out.push(cur);
-          return out;
-        };
-        const fTitle = `600 ${col.narrow ? 11 : 12}px "IBM Plex Sans", sans-serif`,
-          fBody = `${col.narrow ? 10.5 : 11.5}px "IBM Plex Sans", sans-serif`;
-        const rows = [];
-        shown.forEach((l, k) =>
-          wrap(l, k ? fBody : fTitle).forEach((t) => rows.push([t, k ? fBody : fTitle])),
-        );
-        const lh = col.narrow ? 14 : 16,
-          bh = rows.length * lh + 16,
-          bw = maxW,
-          bx = (x0 + x1) / 2 - bw / 2,
-          // below the boundary values written at the top (Plim, choke and separator rows)
-          by = Math.max(col.narrow ? 84 : 58, Math.min((y0 + y1) / 2 - bh / 2, col.H - bh - 4));
-        ctx.fillStyle = col.surf;
-        ctx.globalAlpha = 0.94;
-        roundRect(ctx, bx, by, bw, bh, 6);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = col.ink;
-        ctx.lineWidth = 1;
-        roundRect(ctx, bx, by, bw, bh, 6);
-        ctx.stroke();
-        ctx.fillStyle = col.ink;
-        ctx.textAlign = "left";
-        rows.forEach(([t, f], k) => {
-          ctx.font = f;
-          ctx.fillText(t, bx + 12, by + 20 + k * lh);
-        });
       }
 
       /**

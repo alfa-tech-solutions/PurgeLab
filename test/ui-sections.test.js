@@ -4,7 +4,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { chromium } from "playwright";
 
 // names of the page, used inside page.evaluate(), which runs in the browser
-/* global localStorage, pipeText, state */
+/* global document, localStorage, pipeText, state */
 
 const PAGE = new URL("../Purge_Lab.html", import.meta.url).href;
 
@@ -92,6 +92,37 @@ describe("pipe sections", () => {
     await type("#ss0", "999999");
     assert.equal(await page.textContent("#kTotal"), "–");
     assert.match(await page.textContent("body"), /must start between the wellhead and the end/);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test("the profile inputs follow the order of the sections table", async () => {
+    const ids = await page.$$eval("#f-line input, #f-line select", (els) =>
+      els
+        .map((e) => e.id)
+        .filter((id) => ["len", "nSeg", "idIn", "material", "roughMm"].includes(id)),
+    );
+    assert.deepEqual(ids, ["len", "nSeg", "idIn", "material", "roughMm"]);
+    assert.deepEqual(errors, []);
+    await page.close();
+  });
+
+  test("sections are numbered from 2, and 5-digit values fit in their fields", async () => {
+    await page.click("#addSec");
+    await settle();
+    await page.click("#addSec");
+    await settle();
+    await type("#ss0", "131.625");
+    await type("#sr0", "0.00512");
+    const n = await page.$$eval("#secBody td.secn", (t) => t.map((x) => x.textContent));
+    assert.deepEqual(n, ["2", "3"]);
+    const clipped = await page.evaluate(() =>
+      ["ss0", "sd0", "sr0", "ss1", "sd1", "sr1"].filter((id) => {
+        const e = document.getElementById(id);
+        return e.scrollWidth > e.clientWidth;
+      }),
+    );
+    assert.deepEqual(clipped, []);
     assert.deepEqual(errors, []);
     await page.close();
   });

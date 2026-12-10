@@ -1,5 +1,5 @@
 // Tests of the values shown over the animation (PURGE-36), run with `npm run test:ui`: the
-// pressures and temperatures at the ends of the line, the choke data, and the step 0 box.
+// pressures and temperatures at the ends of the line, and the choke data.
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
 import { chromium } from "playwright";
@@ -96,24 +96,8 @@ describe("animation values", () => {
     await page.close();
   });
 
-  test("the step 0 box is drawn before Play and not while playing", async () => {
-    await page.evaluate(() => {
-      window.stepZeroCalls = 0;
-      const draw = window.drawStepZero;
-      window.drawStepZero = (...a) => {
-        window.stepZeroCalls++;
-        return draw(...a);
-      };
-    });
-    await page.click("#tab-well");
-    await page.click("#bcB");
-    await settle();
-    assert.ok((await page.evaluate(() => window.stepZeroCalls)) > 0, "not drawn at step 0");
-    await page.click("#play");
-    await page.waitForTimeout(300);
-    const n = await page.evaluate(() => window.stepZeroCalls);
-    await page.waitForTimeout(500);
-    assert.equal(await page.evaluate(() => window.stepZeroCalls), n, "drawn while playing");
+  test("before Play there is no summary box over the line: each value is in its place", async () => {
+    assert.equal(await page.evaluate(() => typeof window.drawStepZero), "undefined");
     assert.deepEqual(errors, []);
     await page.close();
   });

@@ -35,10 +35,9 @@ needed. It can be shared by e-mail or chat and opened on a phone.
   Excel.
 - **Outputs**: animated schematic of the line and separator, with the pressures and temperatures
   at both ends (Pwh, Twh, Plim, Psep, Tsep) and the choke data (bean, pressure drop, critical or
-  subcritical flow, model) marked as input, calculated or measured, and a first step that explains
-  how they were set, charts of new-fluid fraction, meter readings, pressure and holdup along the
-  line, plain-text summary, one-page report (print or PDF),
-  and case files (`.json`) that can be opened again later.
+  subcritical flow, model) marked as input, calculated or measured, charts of new-fluid fraction,
+  meter readings, pressure and holdup along the line, plain-text summary, one-page report (print
+  or PDF), and case files (`.json`) that can be opened again later.
 - **Units**: metric (Sm³/d, barg, °C), field (bbl/d, psig, °F), or chosen per quantity under
   **Custom** (for example kgf/cm², kPa, K, MMscf/d). Every length and distance (pipe length,
   profile, charts) uses the same unit.
