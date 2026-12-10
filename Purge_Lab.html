@@ -9009,16 +9009,10 @@
           ctx.textAlign = k === 0 ? "left" : k === nt ? "right" : "center";
           ctx.fillText(uf("len", s, 0), x, Hh - bot + 44);
         }
-        ctx.textAlign = "right";
-        if (!narrow)
-          ctx.fillText(
-            flat
-              ? "flat profile"
-              : `elev. ${fx(ud("len", Math.min(...zs)), 0)} to ${uf("len", Math.max(...zs), 0)}`,
-            W - padR,
-            66,
-          );
-        drawBoundaryValues(ctx, W, narrow, { ink, muted });
+        const profile = flat
+          ? "flat"
+          : `elevation ${fx(ud("len", Math.min(...zs)), 0)} to ${uf("len", Math.max(...zs), 0)}`;
+        drawBoundaryValues(ctx, W, narrow, { ink, muted, profile });
         // dry gas: no liquid, so the line shows the gas front (sharp, at the gas transit time)
         const dry = isDry(st);
         const c = dry
@@ -9286,58 +9280,116 @@
        * @param {CanvasRenderingContext2D} ctx - Context.
        * @param {number} W - Canvas width, px.
        * @param {boolean} narrow - Narrow layout.
-       * @param {{ink: string, muted: string}} col - Colours.
+       * @param {{ink: string, muted: string, profile: string}} col - Colours, and the elevation
+       *   range of the profile (written on wide screens).
        */
       function drawBoundaryValues(ctx, W, narrow, col) {
         const bv = boundaryValues(),
           acc = css("--accent");
+        // shorter source words on a narrow screen, so two values fit on a row
+        const SRC_SHORT = { calculated: "calc.", measured: "meas." };
+        const fTitle = '600 10px "IBM Plex Mono", monospace';
+        ctx.font = fTitle;
         /**
-         * Writes one group of values from x, to the right or ending at x.
+         * Width of a title column that fits the longest of the given titles.
+         *
+         * @param {...string} titles - Titles of the column.
+         * @returns {number} Width, px.
+         */
+        const titleCol = (...titles) =>
+          Math.max(...titles.map((t) => ctx.measureText(t.toUpperCase()).width)) +
+          (narrow ? 8 : 12);
+        /**
+         * Writes one group of values: the title in a column of the given width, then the values,
+         * from x to the right.
          *
          * @param {string} title - Group name.
-         * @param {Array} items - [name, value, source] items.
-         * @param {number} x - Anchor, px.
+         * @param {Array} items - [name, value, source] items, or a plain text.
+         * @param {number} x - Left end, px.
          * @param {number} y - Baseline, px.
-         * @param {boolean} right - Anchor is the right end.
+         * @param {number} tw - Width of the title column, px.
+         * @param {boolean} [measure] - Only measure the width, do not write.
+         * @returns {number} Width of the group, px.
          */
-        const row = (title, items, x, y, right) => {
-          const parts = [
-            [title.toUpperCase() + "  ", col.muted, '600 10px "IBM Plex Mono", monospace'],
-          ];
-          items.forEach(([n, v, src], k) => {
-            parts.push([`${n} `, col.muted, '11px "IBM Plex Mono", monospace']);
-            parts.push([v, src === "input" ? col.ink : acc, '600 11px "IBM Plex Mono", monospace']);
-            parts.push([
-              ` ${src}${k < items.length - 1 ? "   " : ""}`,
-              col.muted,
-              'italic 10px "IBM Plex Sans", sans-serif',
-            ]);
-          });
-          const width = parts.reduce((w, [t, , f]) => {
-            ctx.font = f;
-            return w + ctx.measureText(t).width;
-          }, 0);
-          let cx = right ? x - width : x;
+        const row = (title, items, x, y, tw, measure) => {
+          const parts = [];
+          if (typeof items === "string")
+            parts.push([items, col.ink, '11px "IBM Plex Mono", monospace']);
+          else
+            items.forEach(([n, v, src], k) => {
+              if (n) parts.push([`${n} `, col.muted, '11px "IBM Plex Mono", monospace']);
+              parts.push([
+                v,
+                src === "input" ? col.ink : acc,
+                '600 11px "IBM Plex Mono", monospace',
+              ]);
+              parts.push([
+                ` ${narrow ? SRC_SHORT[src] || src : src}${k < items.length - 1 ? (narrow ? "  " : "   ") : ""}`,
+                col.muted,
+                'italic 10px "IBM Plex Sans", sans-serif',
+              ]);
+            });
+          const width =
+            tw +
+            parts.reduce((w, [t, , f]) => {
+              ctx.font = f;
+              return w + ctx.measureText(t).width;
+            }, 0);
+          if (measure) return width;
           ctx.textAlign = "left";
+          ctx.font = fTitle;
+          ctx.fillStyle = col.muted;
+          ctx.fillText(title.toUpperCase(), x, y);
+          let cx = x + tw;
           parts.forEach(([t, color, f]) => {
             ctx.font = f;
             ctx.fillStyle = color;
             ctx.fillText(t, cx, y);
             cx += ctx.measureText(t).width;
           });
+          return width;
         };
         if (narrow) {
-          row("Wellhead", bv.wh.slice(0, 2), 8, 16, false);
-          row("Line", bv.wh.slice(2), 8, 31, false);
-          // the choke data take two rows on a narrow screen
-          row("Choke", bv.choke.slice(0, 2), 8, 46, false);
-          const more = bv.choke.length > 2;
-          if (more) row("     ", bv.choke.slice(2), 8, 61, false);
-          row("Separator", bv.sep, 8, more ? 76 : 61, false);
+          // one column of groups; the values of a group go on as many rows as needed to fit
+          const tw = titleCol("Wellhead", "Choke", "Separator");
+          let y = 16;
+          [
+            ["Wellhead", bv.wh],
+            ["Choke", bv.choke],
+            ["Separator", bv.sep],
+          ].forEach(([title, items]) => {
+            let line = [];
+            const flush = (t) => {
+              row(t, line, 8, y, tw);
+              y += 15;
+              line = [];
+            };
+            let t = title;
+            items.forEach((it) => {
+              if (line.length && row(t, [...line, it], 8, y, tw, true) > W - 16) {
+                flush(t);
+                t = "";
+              }
+              line.push(it);
+            });
+            flush(t);
+          });
         } else {
-          row("Wellhead", bv.wh, 8, 18, false);
-          row("Choke", bv.choke, 8, 34, false);
-          row("Separator", bv.sep, W - 8, 50, true);
+          // left block: wellhead and choke; right block: separator and profile. Each block is a
+          // small table: titles in one column, values starting at the same place.
+          const twL = titleCol("Wellhead", "Choke");
+          const wWh = row("Wellhead", bv.wh, 8, 18, twL);
+          const wCh = row("Choke", bv.choke, 8, 34, twL);
+          const twR = titleCol("Separator", "Profile");
+          const wR = Math.max(
+            row("Separator", bv.sep, 0, 0, twR, true),
+            row("Profile", col.profile, 0, 0, twR, true),
+          );
+          const xR = W - 8 - wR;
+          // the right block beside the left one when it fits, else below it
+          const yR = 8 + Math.max(wWh, wCh) + 32 <= xR ? 18 : 50;
+          row("Separator", bv.sep, xR, yR, twR);
+          row("Profile", col.profile, xR, yR + 16, twR);
         }
       }
 
