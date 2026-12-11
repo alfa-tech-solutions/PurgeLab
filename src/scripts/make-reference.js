@@ -1,9 +1,9 @@
-// Recomputes the expected results in test/data/reference.json with the current engine.
+// Recomputes the expected results in src/test/data/reference.json with the current engine.
 // Run it only when a change is meant to move the results (a corrected equation, a new model
 // default), after checking that every case that moves should move: `npm run build` and then
-// `node scripts/make-reference.js`. Say in the pull request which cases changed and why.
+// `node src/scripts/make-reference.js`. Say in the pull request which cases changed and why.
 import { readFileSync, writeFileSync } from "node:fs";
-import E from "../dist/worker/engine.js";
+import E from "../../dist/worker/engine.js";
 import {
   FP_FIXED,
   FP_POINTS,
@@ -14,7 +14,7 @@ import {
   results,
 } from "../test/reference.js";
 
-const FILE = "test/data/reference.json";
+const FILE = "src/test/data/reference.json";
 const ref = JSON.parse(readFileSync(FILE, "utf8"));
 const out = {
   note: "Expected results of the engine. The tests compare the engine with them; regenerate with scripts/make-reference.js only when a change is meant to move them.",

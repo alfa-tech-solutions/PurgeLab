@@ -8,8 +8,10 @@ multiphase flowline aligned to a test separator. Read this file before changing 
 - `Purge_Lab.html`: the whole app. The engine is a set of blocks (`PurgeLab.units`, `pvt`,
   `friction`, `holdup`, `hydraulics`, `choke`, `transport`, `model`, then `PurgeLab.engine`);
   the interface blocks follow. See the README, section Development.
-- `scripts/build.js` builds the hosted version from `Purge_Lab.html` into `dist/` (engine module
-  for the server, page without the engine); `server/worker.js` is the server (Cloudflare Worker).
+- `src/`: every JavaScript file outside the page. `src/scripts/build.js` builds the hosted
+  version from `Purge_Lab.html` into `dist/` (engine module for the server, page without the
+  engine); `src/server/worker.js` is the server (Cloudflare Worker); `src/test/` holds the tests;
+  `src/scripts/docs-pdf.js` makes the PDF of the technical reference.
   Never edit `dist/`. The interface calls the engine only through `Eng`, whose calls return
   promises, so the same interface works offline and hosted.
 - `docs/technical-reference.md`: every equation of the engine, numbered by section, with the
@@ -48,8 +50,8 @@ multiphase flowline aligned to a test separator. Read this file before changing 
   the source, e.g. `// Eq. 5.38; BB73 Table 1, p. 613`.
 - Run `npm run ci` (engine tests included) and `npm run test:ui` before every commit. Only the
   reference cases a change is meant to affect may move; then regenerate
-  `test/data/reference.json` with `scripts/make-reference.js` and say which cases moved and why.
-  A new feature or fix comes with a test in `test/`.
+  `src/test/data/reference.json` with `src/scripts/make-reference.js` and say which cases moved
+  and why. A new feature or fix comes with a test in `src/test/`.
 
 ## Workflow
 

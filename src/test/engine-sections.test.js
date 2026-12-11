@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import E from "../dist/worker/engine.js";
+import E from "../../dist/worker/engine.js";
 import { results } from "./reference.js";
 
 const REF = JSON.parse(readFileSync(new URL("./data/reference.json", import.meta.url), "utf8"));

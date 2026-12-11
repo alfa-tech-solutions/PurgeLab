@@ -64,8 +64,10 @@ npm run docs:pdf # remakes docs/technical-reference.pdf after the Markdown chang
 ```
 
 A change that moves the reference results on purpose regenerates them with
-`node scripts/make-reference.js` and lists in the pull request the cases that moved and why. A
-new feature comes with its test in `test/` (see "Tests" in the README).
+`node src/scripts/make-reference.js` and lists in the pull request the cases that moved and why. A
+new feature comes with its test in `src/test/` (see "Tests" in the README). Every JavaScript file
+outside the page lives in `src/`; `eslint.config.js` stays at the root, where ESLint looks for its
+configuration.
 
 ## Dependencies
 

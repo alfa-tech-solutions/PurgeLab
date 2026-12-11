@@ -8,8 +8,8 @@ import { chromium } from "playwright";
 // names of the page, used inside page.evaluate(), which runs in the browser
 /* global document, localStorage */
 
-const PAGE = new URL("../Purge_Lab.html", import.meta.url).href;
-const PDF = new URL("../docs/technical-reference.pdf", import.meta.url);
+const PAGE = new URL("../../Purge_Lab.html", import.meta.url).href;
+const PDF = new URL("../../docs/technical-reference.pdf", import.meta.url);
 
 let browser;
 let page;

@@ -68,16 +68,22 @@ transient simulation (OLGA, ALFAsim) and the operator's procedures.
 ```
 Purge_Lab.html      the application, complete and offline (the only file users need), and the
                     source of the hosted version
-scripts/build.js    builds the hosted version into dist/ (engine for the server, page without it)
-scripts/make-reference.js   recomputes the expected results of the tests (only for intended changes)
-test/               automated tests: engine (npm test) and page in a browser (npm run test:ui)
-server/worker.js    the server (Cloudflare Worker): serves the page and runs the engine at /api
+src/                every JavaScript file of the repository, outside the page:
+  scripts/build.js            builds the hosted version into dist/ (engine for the server, page
+                              without it)
+  scripts/make-reference.js   recomputes the expected results of the tests (intended changes only)
+  scripts/docs-pdf.js         makes the PDF of the technical reference (npm run docs:pdf)
+  server/worker.js            the server (Cloudflare Worker): serves the page and runs the engine
+                              at /api
+  test/                       automated tests: engine (npm test) and page in a browser
+                              (npm run test:ui)
 wrangler.toml       Cloudflare settings of the server
 case_study/         case files (.json) of the examples, opened with Open case; new studies go here
 README.md           this file
 docs/technical-reference.md   every equation and numerical method, numbered (the source)
-docs/technical-reference.pdf  the same, as a PDF made by scripts/docs-pdf.js (npm run docs:pdf),
-                              which also puts it in Purge_Lab.html for the Download PDF button
+docs/technical-reference.pdf  the same, as a PDF made by src/scripts/docs-pdf.js
+                              (npm run docs:pdf), which also puts it in Purge_Lab.html for the
+                              Download PDF button
 references/README.md          index of the cited papers and books (PDFs kept locally)
 CLAUDE.md           instructions for Claude Code working in this repository
 eslint.config.js    lint rules for the JavaScript in the page
@@ -161,20 +167,20 @@ pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) for branches, commits and t
 
 ### Tests
 
-- **Engine** (`test/engine*.test.js`, `npm test`). The engine of the page is built as a module
+- **Engine** (`src/test/engine*.test.js`, `npm test`). The engine of the page is built as a module
   (`dist/worker/engine.js`) and run in Node with its built-in test runner. Two kinds of tests:
-  - _Reference results._ `test/data/reference.json` holds 76 cases (oil, liquid and gas wells,
+  - _Reference results._ `src/test/data/reference.json` holds 76 cases (oil, liquid and gas wells,
     dry gas, every holdup model and PVT correlation, choke modes, boundary conditions A, B and C,
     emulsion, profiles, purge criteria, the examples of the page and 40 random cases), 27 PVT
     points and 100 flow-pattern points, each with its stored results (purge time, transit times,
     inventory, pressures, bean, maximum rate, holdup and pattern along the line). Each is
     computed again and must agree to a relative 1e-6. A change that is meant to move the
-    results regenerates the file with `node scripts/make-reference.js` (after `npm run build`)
+    results regenerates the file with `node src/scripts/make-reference.js` (after `npm run build`)
     and says in the pull request which cases moved and why.
   - _Solver checks_, independent of stored numbers: each solver returns a point that satisfies
     its own equation (maximum rate, Eq. 9.2; rate set by the bean, Eq. 7.15; separator pressure
     with no choke, Eq. 6.17), and the surface rates of a gas well follow Eq. 2.7.
-- **Page** (`test/ui*.test.js`, `npm run test:ui`). `Purge_Lab.html` is opened in a headless
+- **Page** (`src/test/ui*.test.js`, `npm run test:ui`). `Purge_Lab.html` is opened in a headless
   Chromium (Playwright) and used by clicking: the page opens with a result, the three input
   tabs, every example, boundary conditions A, B and C (which inputs are locked and the value
   shown), dry gas (milestones and animation), New study and the Download PDF button. Any

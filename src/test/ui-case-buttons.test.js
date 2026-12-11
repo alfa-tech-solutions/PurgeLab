@@ -7,7 +7,7 @@ import { chromium } from "playwright";
 // names of the page, used inside page.evaluate(), which runs in the browser
 /* global localStorage */
 
-const PAGE = new URL("../Purge_Lab.html", import.meta.url).href;
+const PAGE = new URL("../../Purge_Lab.html", import.meta.url).href;
 
 /** Time for the page to recalculate after a change, ms. */
 const SETTLE = 700;

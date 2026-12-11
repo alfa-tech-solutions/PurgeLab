@@ -1,11 +1,11 @@
 // Builds the PDF of the technical reference from its Markdown, and checks that they agree.
 //
-//   node scripts/docs-pdf.js          writes docs/technical-reference.pdf, records in
-//                                     docs/technical-reference.pdf.json the SHA-256 of the
-//                                     Markdown it was made from, and puts the PDF (base64) in
-//                                     Purge_Lab.html, for its Download PDF button
-//   node scripts/docs-pdf.js --check  fails if the Markdown changed since the PDF was made, or
-//                                     if the PDF in Purge_Lab.html is not this PDF
+//   node src/scripts/docs-pdf.js          writes docs/technical-reference.pdf, records in
+//                                         docs/technical-reference.pdf.json the SHA-256 of the
+//                                         Markdown it was made from, and puts the PDF (base64)
+//                                         in Purge_Lab.html, for its Download PDF button
+//   node src/scripts/docs-pdf.js --check  fails if the Markdown changed since the PDF was made,
+//                                         or if the PDF in Purge_Lab.html is not this PDF
 //
 // The Markdown is the source: edit it, then run `npm run docs:pdf` and commit both files. The
 // equations are GitHub math (```math blocks and $`...`$ inline) and are drawn with KaTeX; the
@@ -120,7 +120,7 @@ async function html() {
     },
   });
   const body = marked.parse(md).replace(/@@MATH(\d+)@@/g, (_, i) => inline[+i]);
-  const katexCss = new URL("../node_modules/katex/dist/", import.meta.url).href;
+  const katexCss = new URL("../../node_modules/katex/dist/", import.meta.url).href;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <base href="${katexCss}">
 <link rel="stylesheet" href="katex.min.css">

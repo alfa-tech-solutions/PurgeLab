@@ -6,15 +6,15 @@
   "type": "module",
   "scripts": {
     "setup": "pre-commit install",
-    "build": "node scripts/build.js",
+    "build": "node src/scripts/build.js",
     "dev": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "fix": "eslint --fix . && prettier --write .",
     "check": "eslint . && prettier --check .",
-    "test": "npm run build && node --test test/engine*.test.js",
-    "test:ui": "node --test test/ui*.test.js",
-    "docs:pdf": "node scripts/docs-pdf.js",
-    "docs:check": "node scripts/docs-pdf.js --check",
+    "test": "npm run build && node --test src/test/engine*.test.js",
+    "test:ui": "node --test src/test/ui*.test.js",
+    "docs:pdf": "node src/scripts/docs-pdf.js",
+    "docs:check": "node src/scripts/docs-pdf.js --check",
     "ci": "npm run check && npm test && npm run docs:check"
   },
   "devDependencies": {
