@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 const SRC = "Purge_Lab.html";
 const ENGINE_START = "<!-- ===== engine: units ===== -->";
 const ENGINE_END = "<!-- ===== interface: format ===== -->";
-const NOTE = "Generated from Purge_Lab.html by scripts/build.js. Do not edit.";
+const NOTE = "Generated from Purge_Lab.html by src/scripts/build.js. Do not edit.";
 
 /**
  * Splits the page into the part before the engine, the engine and the part after it.

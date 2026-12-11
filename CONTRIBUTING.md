@@ -76,8 +76,9 @@ configuration.
 - **`package-lock.json` merge conflicts:** don't edit the lock by hand. Resolve `package.json`
   first, take either side of the lock (`git checkout --theirs package-lock.json`), then run
   `npm install` and commit the result.
-- The page itself has no dependencies to install: Chart.js and KaTeX are embedded in
-  `Purge_Lab.html` so it works offline. Do not edit those two blocks.
+- The page itself has no dependencies to install: Chart.js and the technical reference PDF are
+  embedded in `Purge_Lab.html` so it works offline. Do not edit those two blocks: the PDF block
+  is written by `npm run docs:pdf`.
 
 ## Code style
 

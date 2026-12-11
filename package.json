@@ -11,8 +11,8 @@
     "deploy": "npm run build && wrangler deploy",
     "fix": "eslint --fix . && prettier --write .",
     "check": "eslint . && prettier --check .",
-    "test": "npm run build && node --test src/test/engine.test.js",
-    "test:ui": "node --test src/test/ui.test.js",
+    "test": "npm run build && node --test src/test/engine*.test.js",
+    "test:ui": "node --test src/test/ui*.test.js",
     "docs:pdf": "node src/scripts/docs-pdf.js",
     "docs:check": "node src/scripts/docs-pdf.js --check",
     "ci": "npm run check && npm test && npm run docs:check"
