@@ -60,6 +60,7 @@ npm run fix      # auto-fix lint issues and format code
 npm run check    # lint and formatting checks
 npm test         # engine tests: reference results and solver checks
 npm run test:ui  # page tests in a headless browser (once: npx playwright install chromium)
+npm run docs:pdf # remakes docs/technical-reference.pdf after the Markdown changes
 ```
 
 A change that moves the reference results on purpose regenerates them with
@@ -73,8 +74,9 @@ new feature comes with its test in `test/` (see "Tests" in the README).
 - **`package-lock.json` merge conflicts:** don't edit the lock by hand. Resolve `package.json`
   first, take either side of the lock (`git checkout --theirs package-lock.json`), then run
   `npm install` and commit the result.
-- The page itself has no dependencies to install: Chart.js and KaTeX are embedded in
-  `Purge_Lab.html` so it works offline. Do not edit those two blocks.
+- The page itself has no dependencies to install: Chart.js and the technical reference PDF are
+  embedded in `Purge_Lab.html` so it works offline. Do not edit those two blocks: the PDF block
+  is written by `npm run docs:pdf`.
 
 ## Code style
 

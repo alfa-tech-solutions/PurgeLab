@@ -61,4 +61,8 @@ multiphase flowline aligned to a test separator. Read this file before changing 
   `CONTRIBUTING.md`. Write each paragraph on a single line: GitHub keeps manual line breaks.
 - Never commit to `main`. Do not push, open pull requests or merge unless asked: the developer
   does these steps himself.
-- Update `docs/technical-reference.md` in the same pull request as any change to the equations.
+- Update `docs/technical-reference.md` in the same pull request as any change to the equations,
+  then run `npm run docs:pdf` and commit the PDF, `docs/technical-reference.pdf.json` and
+  `Purge_Lab.html` with it (the page carries the PDF for its Download PDF button): `npm run ci`
+  fails when the PDF was made from another version of the Markdown, or when the page carries
+  another PDF.
